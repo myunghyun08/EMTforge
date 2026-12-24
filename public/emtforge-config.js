@@ -5,5 +5,5 @@
 window.EMT_ACCOUNT = {
   url: "",
   key: "",
-  ways: ["kakao", "google"], // 이메일 인증번호는 발송 서버를 연결한 뒤 "email" 추가
+  ways: ["google"],
 };
