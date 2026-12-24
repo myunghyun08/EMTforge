@@ -976,8 +976,8 @@ function surgeItems(S){                         // 채점 : 2분 안에 대처�
 /* --- 단계별 시간 --- */
 function phaseMarks(S){
   const f = S.pts[S.sc.focus||0], first = fn => { const a = S.acts.find(x => x.ok && x.p === f.i && fn(x)); return a ? a.t : null; }, d = f.done, prim = d.circ || d.pulsebr ? Math.max(d.airway||0, d.breath||0, d.circ||d.pulsebr||0) : null;
-  const first1 = S.acts.find(x => x.ok && x.id === 'scene');
-  return [['arr','현장 도착',0],['scene','현장 안전 확인',first1 ? first1.t : null],['touch','환자 접촉',d.avpu||null],['prim','1차 평가 마침',prim||null],['tx','첫 처치',first(x => isTx(x.id) && x.id !== 'calm')],['re','첫 재평가',first(x => x.id === 'reass')],['dep','현장 출발',S.depT||null],['hosp','병원 도착',S.arrT||null],['end','의료진 인계',S.flags.handoff ? S.t : null]].map(([k,n,t]) => ({ k, n, t }));
+  const first1 = S.acts.find(x => x.ok && x.id === 'scene'), tx = first(x => isTx(x.id) && x.id !== 'calm');   // 재평가는 첫 처치 뒤에 한 것만 센다
+  return [['arr','현장 도착',0],['scene','현장 안전 확인',first1 ? first1.t : null],['touch','환자 접촉',d.avpu||null],['prim','1차 평가 마침',prim||null],['tx','첫 처치',tx],['re','첫 재평가',tx === null ? null : first(x => x.id === 'reass' && x.t >= tx)],['dep','현장 출발',S.depT||null],['hosp','병원 도착',S.arrT||null],['end','의료진 인계',S.flags.handoff ? S.t : null]].map(([k,n,t]) => ({ k, n, t }));
 }
 function runMetrics(S){ const M = {}; phaseMarks(S).forEach(m => { if (m.t !== null) M[m.k] = Math.round(m.t); }); return M; }
 
