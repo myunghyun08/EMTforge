@@ -699,6 +699,8 @@ function getActionLockReason(act,s,p) {
   if (act.prereqs && act.prereqs.includes('sceneSafe') && !s.flags.sceneSafe) return '현장 안전 확인 필요';
   if (act.id === 'opa_insert' && !p.gagReflexAssessed) return '기도 보호반사를 먼저 평가하세요';
   if (act.id === 'transport_prep' && (s.flags.transporting || s.flags.arrived)) return '이송이 이미 시작됐습니다';
+  if (act.id === 'transport_prep' && !p.xabcdeDone) return '먼저 XABCDE 1차 평가를 완료하세요';
+  if (act.id === 'transport_prep' && !p.monitor) return '먼저 모니터를 연결하세요';
   if (act.id === 'hospital_select' && !s.flags.transportReady) return '모든 환자의 이송 준비를 먼저 완료하세요';
   if (act.id === 'start_transport') {
     if (!s.flags.transportReady) return '환자별 이송 준비가 완료되지 않았습니다';
@@ -735,11 +737,12 @@ function renderTransportPanel() {
 }
 function setTransportIncident(s,p,kind,title,message,line) {
   s.activeTransportEvent = {kind:kind,title:title,message:message,patientId:p.id,resolved:false,escalated:false};
-  p.lastDialogue = line;
-  pushDialogue(s,p,'환자 반응',line,'TRIGGERED');
+  const spokenLine = canPatientSpeak(p) ? line : '환자가 얼굴을 찡그리거나 호흡 양상이 변합니다. 모니터와 의식·호흡 상태를 직접 확인해야 합니다.';
+  p.lastDialogue = spokenLine;
+  pushDialogue(s,p,'환자 반응',spokenLine,'TRIGGERED');
   addLog(s,'warn','WARNING','TRANSPORT.incident','정상 이송',title,message,p.name);
   Sound.play('alarm');
-  renderPatientDialoguePanel(); renderTransportPanel();
+  renderPatientDialoguePanel(); renderTransportPanel(); renderCategories(); renderActions();
 }
 function processTransportTimeline(s) {
   if (!s.flags.transporting || !s.transportDuration) return;
@@ -784,7 +787,7 @@ const SIM_ACTIONS = [const SIM_ACTIONS = [
   { id:'patient_interview', cat:'history', icon:'🗣️', name:'환자 직접 문진', sub:'SAMPLE · 증상·병력·약물·알레르기', duration:2, type:'interview', prereqs:['sceneSafe'], isRelevant:p=>canPatientSpeak(p), exec:()=>({tone:'ok',marker:'OBSERVED',varName:'HISTORY.patient',prev:'미확인',curr:'문진 창 열기',score:0,msg:'환자 직접 문진을 시작합니다.'}) },
   { id:'collateral_history', cat:'history', icon:'👥', name:'목격자·보호자 진술', sub:'과거력·복용약·알레르기·사고경위', duration:2, type:'collateral', prereqs:['sceneSafe'], isRelevant:()=>true, exec:()=>({tone:'ok',marker:'OBSERVED',varName:'HISTORY.collateral',prev:'미확인',curr:'주변인 문진',score:0,msg:'목격자 또는 보호자 진술을 확보합니다.'}) },
   { id:'jaw_thrust'  { id:'jaw_thrust', cat:'airway', icon:'🫁', name:'기도 개방', sub:'하악거상법', duration:7, type:'direct', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s,p)=>{ p.airwayOpen=true; p.spo2=Math.min(99,p.spo2+4); return { tone:'ok', marker:'RESOLVED', varName:'AIR.status', prev:'주의', curr:'개방 유지', score:10, msg:`${p.name} 기도 개방 완료.` }; } },
-  { id:'airway_protection_assess', cat:'airway', icon:'🛡️', name:'기도 보호반사 확인', sub:'의식·기침·구역 반응 관찰', duration:6, type:'direct', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s,p)=>{ p.gagReflexAssessed=true; p.gagReflex=p.gcs>8 && !p.arrest; return {tone:'ok',marker:'OBSERVED',varName:'AIR.protective_reflex',prev:'미평가',curr:p.gagReflex?'보호반사 관찰됨':'보호반사 저하 의심',score:10,msg:p.gagReflex?'기도 보호반사가 관찰됩니다. 입인두 기도기 사용은 적절하지 않습니다.':'기도 보호반사가 저하된 것으로 판단되어 기도 보조도구 적합성을 추가 평가합니다.'}; } },
+  { id:'airway_protection_assess', cat:'airway', icon:'🛡️', name:'기도 보호반사 확인', sub:'의식·기침·구역 반응 관찰', duration:6, type:'direct', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s,p)=>{ p.gagReflexAssessed=true; p.gagReflex=canPatientSpeak(p); // 교육용 단순화 모델: 실제 적용은 의식·기도 보호반사와 기관 프로토콜에 따라 판단 return {tone:'ok',marker:'OBSERVED',varName:'AIR.protective_reflex',prev:'미평가',curr:p.gagReflex?'보호반사 관찰됨':'보호반사 저하 의심',score:10,msg:p.gagReflex?'의식이 있고 기도 보호반응이 남아 있는 것으로 모델링됩니다. OPA 적용 시 구역·구토 반응이 나타날 수 있습니다.':'의식과 기도 보호반응이 저하된 상태로 모델링됩니다. OPA 적용 적합성을 추가 확인하세요.'}; } },
   { id:'opa_insert', cat:'airway', icon:'🫁', name:'입인두 기도기(OPA) 적용 시도', sub:'보호반사 확인 후 선택 · 구역반사 주의', duration:8, type:'direct', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s,p)=>{ if (p.gagReflex) { p.opaInserted=false; p.gagReaction=true; p.lastDialogue='컥! 구역질이 나요! 입안에 넣지 마세요!'; pushDialogue(s,p,'환자 반응',p.lastDialogue,'WARNING'); return {tone:'bad',marker:'WARNING',varName:'AIR.opa',prev:'OPA 적용 시도',curr:'구역반사·구토 반응으로 즉시 중단',score:-8,msg:'환자가 강한 구역반사와 기침을 보이며 기도기를 밀어냅니다. 즉시 제거하고 흡인·구토 위험 및 기도 상태를 재평가하세요.'}; } p.opaInserted=true; p.airwayOpen=true; p.lastDialogue='뚜렷한 구역반응 없이 기도 보조도구를 유지하고 있습니다.'; return {tone:'ok',marker:'RESOLVED',varName:'AIR.opa',prev:'미적용',curr:'보호반사 저하 상태에서 적용',score:10,msg:'OPA 적용 후 위치와 환기 상태를 지속 관찰합니다.'}; } },
   { id:'oxygen_slider'  { id:'oxygen_slider', cat:'airway', icon:'💨', name:'산소 유량 조절', sub:'장비+L/min 슬라이더', duration:10, type:'slider_select', prereqs:['sceneSafe'], isRelevant:()=>true, prompt:'산소 장비와 유량을 설정하세요.', options:[{ id:'nrb', label:'비재호흡 마스크', meta:'10~15 L/min', min:10, max:15, def:15 }, { id:'nasal', label:'비강 캐뉼라', meta:'1~6 L/min', min:1, max:6, def:4 }], unit:'L/min', exec:(s,p,opt,val)=>{ p.oxygen=true; p.spo2=Math.min(99,p.spo2+(opt.id==='nrb'?6:2)); return { tone:'ok', marker:'CHANGED', varName:'RESP.o2', prev:'미공급', curr:`${opt.id.toUpperCase()} ${val}L/min`, score:12, msg:`${p.name} 산소 ${val}L/min 투여.` }; } },
   { id:'bvm_assist', cat:'airway', icon:'🫧', name:'BVM 보조환기', sub:'10회/분 환기', duration:10, type:'direct', prereqs:['sceneSafe'], isRelevant:p=>p.spo2<90||p.rr<10||p.arrest, exec:(s,p)=>{ p.spo2=Math.min(100,p.spo2+6); return { tone:'ok', marker:'CHANGED', varName:'RESP.bvm', prev:'저환기', curr:'보조환기 유지', score:10, msg:`${p.name} BVM 환기 시작.` }; } },
@@ -805,7 +808,7 @@ const SIM_ACTIONS = [const SIM_ACTIONS = [
   { id:'transport_notify_hospital', cat:'in_transport', icon:'📞', name:'병원 사전 연락', sub:'환자 수·중증도·예상 도착시간 전달', duration:7, type:'direct', prereqs:['sceneSafe'], isRelevant:(p,s)=>s.flags.transporting, exec:(s)=>{ s.flags.prealertSent=true; return {tone:'ok',marker:'OBSERVED',varName:'TRANSPORT.prealert',prev:'미연락',curr:s.flags.hospital?s.flags.hospital.name+' 사전 연락':'병원 사전 연락',score:8,msg:'환자 수, 주요 손상, 현재 상태와 예상 도착시간을 병원에 전달했습니다.'}; } },
   { id:'hospital_select'  { id:'hospital_select', cat:'transport', icon:'🏥', name:'이송 병원 선정', sub:'환자 중증도·병원 역량·ETA 비교', duration:9, type:'hospital', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s,p,h)=>{ s.flags.hospital=h; return { tone:h.best?'ok':'warn', marker:'OBSERVED', varName:'TRANSPORT.hosp', prev:'미선정', curr:h.name, score:h.best?15:5, msg:'이송 병원: '+h.name+' · ETA '+h.eta+'분' }; } },
   { id:'start_transport', cat:'transport', icon:'🚑', name:'이송 출발', sub:'준비·병원 선정 후 출발', duration:10, type:'direct', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s)=>{ s.flags.transporting=true; s.flags.departed=true; s.flags.arrived=false; s.transportRemaining=(s.flags.hospital?.eta||15)*6; s.transportDuration=s.transportRemaining; s.transportEventFired={}; s.transportReassessmentCount=0; s.activeTransportEvent=null; s.activeCat='in_transport'; return { tone:'ok', marker:'TRIGGERED', varName:'TRANSPORT.go', prev:'현장', curr:'이송 중', score:12, msg:'이송을 시작했습니다. 이송 중 메뉴에서 재평가와 상황 대응을 진행하세요.' }; } },
-  { id:'mist_handoff', cat:'transport', icon:'📋', name:'MIST 인계 완료', sub:'병원 도착·재평가 후 최종 인계', duration:10, type:'direct', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s)=>{ s.flags.handoffCompleted=true; return { tone:'ok', marker:'RESOLVED', varName:'HANDOFF.mist', prev:'인계 대기', curr:'MIST 인계 완료', score:15, msg:'병원 도착 후 MIST 인계를 완료했습니다.' }; } }
+  { id:'mist_handoff', cat:'transport', icon:'📋', name:'MIST 인계 완료', sub:'병원 도착·재평가 후 최종 인계', duration:10, type:'handoff', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s)=>{ s.flags.handoffCompleted=true; return { tone:'ok', marker:'RESOLVED', varName:'HANDOFF.mist', prev:'인계 대기', curr:'MIST 인계 완료', score:15, msg:'병원 도착 후 MIST 인계를 완료했습니다.' }; } }
 ];
 
 let Sim = null, simTimer = null, waveRaf = null, adTimer = null, currentTab = 'home', editAvatar = null;
@@ -877,7 +880,7 @@ function startSimLoop() {
         if (p.bleedInt > 0) { p.sbp = Math.max(38, p.sbp - 0.22*p.bleedInt*mul); }
         if (!p.warmed && Sim.env.ambientTempC < 10) p.temp = Math.max(31.5, +(p.temp - 0.02*mul).toFixed(2));
         if (p.monitor) syncMeasured(Sim, p);
-        if (p.sbp > 0 && p.sbp <= 46) { p.arrest = true; p.hr = 0; p.sbp = 0; p.dbp = 0; addLog(Sim,'bad','TRIGGERED','CIRC.arrest','저혈압','심정지','심정지 발생! 즉시 CPR 필요',p.name); Sound.play('alarm'); }
+        if (p.sbp > 0 && p.sbp <= 46) { p.arrest = true; p.hr = 0; p.sbp = 0; p.dbp = 0; p.lastDialogue='환자가 갑자기 반응을 잃고 정상적인 호흡이 보이지 않습니다. 즉시 반응과 호흡을 확인하고 소생술을 시작해야 합니다.'; pushDialogue(Sim,p,'환자 상태 변화',p.lastDialogue,'TRIGGERED'); addLog(Sim,'bad','TRIGGERED','CIRC.arrest','저혈압','심정지','심정지 발생! 즉시 CPR 필요',p.name); Sound.play('alarm'); }
       });
       Sim.caseData.scripted.forEach((sc, i) => {
         if (!Sim.scriptedFired[i] && Sim.elapsedSec >= sc.atSec) {
@@ -885,6 +888,8 @@ function startSimLoop() {
           const p = Sim.patients[sc.pIdx] || Sim.patients[0];
           if (sc.setGcs) p.gcs = sc.setGcs;
           if (sc.setConsciousness) p.consciousness = sc.setConsciousness;
+          p.lastDialogue = p.gcs < 9 ? '환자의 눈이 감기고 말소리가 끊깁니다. 부르면 반응이 없고 통증 자극에만 반응하는 모습입니다.' : p.gcs < 13 ? '환자가 눈을 뜨지만 질문에 제대로 답하지 못하고 혼란스러워합니다.' : '환자가 눈을 뜨고 주변을 살피지만 사고 당시 기억을 혼란스러워합니다.';
+          pushDialogue(Sim,p,'환자 상태 변화',p.lastDialogue,sc.marker);
           addLog(Sim, 'warn', sc.marker, sc.varName, sc.prev, sc.curr, sc.trigger, p.name);
           Sound.play('warn');
         }
@@ -1016,6 +1021,7 @@ function triggerAction(actId) {
   else if (act.type==='hospital') openHospitalSheet(act);
   else if (act.type==='interview') openPatientInterviewSheet();
   else if (act.type==='collateral') openCollateralSheet();
+  else if (act.type==='handoff') openMistHandoffSheet();
 }
 
 function startTask(act, arg1, arg2, subText) {
@@ -1024,7 +1030,8 @@ function startTask(act, arg1, arg2, subText) {
     name: act.name, total: getActDuration(act, Sim.diff), elapsed: 0, subText,
     onDone: () => {
       const res = act.exec(Sim, p, arg1, arg2);
-      p.completed[act.id] = true; Sim.score += res.score||0; Sim.maxScore += 15;
+      if (act.id==='transport_prep' && !p.transportPrepDone) delete p.completed[act.id]; else p.completed[act.id] = true;
+      Sim.score += res.score||0; Sim.maxScore += 15;
       Sound.play(res.tone==='bad'?'warn':'success');
       addLog(Sim, res.tone, res.marker||'OBSERVED', res.varName||'ACT', res.prev||'', res.curr||'', res.msg, p.name);
       renderSimAll();
@@ -1073,6 +1080,19 @@ function openHospitalSheet(act) {
   openSheet(`<div class="flex justify-between mb-2"><span class="px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 font-mono text-xs font-bold">병원 선정</span><button onclick="closeSheet()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button></div>
     <div class="space-y-2.5">${Sim.caseData.hospitals.map((h,i)=>`<button data-h="${i}" class="tap-scale w-full text-left p-4 rounded-2xl border-2 border-slate-200"><div class="flex justify-between font-extrabold"><span>${h.name}</span><span class="font-mono text-xs text-brand-600">ETA ${h.eta}분</span></div><div class="text-xs text-slate-500 mt-1">${h.reason}</div></button>`).join('')}</div>`);
   document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{ const h=Sim.caseData.hospitals[+b.dataset.h]; closeSheet(); startTask(act,h,null,h.name); });
+}
+
+
+function openMistHandoffSheet() {
+  const s = Sim;
+  const patientRows = s.patients.map(p=>{
+    const signs = 'HR '+Math.round(p.hr)+' / BP '+Math.round(p.sbp)+'/'+Math.round(p.dbp)+' / RR '+Math.round(p.rr)+' / SpO₂ '+Math.round(p.spo2)+'% / GCS '+Math.round(p.gcs);
+    const treatments = [p.oxygen?'산소 공급':'산소 미공급',p.airwayOpen?'기도 개방 유지':'기도 개방 처치 기록 없음',p.tourniquet?'지혈대 적용':'지혈대 미적용',p.iv?'정맥로 확보':'정맥로 미확보',p.cpr?'CPR 진행 중':'CPR 미시행 또는 종료'].join(' · ');
+    const dialogue = (p.dialogueLogs||[]).slice(-2).map(x=>x.from+': '+x.message).join(' / ');
+    return '<div class="rounded-xl bg-slate-50 p-3 mb-2"><div class="text-xs font-extrabold">'+escapeHtml(p.name)+' · '+p.age+'세</div><div class="text-[11px] text-slate-700 mt-1"><b>M</b> '+escapeHtml(s.caseData.mist.M)+'<br><b>I</b> '+escapeHtml((p.injuryTags||[]).join(', '))+'<br><b>S</b> '+escapeHtml(signs)+'<br><b>T</b> '+escapeHtml(treatments)+'</div>'+(dialogue?'<div class="text-[10px] text-slate-500 mt-1">문진·반응: '+escapeHtml(dialogue)+'</div>':'')+'</div>';
+  }).join('');
+  openSheet('<div class="flex items-center justify-between mb-3"><div><div class="text-xs font-mono font-bold text-brand-600">MIST HANDOFF</div><h3 class="text-base font-extrabold">병원 의료진에게 환자 인계</h3><p class="text-xs text-slate-500 mt-1">도착 후 최종 바이탈과 시행 처치를 확인합니다.</p></div><button onclick="closeSheet()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button></div>'+patientRows+'<button id="btn-confirm-mist" class="w-full py-3.5 rounded-xl bg-brand-600 text-white text-sm font-bold">MIST 인계 전달 및 훈련 종료</button>');
+  document.getElementById('btn-confirm-mist').onclick=()=>{closeSheet();const a=SIM_ACTIONS.find(x=>x.id==='mist_handoff');startTask(a,null,null,'MIST 인계 전달');};
 }
 
 function finishSimulation(s) {
