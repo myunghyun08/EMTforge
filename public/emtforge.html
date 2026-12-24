@@ -208,10 +208,8 @@ tailwind.config = {
     </header>
 
     <div id="sim-body-scroll" class="flex-1 overflow-y-auto no-scrollbar px-4 py-3 space-y-3 pb-56">
-      <!-- 다수 환자 전환기 -->
       <div id="patient-tabs-bar" class="flex gap-2 overflow-x-auto no-scrollbar"></div>
 
-      <!-- 스마트 가이드 -->
       <div id="smart-guide-banner" class="bg-brand-50 border border-brand-200 rounded-2xl p-3 flex items-start gap-2.5 shadow-sm">
         <div class="w-7 h-7 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">💡</div>
         <div class="flex-1 min-w-0">
@@ -222,7 +220,6 @@ tailwind.config = {
 
       <div id="ongoing-strip" class="hidden flex-wrap gap-1.5"></div>
 
-      <!-- 2D 환자 카드 -->
       <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-x-2 mb-2">
           <span class="text-xs font-bold text-slate-800" id="patient-neuro-title">🧍 환자 신경·손상 상태</span>
@@ -251,7 +248,6 @@ tailwind.config = {
         </div>
       </div>
 
-      <!-- 마킹 이벤트 로그 -->
       <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm">
         <div class="flex items-center justify-between gap-2 mb-2">
           <span class="text-xs font-bold text-slate-800">📋 마킹 이벤트 로그</span>
@@ -272,7 +268,6 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- 하단/우측 조작 도크 -->
     <div id="sim-dock" class="bg-white border-t border-slate-200 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom,0px))] px-3 shadow-[0_-10px_25px_-10px_rgba(15,23,42,0.12)] shrink-0 z-30">
       <div id="action-progress-hud" class="hidden mb-2.5 bg-slate-900 text-white rounded-2xl p-3 shadow-md">
         <div class="flex items-center justify-between mb-1.5">
@@ -343,7 +338,6 @@ const SKILLS = [
   { id: 'treat', icon: '💉', name: '처치', desc: '기도 · 산소 · IV · 수액 · 약물 · CPR · 보온', acts: ['jaw_thrust', 'oxygen_slider', 'bvm_assist', 'cervical_spine', 'hypothermia_care', 'iv_wizard', 'fluid_slider', 'epi_im_anaph', 'cpr_start', 'epi_arrest'] },
   { id: 'transport', icon: '🚑', name: '이송', desc: '병원 선정 · 출발 · MIST 인계', acts: ['hospital_select', 'start_transport', 'mist_handoff'] }
 ];
-let adTimer = null;
 
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
 function displayName() { return UserProfile.nickname ? escapeHtml(UserProfile.nickname) : '이름 없는 대원'; }
@@ -554,7 +548,7 @@ const SIM_CATEGORIES = [
 ];
 
 const SIM_ACTIONS = [
-  { id:'scene_safety', cat:'primary', icon:'🦺', name:'현장 안전 & PPE', sub:'위험구역 확인', duration:8, type:'direct', prereqs:[], isRelevant:()=>true, exec:(s,p)=>{ s.flags.sceneSafe=true; s.env.sceneSafety='안전 확보 완료'; return { tone:'ok', marker:'OBSERVED', varName:'SCENE.safety', prev:'확인 전', curr:'안전 확보', score:10, msg:'현장 안전 및 PPE 착용을 완료했습니다.' }; } },
+  { id:'scene_safety', cat:'primary', icon:'🦺', name:'현장 안전 & PPE', sub:'위험구역 확인', duration:8, type:'direct', prereqs:[], isRelevant:()=>true, exec:(s)=>{ s.flags.sceneSafe=true; s.env.sceneSafety='안전 확보 완료'; return { tone:'ok', marker:'OBSERVED', varName:'SCENE.safety', prev:'확인 전', curr:'안전 확보', score:10, msg:'현장 안전 및 PPE 착용을 완료했습니다.' }; } },
   { id:'patient_contact', cat:'primary', icon:'👋', name:'접촉 & 의식확인', sub:'GCS·기억상실 확인', duration:7, type:'direct', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s,p)=>{ p.contacted=true; syncMeasured(s,p); return { tone:'ok', marker:'OBSERVED', varName:'NEURO.gcs', prev:'미확인', curr:`GCS ${Math.round(p.gcs)} / 기억상실=${p.memory?'예':'아니오'}`, score:10, msg:`${p.name} 접촉 완료.` }; } },
   { id:'xabcde_check', cat:'primary', icon:'⚡', name:'XABCDE 1차평가', sub:'생명위협 선별', duration:14, type:'direct', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s,p)=>{ p.xabcdeDone=true; syncMeasured(s,p); return { tone:'ok', marker:'OBSERVED', varName:'PRIMARY.xabcde', prev:'미시행', curr:`HR ${Math.round(p.hr)} · BP ${Math.round(p.sbp)}/${Math.round(p.dbp)}`, score:10, msg:`${p.name} 1차평가 완료.` }; } },
   { id:'monitor_connect', cat:'primary', icon:'📟', name:'모니터 연결', sub:'연속 생체징후 감시', duration:11, type:'direct', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s,p)=>{ p.monitor=true; syncMeasured(s,p); return { tone:'ok', marker:'RESOLVED', varName:'MONITOR.link', prev:'미연결', curr:'연속 감시 중', score:10, msg:`${p.name} 감시장치 연결 완료.` }; } },
@@ -573,7 +567,7 @@ const SIM_ACTIONS = [
   { id:'epi_arrest', cat:'meds', icon:'⚡', name:'에피네프린 1mg IV', sub:'ROSC 시도', duration:10, type:'direct', prereqs:['sceneSafe'], isRelevant:p=>p.arrest, exec:(s,p)=>{ p.arrest=false; p.cpr=false; p.hr=78; p.sbp=78; p.dbp=48; return { tone:'ok', marker:'RESOLVED', varName:'RESUS.rosc', prev:'심정지', curr:'ROSC 달성', score:20, msg:`${p.name} ROSC 달성.` }; } },
   { id:'secondary_exam', cat:'transport', icon:'🔎', name:'2차 전신검진', sub:'잠재손상 확인', duration:15, type:'direct', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s,p)=>{ p.secondaryDone=true; return { tone:'ok', marker:'OBSERVED', varName:'SECONDARY.exam', prev:'미시행', curr:'검진 완료', score:10, msg:`${p.name} 2차 검진 완료.` }; } },
   { id:'hospital_select', cat:'transport', icon:'🏥', name:'이송 병원 선정', sub:'역량·ETA 비교', duration:9, type:'hospital', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s,p,h)=>{ s.flags.hospital=h; return { tone:h.best?'ok':'warn', marker:'OBSERVED', varName:'TRANSPORT.hosp', prev:'미선정', curr:h.name, score:h.best?15:5, msg:`이송 병원: ${h.name}` }; } },
-  { id:'start_transport', cat:'transport', icon:'🚑', name:'이송 출발', sub:'구급차 출발', duration:10, type:'direct', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s,p)=>{ s.flags.transporting=true; s.transportRemaining=(s.flags.hospital?.eta||15)*6; return { tone:'ok', marker:'TRIGGERED', varName:'TRANSPORT.go', prev:'현장', curr:'이송 중', score:12, msg:'이송을 시작했습니다.' }; } },
+  { id:'start_transport', cat:'transport', icon:'🚑', name:'이송 출발', sub:'구급차 출발', duration:10, type:'direct', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s)=>{ s.flags.transporting=true; s.transportRemaining=(s.flags.hospital?.eta||15)*6; return { tone:'ok', marker:'TRIGGERED', varName:'TRANSPORT.go', prev:'현장', curr:'이송 중', score:12, msg:'이송을 시작했습니다.' }; } },
   { id:'mist_handoff', cat:'transport', icon:'📋', name:'MIST 인계 완료', sub:'결과 분석 이동', duration:10, type:'direct', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s)=>{ finishSimulation(s); return { tone:'ok', marker:'RESOLVED', varName:'HANDOFF.mist', prev:'대기', curr:'인계 완료', score:15, msg:'MIST 인계 완료.' }; } }
 ];
 
@@ -598,7 +592,7 @@ function startCase(caseId) {
     patients: cObj.patients.map(p => ({ ...p, arrest:p.hr===0, cpr:false, contacted:false, xabcdeDone:false, secondaryDone:false, monitor:false, airwayOpen:false, oxygen:false, tourniquet:false, pelvisChecked:false, cervical:false, warmed:false, iv:false, measured:null, completed:{} })),
     logs: [], currentTask: null, score: 0, maxScore: 0, scriptedFired: {}, randomFired: false
   };
-  cObj.scripted.forEach((sc, i) => {
+  cObj.scripted.forEach((sc) => {
     if (sc.marker === 'HIDDEN') addLog(Sim, 'info', 'HIDDEN', sc.varName, '평가 전', '잠재 손상 존재', `${cObj.patients[sc.pIdx]?.name||''} 잠재 변수`, cObj.patients[sc.pIdx]?.name);
   });
   addLog(Sim, 'info', 'OBSERVED', 'ENV.ambientTemp', '미확인', `${Sim.env.ambientTempC}°C (체감 ${Sim.env.feelsLikeC}°C)`, `${cObj.code} 현장 도착`, '환경');
@@ -879,7 +873,7 @@ function renderMainTab(tab) {
       </div>
       <div class="bg-white rounded-2xl p-4 border shadow-sm"><div class="text-xs font-bold text-slate-700 mb-2">난이도 설정</div><div class="grid grid-cols-3 gap-2">${Object.values(DIFFICULTIES).map(d=>`<button onclick="selectedDiff='${d.id}';renderMainTab('home');" class="tap-scale py-2.5 px-2 rounded-xl border text-center ${selectedDiff===d.id?'border-brand-600 bg-brand-50 text-brand-700 font-bold':'border-slate-200 bg-slate-50'}"><div class="text-xs">${d.label}</div><div class="text-[10px] opacity-75">${d.desc.split('·')[0]}</div></button>`).join('')}</div></div>
     </div>
-    <div><div class="flex items-center justify-between mb-2"><h3 class="text-sm font-extrabold">🔥 11개 실전 시나리오</h3><button onclick="renderMainTab('cases')" class="text-xs font-bold text-brand-600">전체보기 →</button></div><div class="rg rg-3">${CASES.slice(0,6).map(renderCaseCard).join('')}</div></div></div>`;
+    <div><div class="flex items-center justify-between mb-2"><h3 class="text-sm font-extrabold">🔥 13개 실전 시나리오</h3><button onclick="renderMainTab('cases')" class="text-xs font-bold text-brand-600">전체보기 →</button></div><div class="rg rg-3">${CASES.slice(0,6).map(renderCaseCard).join('')}</div></div></div>`;
   } else if (tab === 'cases') {
     const cats = ['전체', ...new Set(CASES.map(c=>c.cat))];
     const list = selectedCaseCat==='전체'?CASES:CASES.filter(c=>c.cat===selectedCaseCat);
