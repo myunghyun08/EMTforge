@@ -57,3 +57,8 @@ not in React: rewriting it in React was out of scope for the import.
 Its layout for every screen size lives in the media queries of its `<style>`
 block, keyed on element ids: Tailwind's CDN build drops `min-[..]`/`max-[..]`
 variants once a raw custom screen is configured.
+
+
+## Project guidance
+
+Before changing EMTforge features, read the repository-root PROJECT_GUIDELINES.md. It defines the product direction, clinical and educational content rules, simulation-engine responsibilities, transport workflow, AI collaboration procedure, and quality gates. Follow it together with this file. If there is a conflict, preserve the Lovable-managed constraints above and prioritize clinical safety and the latest verified official sources.
