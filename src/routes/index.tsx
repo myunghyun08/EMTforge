@@ -1,23 +1,31 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+const TITLE = "EMTforge — 모바일 응급의료 시뮬레이터";
+const DESCRIPTION =
+  "현장평가부터 병원 인계까지 훈련하는 응급구조사 임상 시뮬레이터. 코인으로 처치 숙련도를 올려 보세요.";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+// The simulator is a self-contained page in public/emtforge.html.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <iframe
+      src="/emtforge.html"
+      title="EMTforge 응급의료 시뮬레이터"
+      className="fixed inset-0 h-dvh w-full border-0"
+      allow="autoplay"
+    />
   );
 }

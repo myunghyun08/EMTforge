@@ -45,3 +45,10 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## Simulator page
+
+The simulator is one self-contained vanilla HTML/JS page, `public/emtforge.html`
+(imported from the user's original file), shown full-screen in an iframe by
+`src/routes/index.tsx`. Change game features in that file, not in React:
+rewriting it in React was out of scope for the import.
