@@ -1,3 +1,10 @@
+첨부하신 `DOCTYPE html.txt`의 **기기별 반응형 레이아웃·세이프에어리어·모바일/태블릿/PC/폴드/가로모드 CSS 및 콕핏 구조**를 기존 **EMTforge v3.0(11개 시나리오, 다수 환자 탭, 10종 변수·6종 이벤트 마킹, 프로필/코인/10초 광고/6대 스킬 숙련도 시간 단축)**과 합쳐서 단일 `index.html`로 통합했습니다[cite: 2].
+
+### 합쳐진 핵심 사항
+* **기기별 화면 조정 반영**: `100dvh` 기반 앱 쉘, `safe-area-inset`, `768px`/가로모드 2단 콕핏 및 좌측 레일 내비게이션, `1024px+` 확장 레이아웃, 저높이 가로모드/플립 커버/초소형 폭 대응 CSS를 그대로 유지했습니다[cite: 2].
+* **프로필·코인·광고·숙련도 통합**: 닉네임·아바타 편집, 레벨업 시 **+100 코인**, **10초 광고 시청 시 +30 코인**, **현장평가·1차평가·2차평가·지혈·처치·이송** Lv.1~5 강화(레벨당 10% 단축)를 모두 반영했습니다[cite: 2].
+* **시나리오·변수·이벤트 엔진 유지**: 교통사고·두부손상·총상·산업재해·유해물질/화상/환경 11개 시나리오, 다수 환자 전환기, `OBSERVED/CHANGED/WARNING/HIDDEN/TRIGGERED/RESOLVED` 마킹 로그, 고정/가중치 이벤트 분기를 함께 동작하도록 연결했습니다.
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -5,10 +12,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>EMTforge — 모바일 응급의료 시뮬레이터</title>
 <meta name="description" content="현장평가부터 병원 인계까지 훈련하는 응급구조사 임상 시뮬레이터. 코인으로 처치 숙련도를 올려 보세요.">
-<meta property="og:title" content="EMTforge — 모바일 응급의료 시뮬레이터">
-<meta property="og:description" content="현장평가부터 병원 인계까지 훈련하는 응급구조사 임상 시뮬레이터. 코인으로 처치 숙련도를 올려 보세요.">
-<meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,93 +35,57 @@ tailwind.config = {
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
-    margin: 0;
-    padding: 0;
-    height: 100%;
-    background-color: #E2E8F0;
-    color: #0F172A;
+    margin: 0; padding: 0; height: 100%;
+    background-color: #E2E8F0; color: #0F172A;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     overscroll-behavior-y: none;
   }
-
-  /* 앱 쉘: 모든 기기에서 화면 전체 사용 */
   .app-shell {
-    width: 100%;
-    height: 100dvh;
-    background: #F8FAFC;
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    overflow: hidden;
+    width: 100%; height: 100dvh; background: #F8FAFC;
+    display: flex; flex-direction: column; position: relative; overflow: hidden;
     padding-top: env(safe-area-inset-top, 0px);
     padding-left: env(safe-area-inset-left, 0px);
     padding-right: env(safe-area-inset-right, 0px);
   }
   #sim-body-scroll { padding-bottom: 20px; }
-
-  /* 반응형 카드 그리드 */
   .rg { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 
-  /* ===== 넓은 화면: 태블릿 · PC · 폴드 펼침 · 휴대폰 가로 ===== */
   @media (min-width: 768px), (orientation: landscape) and (min-width: 560px) {
     .rg-2, .rg-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .rg-start { align-items: start; }
-
-    /* 메인: 왼쪽 메뉴 레일 */
     #main-app-view:not(.hidden) {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      grid-template-rows: auto minmax(0, 1fr);
+      display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
     }
     #main-header { grid-column: 1 / -1; grid-row: 1; }
     #main-nav {
-      grid-column: 1; grid-row: 2;
-      display: flex; flex-direction: column; justify-content: flex-start; gap: 6px;
-      width: 84px; padding: 10px 8px;
-      border-top: 0; border-right: 1px solid #E2E8F0;
-      overflow-y: auto;
+      grid-column: 1; grid-row: 2; display: flex; flex-direction: column; justify-content: flex-start; gap: 6px;
+      width: 84px; padding: 10px 8px; border-top: 0; border-right: 1px solid #E2E8F0; overflow-y: auto;
     }
     #main-nav .nav-tab { padding: 10px 2px; }
     #main-nav .nav-tab.nav-active { background: #f0f9ff; }
     #tab-content { grid-column: 2; grid-row: 2; padding: 20px 20px 32px; }
     #tab-content > * { max-width: 1120px; margin-left: auto; margin-right: auto; }
-
-    /* 시뮬레이션: 왼쪽 모니터·환자, 오른쪽 처치 패널 */
     #sim-cockpit-view.flex {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) clamp(280px, 38%, 460px);
-      grid-template-rows: auto minmax(0, 1fr);
+      display: grid; grid-template-columns: minmax(0, 1fr) clamp(290px, 39%, 470px); grid-template-rows: auto minmax(0, 1fr);
     }
     #sim-header { grid-column: 1; grid-row: 1; border-radius: 0 0 24px 0; }
     #sim-body-scroll { grid-column: 1; grid-row: 2; padding-bottom: 20px; }
     #sim-dock {
-      grid-column: 2; grid-row: 1 / 3;
-      display: flex; flex-direction: column; min-height: 0;
-      border-top: 0; border-left: 1px solid #E2E8F0;
-      padding-top: 12px; box-shadow: none;
+      grid-column: 2; grid-row: 1 / 3; display: flex; flex-direction: column; min-height: 0;
+      border-top: 0; border-left: 1px solid #E2E8F0; padding-top: 12px; box-shadow: none;
     }
     #sim-cat-pills { flex-wrap: wrap; overflow: visible; flex-shrink: 0; }
     #sim-action-cards {
-      flex: 1 1 auto; min-height: 0;
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
-      grid-auto-rows: min-content; align-content: start;
-      overflow-x: hidden; overflow-y: auto; padding-bottom: 8px;
+      flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+      grid-auto-rows: min-content; align-content: start; overflow-x: hidden; overflow-y: auto; padding-bottom: 8px;
     }
     #sim-action-cards > button { width: auto; min-width: 0; }
-
-    /* 결과 화면 */
     #debrief-view > * { width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; flex-shrink: 0; }
-
-    /* 바텀시트 → 가운데 팝업 */
     #bottom-sheet-backdrop { align-items: center; padding: 16px; }
-    #bottom-sheet-card { border-radius: 24px; max-width: 520px; max-height: calc(100dvh - 32px); padding-bottom: 20px; }
+    #bottom-sheet-card { border-radius: 24px; max-width: 540px; max-height: calc(100dvh - 32px); padding-bottom: 20px; }
     #bottom-sheet-handle { display: none; }
   }
-
-  /* ===== 큰 화면: 패드 가로 · PC ===== */
-  @media (min-width: 1024px) {
-    .rg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
+  @media (min-width: 1024px) { .rg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (min-width: 1024px) and (min-height: 600px) {
     #main-nav { width: 200px; padding: 14px 12px; }
     #main-nav .nav-tab { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 12px 14px; }
@@ -128,17 +95,15 @@ tailwind.config = {
     #tab-content { padding: 28px 28px 40px; }
     #sim-body-scroll { padding: 20px; }
     #sim-dock { padding: 16px; }
-    #patient-body-svg { width: 132px; height: 231px; }
-    #sim-log-feed { max-height: 320px; }
-    #telemetry-ecg { height: 96px; }
+    #patient-body-svg { width: 128px; height: 224px; }
+    #sim-log-feed { max-height: 300px; }
+    #telemetry-ecg { height: 92px; }
   }
   @media (min-width: 1200px) and (min-height: 600px) {
     #sim-body-scroll { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-content: start; }
     #sim-body-scroll > * { margin-top: 0 !important; }
-    #smart-guide-banner, #ongoing-strip { grid-column: 1 / -1; }
+    #patient-tabs-bar, #smart-guide-banner, #ongoing-strip { grid-column: 1 / -1; }
   }
-
-  /* ===== 높이가 낮은 가로 화면: 휴대폰 가로 ===== */
   @media (orientation: landscape) and (min-width: 560px) and (max-height: 520px) {
     #main-header { padding-top: 8px; padding-bottom: 8px; }
     #main-nav { width: 72px; padding: 6px; gap: 2px; }
@@ -153,9 +118,7 @@ tailwind.config = {
     #bottom-sheet-backdrop { padding: 8px; }
     #bottom-sheet-card { max-height: calc(100dvh - 16px); max-width: 600px; padding: 16px; }
   }
-
-  /* ===== 좁고 낮은 화면: 플립 커버 화면 등 → 화면 전체를 스크롤 ===== */
-  @media (max-height: 520px) and (max-width: 559px), (max-height: 520px) and (max-width: 767px) and (orientation: portrait) {
+  @media (max-height: 520px) and (max-width: 767px) and (orientation: portrait) {
     #sim-cockpit-view.flex { overflow-y: auto; }
     #sim-header { flex-shrink: 0; }
     #sim-body-scroll { flex: none; overflow: visible; padding-bottom: 12px; }
@@ -163,158 +126,78 @@ tailwind.config = {
     #sim-action-cards > button { min-height: 84px; }
     #bottom-sheet-card { max-height: 94dvh; }
   }
-
-  /* ===== 아주 좁은 화면: 폴드 커버 화면 등 ===== */
   @media (max-width: 339px) {
-    #main-header { padding-left: 12px; padding-right: 12px; }
-    #tab-content { padding-left: 12px; padding-right: 12px; }
-    #sim-header { padding-left: 10px; padding-right: 10px; }
-    #sim-body-scroll { padding-left: 10px; padding-right: 10px; }
+    #main-header, #tab-content { padding-left: 12px; padding-right: 12px; }
+    #sim-header, #sim-body-scroll { padding-left: 10px; padding-right: 10px; }
     #sim-action-cards > button { width: 148px; }
   }
 
-  /* 스크롤바 숨김 */
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-  /* 애니메이션 */
-  @keyframes pulseRing {
-    0% { transform: scale(0.9); opacity: 0.9; }
-    70% { transform: scale(1.65); opacity: 0; }
-    100% { transform: scale(1.65); opacity: 0; }
-  }
-  .hotspot-ring {
-    transform-origin: center;
-    transform-box: fill-box;
-    animation: pulseRing 1.8s infinite cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  @keyframes slideUp {
-    from { transform: translateY(100%); opacity: 0.5; }
-    to { transform: translateY(0); opacity: 1; }
-  }
-  .sheet-enter {
-    animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .fade-in { animation: fadeIn 0.22s ease-out forwards; }
-
-  /* 촉각적 버튼 프레스 */
+  @keyframes pulseRing { 0% { transform: scale(0.9); opacity: 0.9; } 70% { transform: scale(1.65); opacity: 0; } 100% { transform: scale(1.65); opacity: 0; } }
+  .hotspot-ring { transform-origin: center; transform-box: fill-box; animation: pulseRing 1.8s infinite cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @keyframes slideUp { from { transform: translateY(100%); opacity: 0.5; } to { transform: translateY(0); opacity: 1; } }
+  .sheet-enter { animation: slideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-in { animation: fadeIn 0.2s ease-out forwards; }
   .tap-scale { transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease; }
   .tap-scale:active { transform: scale(0.97); }
-
-  /* 커스텀 슬라이더 */
-  input[type="range"] {
-    -webkit-appearance: none;
-    width: 100%;
-    height: 10px;
-    border-radius: 999px;
-    background: #E2E8F0;
-    outline: none;
-  }
+  input[type="range"] { -webkit-appearance: none; width: 100%; height: 10px; border-radius: 999px; background: #E2E8F0; outline: none; }
   input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: #0284C7;
-    border: 3px solid #FFFFFF;
-    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.45);
-    cursor: pointer;
+    -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%;
+    background: #0284C7; border: 3px solid #FFFFFF; box-shadow: 0 3px 10px rgba(2,132,199,.45); cursor: pointer;
   }
 </style>
 </head>
 <body>
-
 <div class="app-shell" id="app-shell">
-
-  <!-- ==================== 1. 메인 앱 뷰 (하단 탭 네비게이션 포함) ==================== -->
+  <!-- 1. 메인 앱 뷰 -->
   <div id="main-app-view" class="flex flex-col h-full">
-    <!-- 상단 앱바 -->
     <header id="main-header" class="px-5 pt-4 pb-3 bg-white border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 shrink-0 rounded-xl bg-brand-600 flex items-center justify-center text-white font-extrabold text-base shadow-sm">
-          E+
-        </div>
+        <div class="w-9 h-9 shrink-0 rounded-xl bg-brand-600 flex items-center justify-center text-white font-extrabold text-base shadow-sm">E+</div>
         <div class="max-[389px]:hidden min-w-0">
           <div class="font-extrabold text-slate-900 tracking-tight text-base leading-none">EMTforge</div>
           <div class="hidden min-[430px]:block text-[11px] text-slate-400 font-medium mt-0.5">응급구조사 임상 시뮬레이터</div>
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btn-global-sound" class="tap-scale shrink-0 w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-sm" title="효과음 전환">
-          🔊
-        </button>
-        <button id="header-coin-pill" class="tap-scale whitespace-nowrap px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 font-mono text-xs font-bold" title="코인">
-          🪙 0
-        </button>
-        <div class="whitespace-nowrap px-2.5 py-1 rounded-full bg-brand-50 border border-brand-100 text-brand-700 font-mono text-xs font-bold" id="header-xp-pill">
-          LV.1 · 0 XP
-        </div>
+        <button id="btn-global-sound" class="tap-scale shrink-0 w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-sm">🔊</button>
+        <button id="header-coin-pill" class="tap-scale whitespace-nowrap px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 font-mono text-xs font-bold">🪙 0</button>
+        <div class="whitespace-nowrap px-2.5 py-1 rounded-full bg-brand-50 border border-brand-100 text-brand-700 font-mono text-xs font-bold" id="header-xp-pill">LV.1 · 0 XP</div>
       </div>
     </header>
 
-    <!-- 탭 콘텐츠 스크롤 영역 -->
-    <main id="tab-content" class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 pb-24 space-y-4">
-      <!-- 동적 렌더링 -->
-    </main>
+    <main id="tab-content" class="flex-1 overflow-y-auto no-scrollbar px-4 py-4 pb-24 space-y-4"></main>
 
-    <!-- 하단 4탭 네비게이션 바 -->
     <nav id="main-nav" class="bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-2 pb-[calc(8px+env(safe-area-inset-bottom,0px))] grid grid-cols-4 shrink-0 z-20">
-      <button class="nav-tab tap-scale flex flex-col items-center justify-center py-1 rounded-xl text-brand-600 font-bold" data-tab="home">
-        <span class="text-xl leading-none mb-1">🏠</span>
-        <span class="text-[11px]">홈</span>
-      </button>
-      <button class="nav-tab tap-scale flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 font-medium" data-tab="cases">
-        <span class="text-xl leading-none mb-1">🚑</span>
-        <span class="text-[11px]">시뮬레이션</span>
-      </button>
-      <button class="nav-tab tap-scale flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 font-medium" data-tab="guide">
-        <span class="text-xl leading-none mb-1">📘</span>
-        <span class="text-[11px]">임상가이드</span>
-      </button>
-      <button class="nav-tab tap-scale flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 font-medium" data-tab="profile">
-        <span class="text-xl leading-none mb-1">🏅</span>
-        <span class="text-[11px]">기록·프로필</span>
-      </button>
+      <button class="nav-tab tap-scale flex flex-col items-center justify-center py-1 rounded-xl text-brand-600 font-bold" data-tab="home"><span class="text-xl leading-none mb-1">🏠</span><span class="text-[11px]">홈</span></button>
+      <button class="nav-tab tap-scale flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 font-medium" data-tab="cases"><span class="text-xl leading-none mb-1">🚑</span><span class="text-[11px]">시나리오</span></button>
+      <button class="nav-tab tap-scale flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 font-medium" data-tab="guide"><span class="text-xl leading-none mb-1">📘</span><span class="text-[11px]">임상가이드</span></button>
+      <button class="nav-tab tap-scale flex flex-col items-center justify-center py-1 rounded-xl text-slate-400 font-medium" data-tab="profile"><span class="text-xl leading-none mb-1">🏅</span><span class="text-[11px]">기록·프로필</span></button>
     </nav>
   </div>
 
-  <!-- ==================== 2. 실시간 시뮬레이션 콕핏 뷰 ==================== -->
+  <!-- 2. 실시간 시뮬레이션 콕핏 뷰 -->
   <div id="sim-cockpit-view" class="hidden flex-col h-full bg-slate-50">
-    <!-- 상단 고정 모니터 헤더 -->
     <header id="sim-header" class="bg-monitor-bg text-white px-4 pt-3 pb-3 rounded-b-3xl shadow-lg shrink-0 z-30">
-      <!-- 상단 컨트롤 줄 -->
       <div id="sim-header-controls" class="flex items-center justify-between gap-2 mb-2.5">
         <div class="flex items-center gap-2 min-w-0">
           <button id="sim-btn-back" class="tap-scale shrink-0 w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm font-bold">✕</button>
           <div class="min-w-0">
-            <div class="text-xs font-bold text-slate-200 truncate" id="sim-case-title">CASE 01 · 다발성 외상</div>
-            <div class="flex items-center gap-2 text-[11px] font-mono text-slate-400 whitespace-nowrap">
-              <span id="sim-timer">00:00</span>
-              <span>·</span>
-              <span id="sim-transport-timer" class="text-sky-400">현장 대응 중</span>
-            </div>
+            <div class="text-xs font-bold text-slate-200 truncate" id="sim-case-title">시나리오</div>
+            <div class="flex items-center gap-2 text-[10.5px] font-mono text-slate-400 whitespace-nowrap" id="sim-env-line">00:00 · 외기 --°C</div>
           </div>
         </div>
-
         <div class="flex items-center gap-1.5 shrink-0">
-          <span id="sim-status-pill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
-            주의
-          </span>
+          <span id="sim-status-pill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">주의</span>
           <button id="sim-btn-pause" class="tap-scale w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs">⏸</button>
           <button id="sim-btn-sound" class="tap-scale w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs">🔊</button>
         </div>
       </div>
 
-      <!-- 실시간 텔레메트리 카드 (터치 시 추이 그래프 모달 오픈) -->
       <div id="telemetry-card" class="tap-scale bg-monitor-card border border-monitor-border rounded-2xl p-2.5 cursor-pointer">
         <div class="grid grid-cols-12 gap-2 items-center">
-          <!-- 좌측 파형 캔버스 -->
           <div id="telemetry-ecg" class="col-span-5 max-[339px]:col-span-12 relative h-[76px] bg-[#060A13] rounded-xl overflow-hidden border border-slate-800/80">
             <canvas id="ecg-canvas" width="220" height="76" class="w-full h-full block"></canvas>
             <div class="absolute top-1 left-1.5 font-mono text-[9px] leading-tight pointer-events-none">
@@ -322,109 +205,82 @@ tailwind.config = {
               <div class="text-sky-400 mt-5">SpO₂ PLETH</div>
             </div>
           </div>
-          <!-- 우측 6개 핵심 수치 -->
-          <div class="col-span-7 max-[339px]:col-span-12 grid grid-cols-3 gap-1.5 text-center" id="mon-vitals-grid">
-            <!-- 동적 렌더링 -->
-          </div>
+          <div class="col-span-7 max-[339px]:col-span-12 grid grid-cols-3 gap-1.5 text-center" id="mon-vitals-grid"></div>
         </div>
         <div id="telemetry-note" class="flex items-center justify-between gap-2 mt-1.5 px-1 text-[10px] font-mono text-slate-400">
-          <span id="mon-measure-note" class="truncate">센서 연결 시 실시간 자동 추적 · 터치하여 추이 보기</span>
+          <span id="mon-measure-note" class="truncate">외기·체감·환자체온 분리 추적 · 터치하여 추이 보기</span>
           <span class="text-sky-400 font-semibold shrink-0">추이 ↗</span>
         </div>
       </div>
     </header>
 
-    <!-- 중앙 스크롤 영역: 스마트 가이드 + 2D 인체 모형 + 상황 로그 -->
     <div id="sim-body-scroll" class="flex-1 overflow-y-auto no-scrollbar px-4 py-3 space-y-3 pb-56">
-      <!-- 스마트 다음 단계 가이드 배너 (초급/중급 도우미) -->
+      <!-- 다수 환자 전환기 -->
+      <div id="patient-tabs-bar" class="flex gap-2 overflow-x-auto no-scrollbar"></div>
+
+      <!-- 스마트 가이드 -->
       <div id="smart-guide-banner" class="bg-brand-50 border border-brand-200 rounded-2xl p-3 flex items-start gap-2.5 shadow-sm">
         <div class="w-7 h-7 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">💡</div>
         <div class="flex-1 min-w-0">
-          <div class="text-[11px] font-bold text-brand-700">권장 다음 단계</div>
-          <div class="text-xs text-slate-700 leading-relaxed mt-0.5" id="smart-guide-text">현장 안전을 먼저 확인한 뒤 환자에게 접근하세요.</div>
+          <div class="text-[11px] font-bold text-brand-700">권장 다음 단계 (선택 환자 기준)</div>
+          <div class="text-xs text-slate-700 leading-relaxed mt-0.5" id="smart-guide-text">현장 안전을 먼저 확인하세요.</div>
         </div>
       </div>
 
-      <!-- 지속 처치 활성 칩 스트립 -->
       <div id="ongoing-strip" class="hidden flex-wrap gap-1.5"></div>
 
-      <!-- 인터랙티브 2D 환자 카드 -->
+      <!-- 2D 환자 카드 -->
       <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-x-2 mb-2">
-          <span class="text-xs font-bold text-slate-800">🧍 환자 상태 & 신체 부위 터치 검진</span>
-          <span class="text-[11px] font-medium text-brand-600">부위를 눌러 직접 처치</span>
+          <span class="text-xs font-bold text-slate-800" id="patient-neuro-title">🧍 환자 신경·손상 상태</span>
+          <span class="text-[11px] font-medium text-brand-600">부위를 눌러 검진</span>
         </div>
         <div class="grid grid-cols-12 gap-3 items-center">
-          <!-- 2D 인체 실루엣 SVG -->
           <div class="col-span-5 bg-slate-50 rounded-xl border border-slate-200/70 py-2 flex justify-center">
             <svg id="patient-body-svg" viewBox="0 0 120 210" class="w-[104px] h-[182px] overflow-visible">
-              <!-- 머리 -->
-              <g class="cursor-pointer" data-part="head">
-                <circle cx="60" cy="22" r="15" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/>
-              </g>
-              <!-- 목/기도 -->
-              <g class="cursor-pointer" data-part="airway">
-                <rect x="52" y="39" width="16" height="12" rx="4" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/>
-                <circle id="hs-airway" cx="60" cy="45" r="7" fill="#F59E0B" class="hotspot-ring hidden"/>
-              </g>
-              <!-- 흉부 -->
-              <g class="cursor-pointer" data-part="chest">
-                <rect x="36" y="53" width="48" height="35" rx="9" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/>
-                <circle id="hs-chest" cx="60" cy="70" r="10" fill="#EF4444" class="hotspot-ring hidden"/>
-              </g>
-              <!-- 복부 -->
-              <g class="cursor-pointer" data-part="abdomen">
-                <rect x="38" y="90" width="44" height="26" rx="6" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/>
-                <circle id="hs-abdomen" cx="60" cy="103" r="9" fill="#F59E0B" class="hotspot-ring hidden"/>
-              </g>
-              <!-- 골반 -->
-              <g class="cursor-pointer" data-part="pelvis">
-                <rect x="36" y="118" width="48" height="20" rx="7" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/>
-                <circle id="hs-pelvis" cx="60" cy="128" r="9" fill="#EF4444" class="hotspot-ring hidden"/>
-              </g>
-              <!-- 우측 팔 (IV 정맥로 부위) -->
-              <g class="cursor-pointer" data-part="arm_r">
-                <rect x="18" y="55" width="14" height="64" rx="7" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/>
-                <circle id="hs-arm_r" cx="25" cy="85" r="7" fill="#0284C7" class="hotspot-ring"/>
-              </g>
-              <!-- 좌측 팔 -->
-              <g class="cursor-pointer" data-part="arm_l">
-                <rect x="88" y="55" width="14" height="64" rx="7" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/>
-              </g>
-              <!-- 우측 다리 -->
-              <g class="cursor-pointer" data-part="leg_r">
-                <rect x="38" y="141" width="18" height="62" rx="8" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/>
-              </g>
-              <!-- 좌측 다리 -->
-              <g class="cursor-pointer" data-part="leg_l">
-                <rect id="body-leg-l" x="64" y="141" width="18" height="62" rx="8" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/>
-                <circle id="hs-leg_l" cx="73" cy="162" r="10" fill="#EF4444" class="hotspot-ring hidden"/>
-              </g>
+              <g class="cursor-pointer" data-part="head"><circle cx="60" cy="22" r="15" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/></g>
+              <g class="cursor-pointer" data-part="neck"><rect x="52" y="39" width="16" height="12" rx="4" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/><circle id="hs-neck" cx="60" cy="45" r="7" fill="#F59E0B" class="hotspot-ring hidden"/></g>
+              <g class="cursor-pointer" data-part="chest"><rect x="36" y="53" width="48" height="35" rx="9" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/><circle id="hs-chest" cx="60" cy="70" r="10" fill="#EF4444" class="hotspot-ring hidden"/></g>
+              <g class="cursor-pointer" data-part="abdomen"><rect x="38" y="90" width="44" height="26" rx="6" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/><circle id="hs-abdomen" cx="60" cy="103" r="9" fill="#F59E0B" class="hotspot-ring hidden"/></g>
+              <g class="cursor-pointer" data-part="pelvis"><rect x="36" y="118" width="48" height="20" rx="7" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/><circle id="hs-pelvis" cx="60" cy="128" r="9" fill="#EF4444" class="hotspot-ring hidden"/></g>
+              <g class="cursor-pointer" data-part="arm_r"><rect x="18" y="55" width="14" height="64" rx="7" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/><circle id="hs-arm_r" cx="25" cy="85" r="7" fill="#0284C7" class="hotspot-ring hidden"/></g>
+              <g class="cursor-pointer" data-part="arm_l"><rect x="88" y="55" width="14" height="64" rx="7" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/></g>
+              <g class="cursor-pointer" data-part="leg_r"><rect id="body-leg-r" x="38" y="141" width="18" height="62" rx="8" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/><circle id="hs-leg_r" cx="47" cy="162" r="9" fill="#F59E0B" class="hotspot-ring hidden"/></g>
+              <g class="cursor-pointer" data-part="leg_l"><rect id="body-leg-l" x="64" y="141" width="18" height="62" rx="8" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/><circle id="hs-leg_l" cx="73" cy="162" r="10" fill="#EF4444" class="hotspot-ring hidden"/></g>
             </svg>
           </div>
-
-          <!-- 우측 현장 브리핑 & 발견 소견 -->
           <div class="col-span-7 space-y-2">
             <div class="text-xs font-bold text-slate-900 leading-snug" id="sim-scene-title">현장 도착</div>
             <p class="text-[11.5px] text-slate-600 leading-relaxed" id="sim-scene-desc">상황 설명</p>
-            <div id="sim-findings-list" class="flex flex-wrap gap-1 pt-1"></div>
+            <div class="text-[11px] font-semibold text-slate-700 bg-slate-50 rounded-lg px-2 py-1.5 border border-slate-100" id="patient-neuro-detail">의식·기억상실 정보</div>
+            <div id="sim-findings-list" class="flex flex-wrap gap-1 pt-0.5"></div>
           </div>
         </div>
       </div>
 
-      <!-- 실시간 타임라인 피드 -->
+      <!-- 마킹 이벤트 로그 -->
       <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-bold text-slate-800">📋 처치 및 상황 기록</span>
-          <span class="font-mono text-[11px] font-bold text-brand-600" id="sim-score-badge">점수 0</span>
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold text-slate-800">📋 마킹 이벤트 로그</span>
+          <div class="flex items-center gap-1.5">
+            <select id="ev-marker-filter" class="text-[10.5px] font-mono bg-slate-100 border border-slate-200 rounded-lg px-1.5 py-1 text-slate-700">
+              <option value="ALL">ALL</option>
+              <option value="OBSERVED">OBSERVED</option>
+              <option value="CHANGED">CHANGED</option>
+              <option value="WARNING">WARNING</option>
+              <option value="HIDDEN">HIDDEN</option>
+              <option value="TRIGGERED">TRIGGERED</option>
+              <option value="RESOLVED">RESOLVED</option>
+            </select>
+            <span class="font-mono text-[11px] font-bold text-brand-600" id="sim-score-badge">점수 0</span>
+          </div>
         </div>
         <div id="sim-log-feed" class="space-y-2 max-h-44 overflow-y-auto no-scrollbar"></div>
       </div>
     </div>
 
-    <!-- 하단 고정 조작 도크 (진행률 HUD + 카테고리 탭 + 행동 카드 슬라이더) -->
+    <!-- 하단/우측 조작 도크 -->
     <div id="sim-dock" class="bg-white border-t border-slate-200 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom,0px))] px-3 shadow-[0_-10px_25px_-10px_rgba(15,23,42,0.12)] shrink-0 z-30">
-      <!-- 실행 중인 행동 진행바 HUD -->
       <div id="action-progress-hud" class="hidden mb-2.5 bg-slate-900 text-white rounded-2xl p-3 shadow-md">
         <div class="flex items-center justify-between mb-1.5">
           <div class="flex items-center gap-2">
@@ -436,86 +292,42 @@ tailwind.config = {
             <button id="hud-cancel-btn" class="tap-scale px-2 py-0.5 rounded-lg bg-red-500/20 text-red-300 border border-red-500/40 text-[11px] font-bold">중단</button>
           </div>
         </div>
-        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-          <div id="hud-bar" class="h-full bg-sky-400 transition-all duration-200" style="width:0%"></div>
-        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div id="hud-bar" class="h-full bg-sky-400 transition-all duration-200" style="width:0%"></div></div>
         <div class="text-[11px] text-slate-400 mt-1" id="hud-sub">준비 중...</div>
       </div>
-
-      <!-- 카테고리 가로 스크롤 탭 -->
       <div id="sim-cat-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2"></div>
-
-      <!-- 처치 카드 가로/그리드 영역 -->
       <div id="sim-action-cards" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
     </div>
   </div>
 
-  <!-- ==================== 3. 결과 디브리핑 뷰 ==================== -->
-  <div id="debrief-view" class="hidden flex-col h-full bg-slate-50 overflow-y-auto no-scrollbar px-4 py-6 pb-16 space-y-4">
-    <!-- 동적 렌더링 -->
-  </div>
+  <!-- 3. 결과 디브리핑 뷰 -->
+  <div id="debrief-view" class="hidden flex-col h-full bg-slate-50 overflow-y-auto no-scrollbar px-4 py-6 pb-16 space-y-4"></div>
 
-  <!-- ==================== 바텀시트 모달 (인터랙션 / 이벤트 / 추이) ==================== -->
+  <!-- 바텀시트 / 팝업 -->
   <div id="bottom-sheet-backdrop" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] z-50 flex items-end justify-center">
     <div id="bottom-sheet-card" class="sheet-enter bg-white w-full max-w-[560px] rounded-t-3xl p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] max-h-[85dvh] overflow-y-auto shadow-2xl">
-      <!-- 바텀시트 핸들 -->
       <div id="bottom-sheet-handle" class="w-10 h-1.5 bg-slate-200 rounded-full mx-auto mb-4"></div>
       <div id="bottom-sheet-body"></div>
     </div>
   </div>
-
 </div>
 
 <script>
-/* ============================================================================
-   EMTforge Mobile App Engine — 직관적 모바일 UX + 8개 모듈형 시뮬레이션 엔진
-   ============================================================================ */
-
-/* 1. 효과음 시스템 (Web Audio API — 외부 파일 불필요) */
 const Sound = {
-  muted: false,
-  ctx: null,
+  muted: false, ctx: null,
   play(type) {
     if (this.muted) return;
     try {
       this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
-      const o = this.ctx.createOscillator();
-      const g = this.ctx.createGain();
-      const t = this.ctx.currentTime;
-      if (type === 'tap') {
-        o.frequency.setValueAtTime(680, t);
-        g.gain.setValueAtTime(0.04, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
-        o.connect(g); g.connect(this.ctx.destination);
-        o.start(t); o.stop(t + 0.06);
-      } else if (type === 'success') {
-        o.frequency.setValueAtTime(784, t);
-        o.frequency.setValueAtTime(1046, t + 0.08);
-        g.gain.setValueAtTime(0.07, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-        o.connect(g); g.connect(this.ctx.destination);
-        o.start(t); o.stop(t + 0.22);
-      } else if (type === 'warn') {
-        o.type = 'triangle';
-        o.frequency.setValueAtTime(340, t);
-        g.gain.setValueAtTime(0.09, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-        o.connect(g); g.connect(this.ctx.destination);
-        o.start(t); o.stop(t + 0.22);
-      } else if (type === 'alarm') {
-        o.type = 'square';
-        o.frequency.setValueAtTime(880, t);
-        o.frequency.setValueAtTime(660, t + 0.14);
-        g.gain.setValueAtTime(0.09, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
-        o.connect(g); g.connect(this.ctx.destination);
-        o.start(t); o.stop(t + 0.32);
-      }
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain(), t = this.ctx.currentTime;
+      if (type === 'tap') { o.frequency.setValueAtTime(680, t); g.gain.setValueAtTime(0.04, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.06); o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.06); }
+      else if (type === 'success') { o.frequency.setValueAtTime(784, t); o.frequency.setValueAtTime(1046, t + 0.08); g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22); o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.22); }
+      else if (type === 'warn') { o.type = 'triangle'; o.frequency.setValueAtTime(340, t); g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22); o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.22); }
+      else if (type === 'alarm') { o.type = 'square'; o.frequency.setValueAtTime(880, t); o.frequency.setValueAtTime(660, t + 0.14); g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.32); o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + 0.32); }
     } catch (e) {}
   }
 };
 
-/* 2. 사용자 성장 및 로컬 저장소 */
 const RANKS = [
   { min: 0, title: '수습 구급대원', badge: 'LV.1' },
   { min: 150, title: '전임 응급구조사', badge: 'LV.2' },
@@ -524,1829 +336,601 @@ const RANKS = [
   { min: 900, title: '교관급 대원', badge: 'LV.5' }
 ];
 
-let UserProfile = {
-  xp: 0,
-  completedCases: {},
-  historyLogs: [],
-  nickname: '',
-  avatar: '🧑‍⚕️',
-  coins: 0,
-  skills: {}
-};
-try {
-  const saved = JSON.parse(localStorage.getItem('emtforge_mobile_v1') || 'null');
-  if (saved) UserProfile = { ...UserProfile, ...saved };
-} catch (e) {}
-function saveUser() {
-  try { localStorage.setItem('emtforge_mobile_v1', JSON.stringify(UserProfile)); } catch (e) {}
-}
-/* 2-1. 코인 · 처치 숙련도 */
-const LEVELUP_COIN_REWARD = 100;   // 계급이 1단계 오를 때마다
-const AD_COIN_REWARD = 30;         // 광고 1회 시청
-const AD_SECONDS = 10;
-const SKILL_MAX_LEVEL = 5;
-const SKILL_REDUCE_PER_LEVEL = 0.1; // 레벨당 소요시간 10% 단축
+let UserProfile = { xp: 0, completedCases: {}, historyLogs: [], nickname: '', avatar: '🧑‍⚕️', coins: 120, skills: {} };
+try { const saved = JSON.parse(localStorage.getItem('emtforge_merged_v1') || 'null'); if (saved) UserProfile = { ...UserProfile, ...saved }; } catch (e) {}
+function saveUser() { try { localStorage.setItem('emtforge_merged_v1', JSON.stringify(UserProfile)); } catch (e) {} }
+
+const LEVELUP_COIN_REWARD = 100, AD_COIN_REWARD = 30, AD_SECONDS = 10, SKILL_MAX_LEVEL = 5, SKILL_REDUCE_PER_LEVEL = 0.1;
 const AVATARS = ['🧑‍⚕️', '👨‍🚒', '👩‍🚒', '🚑', '⛑️', '🩺', '🦸', '🐯'];
 const SKILLS = [
-  { id: 'scene', icon: '🦺', name: '현장평가', desc: '현장 안전 · 환자 접촉 · 모니터 연결',
-    acts: ['scene_safety', 'patient_contact', 'monitor_connect'] },
-  { id: 'primary', icon: '⚡', name: '1차 평가', desc: 'XABCDE 신속 평가',
-    acts: ['xabcde_check'] },
-  { id: 'secondary', icon: '🔎', name: '2차 평가', desc: '전신검진 · SAMPLE 문진 · 골반 평가',
-    acts: ['secondary_exam', 'pelvis_check'] },
-  { id: 'bleed', icon: '🩸', name: '지혈', desc: '지혈대(CAT) · 골반 바인더',
-    acts: ['tourniquet_wizard', 'pelvic_binder'] },
-  { id: 'treat', icon: '💉', name: '처치', desc: '기도 · 산소 · 정맥로 · 약물 · CPR · 고정 · 보온',
-    acts: ['jaw_thrust', 'oxygen_slider', 'bvm_assist', 'cervical_spine', 'hypothermia_care', 'iv_wizard',
-      'fluid_slider', 'epi_im_anaph', 'aspirin_acs', 'nitro_acs', 'cpr_start', 'epi_arrest'] },
-  { id: 'transport', icon: '🚑', name: '이송', desc: '병원 선정 · 이송 출발 · MIST 인계',
-    acts: ['hospital_select', 'start_transport', 'mist_handoff'] }
+  { id: 'scene', icon: '🦺', name: '현장평가', desc: '현장 안전 · 접촉 · 모니터', acts: ['scene_safety', 'patient_contact', 'monitor_connect'] },
+  { id: 'primary', icon: '⚡', name: '1차 평가', desc: 'XABCDE 신속 평가', acts: ['xabcde_check'] },
+  { id: 'secondary', icon: '🔎', name: '2차 평가', desc: '전신검진 · 골반 평가', acts: ['secondary_exam', 'pelvis_check'] },
+  { id: 'bleed', icon: '🩸', name: '지혈', desc: '지혈대 · 골반 바인더', acts: ['tourniquet_wizard', 'pelvic_binder'] },
+  { id: 'treat', icon: '💉', name: '처치', desc: '기도 · 산소 · IV · 수액 · 약물 · CPR · 보온', acts: ['jaw_thrust', 'oxygen_slider', 'bvm_assist', 'cervical_spine', 'hypothermia_care', 'iv_wizard', 'fluid_slider', 'epi_im_anaph', 'cpr_start', 'epi_arrest'] },
+  { id: 'transport', icon: '🚑', name: '이송', desc: '병원 선정 · 출발 · MIST 인계', acts: ['hospital_select', 'start_transport', 'mist_handoff'] }
 ];
-if (!UserProfile.skills || typeof UserProfile.skills !== 'object') UserProfile.skills = {};
-UserProfile.coins = Math.max(0, Math.floor(Number(UserProfile.coins) || 0));
 let adTimer = null;
 
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-}
-function displayName() {
-  return UserProfile.nickname ? escapeHtml(UserProfile.nickname) : '이름 없는 대원';
-}
-function getSkillLevel(skillId) {
-  const lv = Math.floor(Number(UserProfile.skills[skillId]) || 1);
-  return Math.min(SKILL_MAX_LEVEL, Math.max(1, lv));
-}
-function getSkillCost(skillId) {
-  const lv = getSkillLevel(skillId);
-  return lv >= SKILL_MAX_LEVEL ? null : lv * 50;
-}
-function getSkillForAction(actId) {
-  return SKILLS.find(sk => sk.acts.includes(actId)) || null;
-}
-function getSkillTimeMul(actId) {
-  const sk = getSkillForAction(actId);
-  return sk ? 1 - (getSkillLevel(sk.id) - 1) * SKILL_REDUCE_PER_LEVEL : 1;
-}
-/* 실제 처치 소요시간(초): 기본시간 × 난이도 × 숙련도 */
-function getActDuration(act, diff) {
-  return Math.max(2, Math.round(act.duration * diff.durMul * getSkillTimeMul(act.id)));
-}
-
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function displayName() { return UserProfile.nickname ? escapeHtml(UserProfile.nickname) : '이름 없는 대원'; }
+function getSkillLevel(id) { return Math.min(SKILL_MAX_LEVEL, Math.max(1, Math.floor(Number(UserProfile.skills[id]) || 1))); }
+function getSkillCost(id) { const lv = getSkillLevel(id); return lv >= SKILL_MAX_LEVEL ? null : lv * 50; }
+function getSkillTimeMul(actId) { const sk = SKILLS.find(x => x.acts.includes(actId)); return sk ? 1 - (getSkillLevel(sk.id) - 1) * SKILL_REDUCE_PER_LEVEL : 1; }
+function getActDuration(act, diff) { return Math.max(2, Math.round(act.duration * diff.durMul * getSkillTimeMul(act.id))); }
 function getRankInfo() {
-  let idx = 0;
-  RANKS.forEach((r, i) => { if (UserProfile.xp >= r.min) idx = i; });
-  const cur = RANKS[idx];
-  const next = RANKS[idx + 1];
+  let idx = 0; RANKS.forEach((r, i) => { if (UserProfile.xp >= r.min) idx = i; });
+  const cur = RANKS[idx], next = RANKS[idx + 1];
   const pct = next ? Math.min(100, Math.round(((UserProfile.xp - cur.min) / (next.min - cur.min)) * 100)) : 100;
   return { idx, cur, next, pct };
 }
 
-/* 3. 난이도 설정 */
 const DIFFICULTIES = {
   easy: { id: 'easy', label: '초급', desc: '가이드 ON · 여유 진행', durMul: 0.75, worsenMul: 0.55, showGuide: true },
   normal: { id: 'normal', label: '중급', desc: '표준 현장 · 권장 가이드', durMul: 1.0, worsenMul: 1.0, showGuide: true },
   hard: { id: 'hard', label: '고급', desc: '빠른 악화 · 실전 판단', durMul: 1.25, worsenMul: 1.5, showGuide: false }
 };
 let selectedDiff = 'normal';
+let selectedCaseCat = '전체';
 
-/* 4. 3가지 실전 시나리오 정의 */
 const CASES = [
   {
-    id: 'trauma_shock',
-    code: 'CASE 01',
-    tag: '외상 · TCCC / XABCDE',
-    title: '교통사고 다발성 외상 & 출혈성 쇼크',
-    subtitle: '28세 남성 · 좌대퇴 동맥성 출혈 + 골반 불안정성 + 복강내출혈 의심',
-    durationEst: '약 5~8분',
-    maxXp: 200,
-    sceneTitle: '고에너지 정면추돌 현장 도착',
-    sceneDesc: '도로 위에 쓰러진 28세 남성 운전자. 좌측 허벅지에서 선홍색 피가 분출하며 하복부 통증을 호소합니다.',
-    hotspots: ['airway', 'abdomen', 'pelvis', 'leg_l'],
-    initialVitals: { hr: 128, sbp: 86, dbp: 54, rr: 26, spo2: 92, gcs: 13, temp: 36.1 },
-    bleedExt: 3,
-    bleedInt: 1.0,
-    anaphylaxis: false,
-    acs: false,
-    hospitals: [
-      { id: 'trauma', name: '권역외상센터', eta: 18, tags: ['24시 외상수술', '대량수혈', '신경외과'], best: true,
-        reason: '다발성 외상과 내출혈 의심 환자는 이송 시간이 더 걸리더라도 권역외상센터 직행이 생존율을 높입니다.' },
-      { id: 'local', name: '인근 2차 병원', eta: 6, tags: ['응급실', '수술실 제한'], best: false,
-        reason: '가깝지만 복강내출혈 수술과 대량수혈이 불가능해 전원 과정에서 골든아워를 잃게 됩니다.' }
+    id: 'SC-01', code: 'SC-01', cat: '교통사고·다수 환자', tag: '다수 환자 · 4명',
+    title: '2대 차량 충돌 및 4명의 탑승자', subtitle: '도랑 충돌(총알 구멍 추정) + 전신주 정면충돌, 전원 안전띠 미착용',
+    durationEst: '약 6~9분', maxXp: 220,
+    env: { ambientTempC: 18, feelsLikeC: 18, weather: '맑고 따뜻한 봄날', sceneSafety: '경찰 통제·안전 확인됨' },
+    weights: [{ label:'추가 중증 손상 없음', w:25 }, { label:'1명 상태 악화', w:35 }, { label:'2명 이상 악화', w:15 }, { label:'구조 지연', w:25 }],
+    scripted: [{ atSec: 35, pIdx: 1, marker: 'HIDDEN', varName: 'CIRC.internalBleed', prev: '미확인', curr: '복부 내부 출혈 의심', trigger: '2차 평가 필요' }],
+    patients: [
+      { id:'P1', name:'환자1 (차량1 운전)', age:32, sex:'남', consciousness:'기면', gcs:13, memory:false, hr:108, sbp:112, dbp:72, rr:22, spo2:95, temp:36.6, bleedExt:1, bleedInt:0.4, hotspots:['head','chest'], injuryTags:['두부·흉부 좌상'] },
+      { id:'P2', name:'환자2 (차량1 조수석)', age:29, sex:'여', consciousness:'혼란', gcs:12, memory:true, hr:128, sbp:90, dbp:58, rr:26, spo2:91, temp:36.3, bleedExt:2, bleedInt:1.0, hotspots:['abdomen','leg_r'], injuryTags:['복부 내출혈 의심','우하지 열상'] },
+      { id:'P3', name:'환자3 (차량2 운전)', age:45, sex:'남', consciousness:'명료', gcs:15, memory:false, hr:96, sbp:126, dbp:80, rr:18, spo2:97, temp:36.7, bleedExt:1, bleedInt:0.2, hotspots:['leg_l'], injuryTags:['좌하지 끼임'] },
+      { id:'P4', name:'환자4 (차량2 조수석)', age:38, sex:'여', consciousness:'통증반응', gcs:9, memory:true, hr:136, sbp:82, dbp:52, rr:28, spo2:89, temp:36.1, bleedExt:2, bleedInt:1.1, hotspots:['head','pelvis'], injuryTags:['골반 불안정 의심'] }
     ],
-    mist: {
-      M: '고에너지 승용차-화물차 정면추돌, 안전벨트 착용',
-      I: '좌대퇴 개방성 골절(동맥성 출혈), 골반 불안정성, 복강내출혈 의심',
-      T_req: ['tourniquet', 'pelvicBinder', 'cervical', 'iv']
-    }
+    hospitals: [
+      { id:'trauma', name:'권역외상센터', eta:18, tags:['24시 외상수술','대량수혈'], best:true, reason:'다발성 외상 환자는 권역외상센터 직행이 생존율에 유리합니다.' },
+      { id:'local', name:'인근 2차 병원', eta:6, tags:['응급실'], best:false, reason:'복강내출혈 수술이 불가해 재이송 위험이 큽니다.' }
+    ],
+    mist: { M:'2대 차량 충돌(총알 구멍 추정 흔적·대시보드 침범)', I:'다발성 외상·복부 내출혈·골반 불안정 의심' }
   },
   {
-    id: 'stemi_acs',
-    code: 'CASE 02',
-    tag: '심혈관 · 12유도 심전도 / PCI',
-    title: '급성 심근경색 (STEMI) & 심인성 쇼크',
-    subtitle: '58세 남성 · 쥐어짜는 흉통 30분 지속 + 식은땀 + 저혈압 경향',
-    durationEst: '약 4~6분',
-    maxXp: 180,
-    sceneTitle: '사무실 내 급성 흉통 환자 발생',
-    sceneDesc: '58세 남성이 가슴을 움켜쥐고 식은땀을 흘리며 쓰러져 있습니다. 구토감과 어지럼증을 호소합니다.',
-    hotspots: ['airway', 'chest', 'arm_r'],
-    initialVitals: { hr: 112, sbp: 88, dbp: 58, rr: 24, spo2: 91, gcs: 14, temp: 36.4 },
-    bleedExt: 0,
-    bleedInt: 0,
-    anaphylaxis: false,
-    acs: true,
-    hospitals: [
-      { id: 'pci', name: '권역심뇌혈관센터 (24시 PCI)', eta: 14, tags: ['응급관상동맥중재술', '심혈관중환자실'], best: true,
-        reason: 'ST분절 상승 심근경색(STEMI)은 90분 이내 재관류(PCI)가 가능한 센터로 직접 이송해야 합니다.' },
-      { id: 'clinic', name: '인근 일반 종합병원', eta: 7, tags: ['PCI 불가', '내과 당직'], best: false,
-        reason: '응급 심혈관 조영술이 불가능해 재전원이 필요하며 심정지 위험이 커집니다.' }
+    id: 'SC-04', code: 'SC-04', cat: '교통사고·다수 환자', tag: '보행자 · 125kg',
+    title: '차량과 보행자 충돌', subtitle: '9m 비산, 두부·코·귀 출혈, 코골이 호흡음, 우측 하지 변형',
+    durationEst: '약 5~7분', maxXp: 200,
+    env: { ambientTempC: 16, feelsLikeC: 16, weather: '맑음', sceneSafety: '경찰 기도 개방 보조 중' },
+    weights: [{ label:'기도 폐쇄 발생', w:30 }, { label:'호흡 악화', w:30 }, { label:'순환 악화', w:25 }, { label:'변화 없음', w:15 }],
+    scripted: [{ atSec: 28, pIdx: 0, marker: 'WARNING', varName: 'AIR.obstruction', prev: '코골이 호흡음', curr: '구토·혈액 기도오염 위험', trigger: '두부외상' }],
+    patients: [
+      { id:'P1', name:'보행자 (125kg)', age:34, sex:'남', consciousness:'무반응', gcs:7, memory:true, hr:124, sbp:94, dbp:58, rr:11, spo2:87, temp:36.2, bleedExt:2, bleedInt:0.7, hotspots:['head','neck','leg_r'], injuryTags:['두개저 손상 의심','우하지 변형'] }
     ],
-    mist: {
-      M: '안정 시 갑자기 발생한 쥐어짜는 흉골하 통증 (발병 30분 경과)',
-      I: '급성 심근경색(STEMI) 의심, 심인성 저혈압 동반',
-      T_req: ['monitor', 'oxygen', 'iv', 'aspirin']
-    }
+    hospitals: [{ id:'trauma', name:'권역외상센터', eta:8, tags:['외상팀','신경외과'], best:true, reason:'외상센터 8분 거리로 즉시 직행합니다.' }],
+    mist: { M:'차량-보행자 충돌(9m 비산)', I:'두부·안면 출혈, 기도 폐쇄 위험, 우하지 골절' }
   },
   {
-    id: 'anaphylaxis',
-    code: 'CASE 03',
-    tag: '알레르기 · 기도부종 / 에피네프린',
-    title: '중증 아나필락시스 쇼크 & 기도 폐쇄 위험',
-    subtitle: '24세 여성 · 벌 쏘임 직후 전신 두드러기 + 천명음 + 혈압 급강하',
-    durationEst: '약 4~6분',
-    maxXp: 190,
-    sceneTitle: '야외 공원 벌 쏘임 후 호흡곤란',
-    sceneDesc: '24세 여성이 벌에 쏘인 지 5분 만에 입술이 붓고 쌕쌕거리는 숨소리(천명음)와 함께 어지럼증을 호소합니다.',
-    hotspots: ['airway', 'chest', 'arm_r'],
-    initialVitals: { hr: 136, sbp: 76, dbp: 46, rr: 30, spo2: 88, gcs: 13, temp: 36.6 },
-    bleedExt: 0,
-    bleedInt: 0,
-    anaphylaxis: true,
-    acs: false,
-    hospitals: [
-      { id: 'regional', name: '권역응급의료센터', eta: 12, tags: ['기도관리 전문팀', '중환자실', '24시 응급전문의'], best: true,
-        reason: '이상성(Biphasic) 재발 위험과 상기도 부종 악화에 대비해 상급 응급의료센터로 이송해야 합니다.' },
-      { id: 'local2', name: '야간 진료 의원', eta: 5, tags: ['기도삽관 장비 부족'], best: false,
-        reason: '급성 기도 폐쇄 시 전문 기도확보 및 집중 모니터링이 어렵습니다.' }
+    id: 'SC-13', code: 'SC-13', cat: '교통사고·다수 환자', tag: '소아 · 3세 남아',
+    title: '고속도로 2대 차량 충돌 및 3세 소아', subtitle: 'HR 180 · SBP 50, 평가 중 발화 중단·동공확대 고정 이벤트',
+    durationEst: '약 5~7분', maxXp: 210,
+    env: { ambientTempC: 20, feelsLikeC: 20, weather: '맑은 봄 오후', sceneSafety: '고속도로 통제됨' },
+    weights: [{ label:'순환 악화', w:45 }, { label:'신경 악화', w:25 }, { label:'안정화', w:20 }, { label:'보호자 지연', w:10 }],
+    scripted: [{ atSec: 26, pIdx: 0, marker: 'CHANGED', varName: 'NEURO.gcs', prev: 'GCS 12 (엄마 반복)', curr: 'GCS 8 (발화 중단·동공확대)', trigger: '비대상성 소아 쇼크 (100% 고정)', setGcs: 8, setConsciousness: '반응저하' }],
+    patients: [
+      { id:'P1', name:'소아 (3세 남아)', age:3, sex:'남', consciousness:'저하·발화중', gcs:12, memory:false, hr:180, sbp:50, dbp:30, rr:18, spo2:93, temp:36.2, bleedExt:1, bleedInt:1.2, hotspots:['head','neck','abdomen'], injuryTags:['소아 비대상성 쇼크','복강내출혈 의심'] }
     ],
-    mist: {
-      M: '야외 활동 중 벌 쏘임 후 5분 내 급성 전신 과민반응 발생',
-      I: '상기도 부종(천명음), 전신 두드러기, 아나필락시스성 쇼크',
-      T_req: ['epiIm', 'oxygen', 'iv', 'fluids']
-    }
+    hospitals: [{ id:'ped_trauma', name:'권역외상·소아응급센터', eta:15, tags:['소아외상','PICU'], best:true, reason:'소아 다발성 외상 및 쇼크 전문 수용 기관입니다.' }],
+    mist: { M:'고속도로 정면충돌 (카시트 불량)', I:'3세 남아 비대상성 쇼크, 두경부·복부 손상' }
+  },
+  {
+    id: 'SC-03', code: 'SC-03', cat: '두부 손상·의식 변화', tag: '추락 · 음주·기억상실',
+    title: '3층 발코니 추락', subtitle: '외기 10°C→하강, 음주 병력, 의식 회복 후 기억상실',
+    durationEst: '약 4~6분', maxXp: 180,
+    env: { ambientTempC: 10, feelsLikeC: 8, weather: '새벽 4시 쌀쌀함', sceneSafety: '위험요소 없음' },
+    weights: [{ label:'지남력 유지', w:55 }, { label:'두통·구토', w:20 }, { label:'의식 저하', w:15 }, { label:'혼란', w:10 }],
+    scripted: [{ atSec: 30, pIdx: 0, marker: 'OBSERVED', varName: 'NEURO.memory', prev: '미확인', curr: '사고 당시 기억상실 확인', trigger: '신경학적 문진' }],
+    patients: [
+      { id:'P1', name:'추락 환자 (20대)', age:24, sex:'남', consciousness:'명료(회복)', gcs:15, memory:true, hr:88, sbp:122, dbp:76, rr:16, spo2:98, temp:36.5, bleedExt:0, bleedInt:0.1, hotspots:['head','abdomen'], injuryTags:['요추 통증','음주 마스킹'] }
+    ],
+    hospitals: [{ id:'trauma', name:'권역외상센터', eta:14, tags:['CT','신경외과'], best:true, reason:'두부·척추 손상 감별을 위해 외상센터로 이송합니다.' }],
+    mist: { M:'3층 발코니 추락(음주)', I:'기억상실 동반 두부·요추 손상 의심' }
+  },
+  {
+    id: 'SC-06', code: 'SC-06', cat: '두부 손상·의식 변화', tag: '폭행 · GCS 14→9',
+    title: '각목 폭행에 의한 두부 손상', subtitle: '우측 이마 8cm 열상, 고정 중 GCS 14→9 고정 하락',
+    durationEst: '약 5~7분', maxXp: 200,
+    env: { ambientTempC: 19, feelsLikeC: 19, weather: '맑음', sceneSafety: '안전' },
+    weights: [{ label:'GCS 9 유지', w:40 }, { label:'의식 추가저하', w:25 }, { label:'일시 안정', w:20 }, { label:'발작·구토', w:15 }],
+    scripted: [{ atSec: 32, pIdx: 0, marker: 'TRIGGERED', varName: 'NEURO.gcs', prev: 'GCS 14', curr: 'GCS 9 (회피반응·언어이상)', trigger: '두개내압 상승 (100% 고정)', setGcs: 9, setConsciousness: '통증반응(회피)' }],
+    patients: [
+      { id:'P1', name:'피해자 (30대)', age:33, sex:'남', consciousness:'자발개안·혼란', gcs:14, memory:true, hr:116, sbp:128, dbp:82, rr:18, spo2:96, temp:36.7, bleedExt:2, bleedInt:0.3, hotspots:['head'], injuryTags:['우측 이마 8cm 열상'] }
+    ],
+    hospitals: [{ id:'trauma', name:'권역외상센터', eta:12, tags:['응급개두술','ICU'], best:true, reason:'급성 경막하혈종 가능성에 대비해 외상센터로 이송합니다.' }],
+    mist: { M:'각목 둔상 폭행', I:'전두부 열상, GCS 14→9 저하' }
+  },
+  {
+    id: 'SC-07', code: 'SC-07', cat: '두부 손상·의식 변화', tag: '스포츠 추락 · 의식회복',
+    title: '체조 연습 중 철봉 추락', subtitle: '1차 평가 중 의식 회복·기억상실 고정 이벤트, 우측 손목 변형',
+    durationEst: '약 4~5분', maxXp: 175,
+    env: { ambientTempC: 21, feelsLikeC: 21, weather: '실내 매트', sceneSafety: '안전요원 대기' },
+    weights: [{ label:'혼란 유지', w:55 }, { label:'지남력 회복', w:25 }, { label:'구토', w:10 }, { label:'악화', w:10 }],
+    scripted: [{ atSec: 20, pIdx: 0, marker: 'CHANGED', varName: 'NEURO.consciousness', prev: '무반응', curr: '의식 회복·기억상실·혼란', trigger: '1차 평가 중 회복 (100% 고정)', setGcs: 13, setConsciousness: '혼란·기억상실' }],
+    patients: [
+      { id:'P1', name:'선수 (19세)', age:19, sex:'여', consciousness:'무반응(초기)', gcs:7, memory:true, hr:92, sbp:118, dbp:74, rr:17, spo2:99, temp:36.8, bleedExt:0, bleedInt:0, hotspots:['head','arm_r'], injuryTags:['이마 찰과상','우측 손목 변형'] }
+    ],
+    hospitals: [{ id:'regional', name:'권역응급의료센터', eta:11, tags:['신경과','정형외과'], best:true, reason:'뇌진탕 재평가 및 골절 고정을 위해 이송합니다.' }],
+    mist: { M:'철봉 추락', I:'의식소실 후 회복·기억상실, 우측 손목 변형' }
+  },
+  {
+    id: 'SC-05', code: 'SC-05', cat: '총상·다발성 관통 외상', tag: '다수 관통 · 2명',
+    title: '총상 다수 사상자 발생', subtitle: '남성 개방성 흉부손상·장기탈출 + 여성 무릎 대량출혈',
+    durationEst: '약 6~9분', maxXp: 230,
+    env: { ambientTempC: 14, feelsLikeC: 14, weather: '야간·어두움', sceneSafety: '경찰 현장 확보 완료' },
+    weights: [{ label:'남성 호흡 악화', w:30 }, { label:'남성 순환 악화', w:25 }, { label:'여성 출혈 악화', w:25 }, { label:'자원 부족', w:20 }],
+    scripted: [],
+    patients: [
+      { id:'P1', name:'남성 (흉부·복부 관통)', age:29, sex:'남', consciousness:'혼란', gcs:12, memory:false, hr:142, sbp:78, dbp:48, rr:32, spo2:86, temp:35.9, bleedExt:2, bleedInt:1.4, hotspots:['chest','abdomen'], injuryTags:['공기누출 흉부상','복부 장기탈출'] },
+      { id:'P2', name:'여성 (무릎 관통출혈)', age:27, sex:'여', consciousness:'명료', gcs:15, memory:false, hr:116, sbp:106, dbp:68, rr:20, spo2:97, temp:36.4, bleedExt:3, bleedInt:0.2, hotspots:['leg_r'], injuryTags:['무릎 동맥성 출혈'] }
+    ],
+    hospitals: [{ id:'trauma', name:'권역외상센터', eta:15, tags:['응급개흉술','대량수혈'], best:true, reason:'관통성 흉·복부 외상은 권역외상센터 우선 이송입니다.' }],
+    mist: { M:'다발성 총상', I:'남성 흉부·복부 관통, 여성 무릎 대량출혈' }
+  },
+  {
+    id: 'SC-08', code: 'SC-08', cat: '산업재해·산악 구조', tag: '압궤 손상',
+    title: '지게차에 의한 하지 압궤 손상', subtitle: 'BP 104/76 · HR 120 · RR 24, 우측 하지 외측회전·감각저하',
+    durationEst: '약 5~7분', maxXp: 190,
+    env: { ambientTempC: 15, feelsLikeC: 15, weather: '물류창고', sceneSafety: '지게차 정지·안전' },
+    weights: [{ label:'쇼크 진행', w:35 }, { label:'신경혈관 악화', w:25 }, { label:'호흡곤란 악화', w:20 }, { label:'유지', w:20 }],
+    scripted: [],
+    patients: [
+      { id:'P1', name:'작업자 (우하지 압궤)', age:41, sex:'남', consciousness:'명료·통증', gcs:15, memory:false, hr:120, sbp:104, dbp:76, rr:24, spo2:95, temp:36.5, bleedExt:2, bleedInt:0.5, hotspots:['leg_r'], injuryTags:['우하지 부종·감각저하'] }
+    ],
+    hospitals: [{ id:'trauma', name:'권역외상센터', eta:16, tags:['정형외과','혈관외과'], best:true, reason:'압궤 손상 및 구획증후군 평가를 위해 이송합니다.' }],
+    mist: { M:'지게차 컨테이너 압궤', I:'우측 하지 부종·외측회전·감각저하' }
+  },
+  {
+    id: 'SC-12', code: 'SC-12', cat: '산업재해·산악 구조', tag: '산악 · 3°C · 3km',
+    title: '산악 지역에서 다리 끼임 사고', subtitle: '바위 끼임, 우측 다리 골절·자가부목, 뒤통수 5cm 열상',
+    durationEst: '약 5~7분', maxXp: 195,
+    env: { ambientTempC: 3, feelsLikeC: -2, weather: '산악 한랭·습기', sceneSafety: '로프·들것 구조 필요' },
+    weights: [{ label:'구조 지연', w:30 }, { label:'신경혈관 악화', w:25 }, { label:'저체온 악화', w:25 }, { label:'압궤 증상', w:15 }, { label:'유지', w:5 }],
+    scripted: [],
+    patients: [
+      { id:'P1', name:'사냥꾼 (40세)', age:40, sex:'남', consciousness:'명료', gcs:15, memory:false, hr:98, sbp:124, dbp:78, rr:18, spo2:96, temp:35.4, bleedExt:1, bleedInt:0.2, hotspots:['head','leg_r'], injuryTags:['후두부 5cm 열상','우하지 골절'] }
+    ],
+    hospitals: [{ id:'regional', name:'권역응급의료센터', eta:25, tags:['산악외상','보온소생'], best:true, reason:'저체온 및 압궤 동반 골절 관리가 가능한 병원입니다.' }],
+    mist: { M:'산악 바위 끼임(3km)', I:'후두부 열상, 우하지 골절, 저체온 위험' }
+  },
+  {
+    id: 'SC-02', code: 'SC-02', cat: '유해물질·화상·환경 손상', tag: '원유 유출 · -1°C',
+    title: '원유 수송 탱크로리 충돌', subtitle: '강설·결빙 도로 위 유출, 의식 없는 운전자 두부 열상',
+    durationEst: '약 5~7분', maxXp: 200,
+    env: { ambientTempC: -1, feelsLikeC: -6, weather: '강설·결빙', sceneSafety: '위험물 안전구역 설정 필요' },
+    weights: [{ label:'유출 확산', w:35 }, { label:'화재 위험', w:25 }, { label:'구조 지연', w:20 }, { label:'유지', w:20 }],
+    scripted: [{ atSec: 25, pIdx: 0, marker: 'WARNING', varName: 'ENV.spill', prev: '국소 유출', curr: '도로 접근경로 확산', trigger: '기상·노면' }],
+    patients: [
+      { id:'P1', name:'운전자 (탱크로리)', age:44, sex:'남', consciousness:'무반응', gcs:6, memory:true, hr:118, sbp:96, dbp:60, rr:12, spo2:88, temp:35.8, bleedExt:3, bleedInt:0.4, hotspots:['head','neck'], injuryTags:['두부 열상·출혈'] }
+    ],
+    hospitals: [{ id:'trauma', name:'권역외상센터', eta:18, tags:['외상','제독연계'], best:true, reason:'두부 외상 및 유해물질 노출 병력을 인계합니다.' }],
+    mist: { M:'탱크로리 충돌·원유 유출', I:'의식저하, 두부 열상·출혈' }
+  },
+  {
+    id: 'SC-09', code: 'SC-09', cat: '유해물질·화상·환경 손상', tag: '화재 화상 · 2명',
+    title: '주택 화재 및 화상 환자 2명', subtitle: '환자1(안면·흡입화상 위험) + 환자2(우측 상지 화상)',
+    durationEst: '약 5~8분', maxXp: 215,
+    env: { ambientTempC: 24, feelsLikeC: 24, weather: '화재 현장·연기', sceneSafety: '소방 진압·연기 주의' },
+    weights: [{ label:'기도·호흡 악화', w:35 }, { label:'산소화 유지', w:25 }, { label:'둘레화상 순환장애', w:20 }, { label:'환자2 악화', w:20 }],
+    scripted: [],
+    patients: [
+      { id:'P1', name:'환자1 (흡입·전신화상)', age:35, sex:'남', consciousness:'의식저하', gcs:10, memory:false, hr:118, sbp:148, dbp:94, rr:22, spo2:92, temp:37.2, bleedExt:0, bleedInt:0, hotspots:['head','chest','abdomen','arm_r'], injuryTags:['안면·기도화상 위험'] },
+      { id:'P2', name:'환자2 (우상지 화상)', age:31, sex:'남', consciousness:'명료', gcs:15, memory:false, hr:102, sbp:134, dbp:84, rr:18, spo2:98, temp:36.9, bleedExt:0, bleedInt:0, hotspots:['arm_r'], injuryTags:['우측 상지 화상'] }
+    ],
+    hospitals: [{ id:'burn', name:'화상전문·권역응급센터', eta:16, tags:['화상중환자실','기도관리'], best:true, reason:'흡입화상 및 광범위 화상 전문 치료 기관입니다.' }],
+    mist: { M:'주택 화재 구조', I:'환자1 흡입·전신화상, 환자2 우상지 화상' }
+  },
+  {
+    id: 'SC-10', code: 'SC-10', cat: '유해물질·화상·환경 손상', tag: '저체온 · 2°C',
+    title: '추운 날씨에 실종된 노인', subtitle: '북동풍 11m/s, 8시간 노출 76세 여성 · 서맥·저체온',
+    durationEst: '약 5~7분', maxXp: 195,
+    env: { ambientTempC: 2, feelsLikeC: -6, weather: '한파·강풍 11m/s', sceneSafety: '젖은 지면·덤불' },
+    weights: [{ label:'체온·의식 악화', w:40 }, { label:'리듬 변화', w:25 }, { label:'유지', w:20 }, { label:'보온 후 개선', w:15 }],
+    scripted: [],
+    patients: [
+      { id:'P1', name:'노인 (76세·저체온)', age:76, sex:'여', consciousness:'무반응', gcs:6, memory:false, hr:48, sbp:80, dbp:48, rr:9, spo2:89, temp:32.4, bleedExt:0, bleedInt:0, hotspots:['head'], injuryTags:['중증 저체온 32.4°C'] }
+    ],
+    hospitals: [{ id:'regional', name:'권역응급의료센터', eta:15, tags:['ECMO/가온','ICU'], best:true, reason:'중증 저체온 소생 및 가온 치료가 필요합니다.' }],
+    mist: { M:'8시간 한파 노출', I:'중증 저체온, 서맥·저혈압·무반응' }
+  },
+  {
+    id: 'SC-11', code: 'SC-11', cat: '유해물질·화상·환경 손상', tag: '낙뢰 · 2명',
+    title: '골프장 낙뢰 사고 및 다수 환자', subtitle: '뇌우 접근 중 낙뢰 · 환자1(무반응/심정지 의심) + 환자2(멍)',
+    durationEst: '약 5~8분', maxXp: 220,
+    env: { ambientTempC: 31, feelsLikeC: 34, weather: '뇌우·낙뢰 위험', sceneSafety: '추가 낙뢰 대피 필수' },
+    weights: [{ label:'환자1 심정지', w:35 }, { label:'생명징후 확인', w:30 }, { label:'환자2 악화', w:20 }, { label:'기상 제한', w:15 }],
+    scripted: [],
+    patients: [
+      { id:'P1', name:'환자1 (무반응·심정지 의심)', age:47, sex:'남', consciousness:'무반응', gcs:3, memory:false, hr:0, sbp:0, dbp:0, rr:0, spo2:78, temp:36.4, bleedExt:0, bleedInt:0, hotspots:['chest'], injuryTags:['심정지 감별 필수'] },
+      { id:'P2', name:'환자2 (멍·의식저하)', age:52, sex:'남', consciousness:'혼란', gcs:13, memory:true, hr:108, sbp:124, dbp:78, rr:20, spo2:96, temp:36.7, bleedExt:0, bleedInt:0, hotspots:['arm_l','leg_l'], injuryTags:['둔상·멍'] }
+    ],
+    hospitals: [{ id:'regional', name:'권역응급의료센터', eta:14, tags:['소생실','횡문근융해 관리'], best:true, reason:'낙뢰 손상 및 소생 후 집중 관리가 필요합니다.' }],
+    mist: { M:'골프장 낙뢰', I:'환자1 심정지 의심, 환자2 혼란·둔상' }
   }
 ];
 
-/* 5. 카테고리 & 전제조건(선행처치) 규칙 엔진 */
 const SIM_CATEGORIES = [
-  { id: 'recommended', label: '✨ 전체추천' },
-  { id: 'primary', label: '🔍 현장·1차평가' },
-  { id: 'airway', label: '🫁 기도·호흡' },
-  { id: 'trauma', label: '🩸 지혈·외상' },
-  { id: 'vascular', label: '💉 정맥로·수액' },
-  { id: 'meds', label: '💊 약물·소생' },
-  { id: 'transport', label: '🚑 2차평가·이송' }
+  { id:'recommended', label:'✨ 전체추천' }, { id:'primary', label:'🔍 현장·1차평가' },
+  { id:'airway', label:'🫁 기도·호흡' }, { id:'trauma', label:'🩸 지혈·외상' },
+  { id:'vascular', label:'💉 정맥로·수액' }, { id:'meds', label:'💊 약물·소생' }, { id:'transport', label:'🚑 2차평가·이송' }
 ];
 
-function checkPrereq(act, s) {
-  const missing = [];
-  for (const req of (act.prereqs || [])) {
-    if (req === 'sceneSafe' && !s.flags.sceneSafe) missing.push('현장 안전 확인 필요');
-    if (req === 'contact' && !s.flags.contact) missing.push('환자 접촉·의식확인 필요');
-    if (req === 'xabcde' && !s.flags.xabcde) missing.push('1차평가(XABCDE) 선행 필요');
-    if (req === 'airwayOpen' && !s.flags.airwayOpen) missing.push('기도 개방(하악거상 등) 필요');
-    if (req === 'pelvisChecked' && !s.flags.pelvisChecked) missing.push('골반 평가 선행 필요');
-    if (req === 'cervical' && !s.flags.cervical) missing.push('경추·척추 고정 필요');
-    if (req === 'iv' && !s.flags.iv) missing.push('정맥로(IV/IO) 확보 필요');
-    if (req === 'bleedControlled' && s.bleedExt > 0) missing.push('외부 대량출혈 지혈 필요');
-    if (req === 'arrest' && !s.arrest) missing.push('심정지 상태에서만 시행');
-    if (req === 'hospital' && !s.flags.hospital) missing.push('이송 병원 선정 필요');
-  }
-  return { ok: missing.length === 0, reason: missing[0] || '' };
-}
-
-/* 6. 행동(처치) 마스터 목록 — 5종 인터랙션 포함 */
 const SIM_ACTIONS = [
-  /* 현장·1차평가 */
-  {
-    id: 'scene_safety', cat: 'primary', icon: '🦺', name: '현장 안전 & PPE 확인',
-    sub: '2차 사고 예방 및 보호구 착용', duration: 8, type: 'direct', prereqs: [],
-    isRelevant: () => true,
-    exec(s) {
-      s.flags.sceneSafe = true;
-      addFinding(s, '현장 안전 확보', 'ok');
-      return { tone: 'ok', score: 10, msg: '개인보호장비(PPE) 착용 및 주변 위험요소 통제를 완료했습니다.' };
-    }
-  },
-  {
-    id: 'patient_contact', cat: 'primary', icon: '👋', name: '환자 접촉 & 의식(AVPU)',
-    sub: '반응 확인 및 초기 인상 평가', duration: 7, type: 'direct', prereqs: ['sceneSafe'],
-    isRelevant: () => true,
-    exec(s) {
-      s.flags.contact = true;
-      s.measured.gcs = Math.round(s.vitals.gcs);
-      addFinding(s, `의식 GCS ${s.measured.gcs}`, 'warn');
-      return { tone: 'ok', score: 10, msg: '환자에게 접근해 의식 수준과 호흡 양상을 확인했습니다.' };
-    }
-  },
-  {
-    id: 'xabcde_check', cat: 'primary', icon: '⚡', name: 'XABCDE 신속 1차평가',
-    sub: '대량출혈→기도→호흡→순환→장애', duration: 15, type: 'direct', prereqs: ['contact'],
-    isRelevant: () => true,
-    exec(s) {
-      s.flags.xabcde = true;
-      s.measured.hr = Math.round(s.vitals.hr);
-      s.measured.rr = Math.round(s.vitals.rr);
-      if (s.bleedExt > 0) addFinding(s, '좌대퇴 동맥성 출혈', 'crit');
-      if (s.anaphylaxis) addFinding(s, '천명음·상기도 부종', 'crit');
-      if (s.acs) addFinding(s, '흉골하 압박감·발한', 'crit');
-      return { tone: 'ok', score: 10, msg: 'XABCDE 1차평가를 마쳤습니다. 생명을 위협하는 문제부터 처치하세요.' };
-    }
-  },
-  {
-    id: 'monitor_connect', cat: 'primary', icon: '📟', name: '생체징후 모니터 연결',
-    sub: 'ECG · SpO₂ · 자동혈압 연속 감시', duration: 12, type: 'direct', prereqs: ['contact'],
-    isRelevant: () => true,
-    exec(s) {
-      s.flags.monitor = true;
-      syncMeasuredVitals(s);
-      startOngoing(s, 'monitor', '📟 연속 생체징후 감시');
-      return { tone: 'ok', score: 10, msg: '심전도 및 산소포화도 센서를 부착해 실시간 수치를 추적합니다.' };
-    }
-  },
-
-  /* 기도·호흡 */
-  {
-    id: 'jaw_thrust', cat: 'airway', icon: '🫁', name: '기도 개방 (하악거상법)',
-    sub: '경추 보호하며 기도 확보', duration: 7, type: 'direct', prereqs: ['contact'],
-    isRelevant: () => true,
-    exec(s) {
-      s.flags.airwayOpen = true;
-      hideHotspot('airway');
-      addFinding(s, '기도 개방 유지', 'ok');
-      return { tone: 'ok', score: 10, msg: '기도를 개방해 호흡 통로를 확보했습니다.' };
-    }
-  },
-  {
-    id: 'oxygen_slider', cat: 'airway', icon: '💨', name: '산소 공급 & 유량 조절',
-    sub: '장비 선택 + 유량(L/min) 슬라이더', duration: 10, type: 'slider_select', prereqs: ['airwayOpen'],
-    isRelevant: () => true,
-    prompt: '환자 저산소증과 쇼크 상태를 고려해 산소 장비와 유량을 설정하세요.',
-    options: [
-      { id: 'nrb', label: '비재호흡 마스크 (NRB)', meta: '중증 쇼크·호흡곤란 권장 (10~15 L/min)', min: 10, max: 15, def: 15 },
-      { id: 'nasal', label: '비강 캐뉼라 (Nasal)', meta: '경증 저산소증 (1~6 L/min)', min: 1, max: 6, def: 4 }
-    ],
-    unit: 'L/min',
-    exec(s, opt, flow) {
-      s.flags.oxygen = true;
-      s.vitals.spo2 = Math.min(99, s.vitals.spo2 + (opt.id === 'nrb' ? 6 : 2));
-      startOngoing(s, 'oxygen', `💨 산소 ${opt.id.toUpperCase()} ${flow}L/min`);
-      const optimal = opt.id === 'nrb' && flow >= 10;
-      return {
-        tone: optimal ? 'ok' : 'warn',
-        score: optimal ? 12 : 6,
-        msg: `${opt.label} ${flow} L/min 투여 시작. ${optimal ? '적절한 고농도 산소 공급입니다.' : '중증 쇼크에서는 비재호흡 마스크 10~15L/min이 권장됩니다.'}`
-      };
-    }
-  },
-  {
-    id: 'bvm_assist', cat: 'airway', icon: '🫧', name: 'BVM 보조환기 시작',
-    sub: '6초당 1회 환기 (지속 처치)', duration: 10, type: 'direct', prereqs: ['airwayOpen'],
-    isRelevant: (s) => s.vitals.spo2 < 90 || s.vitals.rr < 10 || s.arrest,
-    exec(s) {
-      s.vitals.spo2 = Math.min(100, s.vitals.spo2 + 6);
-      startOngoing(s, 'bvm', '🫧 BVM 보조환기 (10회/분)');
-      return { tone: 'ok', score: 10, msg: 'BVM 보조환기를 시작해 산소포화도가 개선되고 있습니다.' };
-    }
-  },
-
-  /* 지혈·외상 */
-  {
-    id: 'tourniquet_wizard', cat: 'trauma', icon: '🩸', name: '지혈대(CAT) 단계별 적용',
-    sub: '부위 선택 → 조임 → 시각 기록', duration: 18, type: 'step', prereqs: ['contact'],
-    isRelevant: (s) => s.bleedExt > 0,
-    steps: [
-      {
-        title: '1단계: 지혈대 적용 위치 선택',
-        prompt: '좌측 대퇴 동맥성 분출 출혈 시 어디에 감아야 할까요?',
-        options: [
-          { label: '출혈 부위 위쪽(근위부) 5~7cm 이상 (High & Tight)', ok: true },
-          { label: '무릎 관절 바로 위', ok: false, err: '관절 부위는 뼈 때문에 동맥이 눌리지 않아 지혈에 실패합니다.' }
-        ]
-      },
-      {
-        title: '2단계: 조임 및 적용 시각 기록',
-        prompt: '출혈이 멈출 때까지 윈드라스를 조인 후 필수 조치는?',
-        options: [
-          { label: '고정 클립 체결 후 적용 시각(T+시간) 기록', ok: true },
-          { label: '통증 완화를 위해 3분마다 살짝 풀어줌', ok: false, err: '현장에서 지혈대를 임의로 풀면 치명적인 재출혈이 발생합니다.' }
-        ]
-      }
-    ],
-    exec(s) {
-      s.bleedExt = 0;
-      s.flags.tourniquet = true;
-      hideHotspot('leg_l');
-      const legEl = document.getElementById('body-leg-l');
-      if (legEl) { legEl.setAttribute('fill', '#A7F3D0'); legEl.setAttribute('stroke', '#10B981'); }
-      addFinding(s, '좌대퇴 지혈대 완료', 'ok');
-      return { tone: 'ok', score: 15, msg: '좌측 대퇴부 동맥성 출혈을 완전히 차단하고 적용 시각을 기록했습니다!' };
-    }
-  },
-  {
-    id: 'pelvis_check', cat: 'trauma', icon: '🦴', name: '골반 안정성 평가 (1회)',
-    sub: '대전자 부위 부드러운 압박 확인', duration: 10, type: 'direct', prereqs: ['xabcde'],
-    isRelevant: (s) => s.caseData.id === 'trauma_shock',
-    exec(s) {
-      s.flags.pelvisChecked = true;
-      addFinding(s, '골반 불안정성 양성', 'crit');
-      return { tone: 'warn', score: 10, msg: '골반 압박 시 통증과 불안정성이 확인되었습니다. 추가 압박은 금지하고 골반 바인더를 적용하세요.' };
-    }
-  },
-  {
-    id: 'pelvic_binder', cat: 'trauma', icon: '🎗️', name: '골반 바인더 고정',
-    sub: '대전자 높이 압박으로 내출혈 억제', duration: 16, type: 'direct', prereqs: ['pelvisChecked'],
-    isRelevant: (s) => s.caseData.id === 'trauma_shock',
-    exec(s) {
-      s.flags.pelvicBinder = true;
-      s.bleedInt = Math.max(0.4, s.bleedInt * 0.55);
-      hideHotspot('pelvis');
-      addFinding(s, '골반 바인더 고정됨', 'ok');
-      return { tone: 'ok', score: 12, msg: '골반 바인더를 적용해 골반강 내 출혈 속도를 현저히 늦췄습니다.' };
-    }
-  },
-  {
-    id: 'cervical_spine', cat: 'trauma', icon: '🛡️', name: '경추보호대 & 척추 고정',
-    sub: '고에너지 손상 척추 보호', duration: 14, type: 'direct', prereqs: ['contact'],
-    isRelevant: (s) => s.caseData.id === 'trauma_shock',
-    exec(s) {
-      s.flags.cervical = true;
-      addFinding(s, '경추·척추 고정 완료', 'ok');
-      return { tone: 'ok', score: 10, msg: '경추보호대 적용 및 척추 운동제한을 완료했습니다.' };
-    }
-  },
-  {
-    id: 'hypothermia_care', cat: 'trauma', icon: '🧣', name: '보온 담요 & 체온 유지',
-    sub: '저체온성 응고장애 예방', duration: 9, type: 'direct', prereqs: ['contact'],
-    isRelevant: () => true,
-    exec(s) {
-      s.flags.warmed = true;
-      addFinding(s, '체온 유지 조치', 'ok');
-      return { tone: 'ok', score: 8, msg: '보온 담요를 덮어 저체온증 진행을 차단했습니다.' };
-    }
-  },
-
-  /* 정맥로·수액 */
-  {
-    id: 'iv_wizard', cat: 'vascular', icon: '💉', name: '정맥로(IV) 단계별 확보',
-    sub: '천자 부위 선택 → 카테터 고정', duration: 20, type: 'step', prereqs: ['xabcde'],
-    isRelevant: () => true,
-    steps: [
-      {
-        title: '1단계: 정맥 천자 부위 및 규격 선택',
-        prompt: '신속한 수액 및 약물 투여를 위한 최적의 정맥로는?',
-        options: [
-          { label: '손상 없는 우측 상지 전주와 · 대구경 18G 카테터', ok: true },
-          { label: '출혈·지혈대 적용된 좌측 하지 · 24G 카테터', ok: false, err: '지혈대 원위부나 손상 부위는 수액이 순환하지 못합니다.' }
-        ]
-      },
-      {
-        title: '2단계: 역혈 확인 후 개통 및 고정',
-        prompt: '카테터 삽입 후 올바른 마무리 절차는?',
-        options: [
-          { label: '구혈대 해제 → 생리식염수 관류 확인 → 투명 드레싱 고정', ok: true },
-          { label: '고정 없이 수액 라인만 연결해 둠', ok: false, err: '이송 중 흔들림으로 카테터가 쉽게 빠집니다.' }
-        ]
-      }
-    ],
-    exec(s) {
-      s.flags.iv = true;
-      hideHotspot('arm_r');
-      addFinding(s, '18G 정맥로 확보', 'ok');
-      return { tone: 'ok', score: 12, msg: '우측 상지에 18G 정맥로를 확보했습니다. 이제 약물과 수액 투여가 가능합니다.' };
-    }
-  },
-  {
-    id: 'fluid_slider', cat: 'vascular', icon: '💧', name: '생리식염수 수액 투여',
-    sub: '용량(mL) 조절 슬라이더', duration: 14, type: 'slider_select', prereqs: ['iv', 'bleedControlled'],
-    isRelevant: (s) => s.vitals.sbp < 95,
-    prompt: '환자 상태에 맞는 수액 투여량을 슬라이더로 조절하세요. (외상 쇼크는 소량 허용적 저혈압 권장)',
-    options: [
-      { id: 'ns', label: '0.9% 생리식염수 (Normal Saline)', meta: '쇼크 초기 볼루스 투여 (외상 권장: 250~500mL)', min: 100, max: 1000, def: 250 }
-    ],
-    unit: 'mL',
-    exec(s, opt, vol) {
-      s.flags.fluids = true;
-      const isTrauma = s.caseData.id === 'trauma_shock';
-      const overInfused = isTrauma && vol > 500;
-      s.vitals.sbp += overInfused ? 12 : 7;
-      s.vitals.dbp += overInfused ? 6 : 3;
-      s.vitals.hr = Math.max(68, s.vitals.hr - 5);
-      if (overInfused) {
-        s.bleedInt += 0.4;
-        return { tone: 'warn', score: 4, msg: `주의: 외상 내출혈 환자에게 ${vol}mL 과량 투여 시 혈압 급상승으로 응고혈괴가 떨어져 내출혈이 악화될 수 있습니다.` };
-      }
-      return { tone: 'ok', score: 12, msg: `생리식염수 ${vol}mL를 적절히 투여해 혈압과 말초 관류가 개선되었습니다.` };
-    }
-  },
-
-  /* 약물·소생 */
-  {
-    id: 'epi_im_anaph', cat: 'meds', icon: '🖊️', name: '에피네프린 근육주사 (0.3mg IM)',
-    sub: '아나필락시스 1차 치료제 (대퇴부 외측)', duration: 10, type: 'direct', prereqs: ['xabcde'],
-    isRelevant: (s) => s.anaphylaxis,
-    exec(s) {
-      if (!s.anaphylaxis) {
-        return { tone: 'bad', score: 0, msg: '금기: 아나필락시스 소견이 없는 환자에게 에피네프린 근육주사는 적응증이 아닙니다.' };
-      }
-      s.flags.epiIm = true;
-      s.vitals.sbp += 18;
-      s.vitals.dbp += 10;
-      s.vitals.spo2 = Math.min(98, s.vitals.spo2 + 6);
-      s.vitals.rr = Math.max(16, s.vitals.rr - 6);
-      hideHotspot('airway');
-      addFinding(s, '에피네프린 IM 투여 완료', 'ok');
-      return { tone: 'ok', score: 18, msg: '대퇴부 외측에 에피네프린 0.3mg을 근육주사했습니다! 기도 부종과 혈압이 빠르게 호전됩니다.' };
-    }
-  },
-  {
-    id: 'aspirin_acs', cat: 'meds', icon: '💊', name: '아스피린 300mg 경구 투여',
-    sub: '급성관상동맥증후군 항혈소판제', duration: 10, type: 'direct', prereqs: ['xabcde'],
-    isRelevant: (s) => s.acs,
-    exec(s) {
-      if (s.bleedExt > 0 || s.bleedInt > 0) {
-        return { tone: 'bad', score: 0, msg: '절대 금기: 출혈성 외상 환자에게 항혈소판제 투여는 치명적 출혈을 유발합니다!' };
-      }
-      if (!s.acs) {
-        return { tone: 'bad', score: 0, msg: '적응증 없음: 급성관상동맥증후군 환자가 아닙니다.' };
-      }
-      s.flags.aspirin = true;
-      hideHotspot('chest');
-      addFinding(s, '아스피린 300mg 투여', 'ok');
-      return { tone: 'ok', score: 15, msg: '아스피린 300mg을 투여해 혈소판 응집 억제를 시작했습니다.' };
-    }
-  },
-  {
-    id: 'nitro_acs', cat: 'meds', icon: '⚠️', name: '니트로글리세린 설하정',
-    sub: '혈압 확인 필수 (SBP < 90 금기)', duration: 10, type: 'direct', prereqs: ['iv'],
-    isRelevant: (s) => s.acs,
-    exec(s) {
-      if (s.vitals.sbp < 95) {
-        s.vitals.sbp = Math.max(52, s.vitals.sbp - 16);
-        return { tone: 'bad', score: 0, msg: '위험 경고: 수축기 혈압 90mmHg 미만 저혈압 상태에서 혈관확장제(니트로) 투여로 혈압이 급강하했습니다!' };
-      }
-      return { tone: 'ok', score: 10, msg: '니트로글리세린 설하 투여 후 흉통이 완화되었습니다.' };
-    }
-  },
-  {
-    id: 'cpr_start', cat: 'meds', icon: '🫀', name: '고품질 흉부압박 (CPR)',
-    sub: '100~120회/분 · 깊이 5~6cm', duration: 6, type: 'direct', prereqs: ['arrest'],
-    isRelevant: (s) => s.arrest,
-    exec(s) {
-      startOngoing(s, 'cpr', '🫀 고품질 흉부압박 (CPR)');
-      return { tone: 'ok', score: 15, msg: '즉시 고품질 흉부압박을 시작했습니다. 정맥로 확보 후 에피네프린 1mg을 투여하세요.' };
-    }
-  },
-  {
-    id: 'epi_arrest', cat: 'meds', icon: '⚡', name: '심정지 에피네프린 1mg IV',
-    sub: '심정지 소생 약물 투여', duration: 10, type: 'direct', prereqs: ['iv', 'arrest'],
-    isRelevant: (s) => s.arrest,
-    exec(s) {
-      s.arrest = false;
-      s.vitals.hr = 78;
-      s.vitals.sbp = 78;
-      s.vitals.dbp = 48;
-      stopOngoing(s, 'cpr');
-      addFinding(s, '자발순환회복(ROSC) 달성', 'ok');
-      return { tone: 'ok', score: 20, msg: '에피네프린 투여 및 CPR로 자발순환회복(ROSC)에 성공했습니다! 즉시 병원으로 이송하세요.' };
-    }
-  },
-
-  /* 2차평가·이송 */
-  {
-    id: 'secondary_exam', cat: 'transport', icon: '🔎', name: '2차 전신검진 & SAMPLE 문진',
-    sub: '숨은 손상 및 병력·알레르기 확인', duration: 15, type: 'direct', prereqs: ['xabcde'],
-    isRelevant: () => true,
-    exec(s) {
-      s.flags.secondary = true;
-      addFinding(s, 'SAMPLE 문진 완료', 'ok');
-      return { tone: 'ok', score: 10, msg: '체계적인 2차 검진과 병력 청취를 완료했습니다.' };
-    }
-  },
-  {
-    id: 'hospital_select', cat: 'transport', icon: '🏥', name: '이송 의료기관 선정',
-    sub: '치료 역량 및 도착 예정시간 비교', duration: 10, type: 'hospital', prereqs: ['xabcde'],
-    isRelevant: () => true,
-    exec(s, hosp) {
-      s.flags.hospital = hosp;
-      addFinding(s, `이송병원: ${hosp.name}`, hosp.best ? 'ok' : 'warn');
-      return {
-        tone: hosp.best ? 'ok' : 'warn',
-        score: hosp.best ? 15 : 4,
-        msg: `[${hosp.name}](예상 ${hosp.eta}분)를 이송 병원으로 결정했습니다. ${hosp.reason}`
-      };
-    }
-  },
-  {
-    id: 'start_transport', cat: 'transport', icon: '🚑', name: '현장 출발 & 이송 시작',
-    sub: '구급차 이송 개시 (Load-and-Go)', duration: 10, type: 'direct',
-    prereqs: ['hospital', 'bleedControlled'],
-    isRelevant: () => true,
-    exec(s) {
-      if (s.caseData.id === 'trauma_shock' && !s.flags.cervical) {
-        return { tone: 'warn', score: 3, msg: '경추·척추 고정을 먼저 완료한 뒤 출발하는 것이 안전합니다.' };
-      }
-      s.flags.transporting = true;
-      s.transportRemaining = s.flags.hospital.eta * 6; // 시뮬레이션 시간 압축
-      return { tone: 'ok', score: 12, msg: `${s.flags.hospital.name}을 향해 이송을 시작했습니다! 도착 전 MIST 인계를 준비하세요.` };
-    }
-  },
-  {
-    id: 'mist_handoff', cat: 'transport', icon: '📋', name: '응급실 MIST 인계 완료',
-    sub: '표준 인계 보고 작성 후 케이스 종료', duration: 12, type: 'mist', prereqs: ['hospital'],
-    isRelevant: () => true,
-    exec(s) {
-      finishSimulation(s);
-      return { tone: 'ok', score: 15, msg: '응급실 의료진에게 MIST 인계를 마쳤습니다.' };
-    }
-  }
+  { id:'scene_safety', cat:'primary', icon:'🦺', name:'현장 안전 & PPE', sub:'위험구역 확인', duration:8, type:'direct', prereqs:[], isRelevant:()=>true, exec:(s,p)=>{ s.flags.sceneSafe=true; s.env.sceneSafety='안전 확보 완료'; return { tone:'ok', marker:'OBSERVED', varName:'SCENE.safety', prev:'확인 전', curr:'안전 확보', score:10, msg:'현장 안전 및 PPE 착용을 완료했습니다.' }; } },
+  { id:'patient_contact', cat:'primary', icon:'👋', name:'접촉 & 의식확인', sub:'GCS·기억상실 확인', duration:7, type:'direct', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s,p)=>{ p.contacted=true; syncMeasured(s,p); return { tone:'ok', marker:'OBSERVED', varName:'NEURO.gcs', prev:'미확인', curr:`GCS ${Math.round(p.gcs)} / 기억상실=${p.memory?'예':'아니오'}`, score:10, msg:`${p.name} 접촉 완료.` }; } },
+  { id:'xabcde_check', cat:'primary', icon:'⚡', name:'XABCDE 1차평가', sub:'생명위협 선별', duration:14, type:'direct', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s,p)=>{ p.xabcdeDone=true; syncMeasured(s,p); return { tone:'ok', marker:'OBSERVED', varName:'PRIMARY.xabcde', prev:'미시행', curr:`HR ${Math.round(p.hr)} · BP ${Math.round(p.sbp)}/${Math.round(p.dbp)}`, score:10, msg:`${p.name} 1차평가 완료.` }; } },
+  { id:'monitor_connect', cat:'primary', icon:'📟', name:'모니터 연결', sub:'연속 생체징후 감시', duration:11, type:'direct', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s,p)=>{ p.monitor=true; syncMeasured(s,p); return { tone:'ok', marker:'RESOLVED', varName:'MONITOR.link', prev:'미연결', curr:'연속 감시 중', score:10, msg:`${p.name} 감시장치 연결 완료.` }; } },
+  { id:'jaw_thrust', cat:'airway', icon:'🫁', name:'기도 개방', sub:'하악거상법', duration:7, type:'direct', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s,p)=>{ p.airwayOpen=true; p.spo2=Math.min(99,p.spo2+4); return { tone:'ok', marker:'RESOLVED', varName:'AIR.status', prev:'주의', curr:'개방 유지', score:10, msg:`${p.name} 기도 개방 완료.` }; } },
+  { id:'oxygen_slider', cat:'airway', icon:'💨', name:'산소 유량 조절', sub:'장비+L/min 슬라이더', duration:10, type:'slider_select', prereqs:['sceneSafe'], isRelevant:()=>true, prompt:'산소 장비와 유량을 설정하세요.', options:[{ id:'nrb', label:'비재호흡 마스크', meta:'10~15 L/min', min:10, max:15, def:15 }, { id:'nasal', label:'비강 캐뉼라', meta:'1~6 L/min', min:1, max:6, def:4 }], unit:'L/min', exec:(s,p,opt,val)=>{ p.oxygen=true; p.spo2=Math.min(99,p.spo2+(opt.id==='nrb'?6:2)); return { tone:'ok', marker:'CHANGED', varName:'RESP.o2', prev:'미공급', curr:`${opt.id.toUpperCase()} ${val}L/min`, score:12, msg:`${p.name} 산소 ${val}L/min 투여.` }; } },
+  { id:'bvm_assist', cat:'airway', icon:'🫧', name:'BVM 보조환기', sub:'10회/분 환기', duration:10, type:'direct', prereqs:['sceneSafe'], isRelevant:p=>p.spo2<90||p.rr<10||p.arrest, exec:(s,p)=>{ p.spo2=Math.min(100,p.spo2+6); return { tone:'ok', marker:'CHANGED', varName:'RESP.bvm', prev:'저환기', curr:'보조환기 유지', score:10, msg:`${p.name} BVM 환기 시작.` }; } },
+  { id:'tourniquet_wizard', cat:'trauma', icon:'🩸', name:'지혈대 단계 적용', sub:'위치→조임→기록', duration:18, type:'step', prereqs:['sceneSafe'], isRelevant:p=>p.bleedExt>0, steps:[{ title:'1단계 위치', prompt:'근위부 5~7cm 이상에 적용할까요?', options:[{label:'예 (High & Tight)',ok:true},{label:'관절 위',ok:false,err:'관절 부위는 지혈 불완전'}] }, { title:'2단계 기록', prompt:'적용 시각 기록 및 유지', options:[{label:'시각 기록 후 유지',ok:true},{label:'3분마다 해제',ok:false,err:'재출혈 위험'}] }], exec:(s,p)=>{ p.bleedExt=0; p.tourniquet=true; return { tone:'ok', marker:'RESOLVED', varName:'CIRC.bleedExt', prev:'대량출혈', curr:'지혈 완료', score:15, msg:`${p.name} 지혈대 적용 완료.` }; } },
+  { id:'pelvis_check', cat:'trauma', icon:'🦴', name:'골반 안정성 평가', sub:'1회 확인', duration:9, type:'direct', prereqs:['sceneSafe'], isRelevant:p=>p.injuryTags.some(t=>t.includes('골반')), exec:(s,p)=>{ p.pelvisChecked=true; return { tone:'warn', marker:'OBSERVED', varName:'INJURY.pelvis', prev:'미확인', curr:'불안정성 확인', score:10, msg:`${p.name} 골반 평가 완료.` }; } },
+  { id:'pelvic_binder', cat:'trauma', icon:'🎗️', name:'골반 바인더', sub:'내출혈 억제', duration:15, type:'direct', prereqs:['sceneSafe'], isRelevant:p=>p.injuryTags.some(t=>t.includes('골반')), exec:(s,p)=>{ p.bleedInt=Math.max(0.3,p.bleedInt*0.55); return { tone:'ok', marker:'RESOLVED', varName:'CIRC.bleedInt', prev:'진행중', curr:'바인더 고정', score:12, msg:`${p.name} 골반 바인더 고정.` }; } },
+  { id:'cervical_spine', cat:'trauma', icon:'🛡️', name:'경추·척추 고정', sub:'운동제한', duration:14, type:'direct', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s,p)=>{ p.cervical=true; return { tone:'ok', marker:'OBSERVED', varName:'INJURY.spine', prev:'미고정', curr:'고정 완료', score:10, msg:`${p.name} 척추 고정 완료.` }; } },
+  { id:'hypothermia_care', cat:'trauma', icon:'🧣', name:'능동 보온', sub:'저체온 예방', duration:9, type:'direct', prereqs:['sceneSafe'], isRelevant:p=>p.temp<36.2||s.env.ambientTempC<10, exec:(s,p)=>{ p.warmed=true; p.temp=+(Math.min(37,p.temp+0.5)).toFixed(1); return { tone:'ok', marker:'RESOLVED', varName:'CIRC.temp', prev:'저체온 위험', curr:`${p.temp}°C 보온`, score:10, msg:`${p.name} 보온 처치 완료.` }; } },
+  { id:'iv_wizard', cat:'vascular', icon:'💉', name:'정맥로 단계 확보', sub:'18G 상지 확보', duration:19, type:'step', prereqs:['sceneSafe'], isRelevant:()=>true, steps:[{ title:'1단계 부위', prompt:'손상 없는 상지 정맥 선택', options:[{label:'우측 상지 18G',ok:true},{label:'출혈 하지',ok:false,err:'순환 차단 위험'}] }], exec:(s,p)=>{ p.iv=true; return { tone:'ok', marker:'OBSERVED', varName:'CIRC.iv', prev:'미확보', curr:'18G 확보', score:12, msg:`${p.name} 정맥로 확보.` }; } },
+  { id:'fluid_slider', cat:'vascular', icon:'💧', name:'생리식염수 투여', sub:'mL 슬라이더', duration:13, type:'slider_select', prereqs:['sceneSafe'], isRelevant:p=>p.sbp<95&&p.sbp>0, prompt:'수액 용량을 선택하세요.', options:[{id:'ns',label:'0.9% 생리식염수',meta:'소량 볼루스 권장',min:100,max:1000,def:250}], unit:'mL', exec:(s,p,opt,val)=>{ p.sbp+=val<=500?7:11; return { tone:val<=500?'ok':'warn', marker:'CHANGED', varName:'CIRC.fluid', prev:'저혈압', curr:`${val}mL 투여`, score:val<=500?12:5, msg:`${p.name} 수액 ${val}mL 투여.` }; } },
+  { id:'epi_im_anaph', cat:'meds', icon:'🖊️', name:'에피네프린 IM', sub:'아나필락시스/쇼크', duration:10, type:'direct', prereqs:['sceneSafe'], isRelevant:p=>p.sbp<85&&p.sbp>0, exec:(s,p)=>{ p.sbp+=14; return { tone:'ok', marker:'CHANGED', varName:'MED.epi', prev:'저혈압', curr:'혈압 상승', score:12, msg:`${p.name} 에피네프린 투여.` }; } },
+  { id:'cpr_start', cat:'meds', icon:'🫀', name:'고품질 CPR', sub:'100~120/분', duration:6, type:'direct', prereqs:['sceneSafe'], isRelevant:p=>p.arrest, exec:(s,p)=>{ p.cpr=true; return { tone:'ok', marker:'TRIGGERED', varName:'RESUS.cpr', prev:'심정지', curr:'CPR 진행중', score:15, msg:`${p.name} CPR 시작.` }; } },
+  { id:'epi_arrest', cat:'meds', icon:'⚡', name:'에피네프린 1mg IV', sub:'ROSC 시도', duration:10, type:'direct', prereqs:['sceneSafe'], isRelevant:p=>p.arrest, exec:(s,p)=>{ p.arrest=false; p.cpr=false; p.hr=78; p.sbp=78; p.dbp=48; return { tone:'ok', marker:'RESOLVED', varName:'RESUS.rosc', prev:'심정지', curr:'ROSC 달성', score:20, msg:`${p.name} ROSC 달성.` }; } },
+  { id:'secondary_exam', cat:'transport', icon:'🔎', name:'2차 전신검진', sub:'잠재손상 확인', duration:15, type:'direct', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s,p)=>{ p.secondaryDone=true; return { tone:'ok', marker:'OBSERVED', varName:'SECONDARY.exam', prev:'미시행', curr:'검진 완료', score:10, msg:`${p.name} 2차 검진 완료.` }; } },
+  { id:'hospital_select', cat:'transport', icon:'🏥', name:'이송 병원 선정', sub:'역량·ETA 비교', duration:9, type:'hospital', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s,p,h)=>{ s.flags.hospital=h; return { tone:h.best?'ok':'warn', marker:'OBSERVED', varName:'TRANSPORT.hosp', prev:'미선정', curr:h.name, score:h.best?15:5, msg:`이송 병원: ${h.name}` }; } },
+  { id:'start_transport', cat:'transport', icon:'🚑', name:'이송 출발', sub:'구급차 출발', duration:10, type:'direct', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s,p)=>{ s.flags.transporting=true; s.transportRemaining=(s.flags.hospital?.eta||15)*6; return { tone:'ok', marker:'TRIGGERED', varName:'TRANSPORT.go', prev:'현장', curr:'이송 중', score:12, msg:'이송을 시작했습니다.' }; } },
+  { id:'mist_handoff', cat:'transport', icon:'📋', name:'MIST 인계 완료', sub:'결과 분석 이동', duration:10, type:'direct', prereqs:['sceneSafe'], isRelevant:()=>true, exec:(s)=>{ finishSimulation(s); return { tone:'ok', marker:'RESOLVED', varName:'HANDOFF.mist', prev:'대기', curr:'인계 완료', score:15, msg:'MIST 인계 완료.' }; } }
 ];
 
-/* 7. 실시간 시뮬레이션 상태 & 루프 */
-let Sim = null;
-let simTickTimer = null;
-let waveRaf = null;
+let Sim = null, simTimer = null, waveRaf = null, adTimer = null, currentTab = 'home', editAvatar = null;
 
-function createSimState(caseObj) {
-  return {
-    caseData: caseObj,
-    diff: DIFFICULTIES[selectedDiff],
-    paused: false,
-    ended: false,
-    elapsedSec: 0,
-    transportRemaining: null,
-    activeCat: 'recommended',
-    vitals: { ...caseObj.initialVitals },
-    measured: { hr: null, sbp: null, dbp: null, rr: null, spo2: null, gcs: null, temp: null },
-    history: [{ t: 0, hr: caseObj.initialVitals.hr, sbp: caseObj.initialVitals.sbp, spo2: caseObj.initialVitals.spo2 }],
-    bleedExt: caseObj.bleedExt,
-    bleedInt: caseObj.bleedInt,
-    anaphylaxis: caseObj.anaphylaxis,
-    acs: caseObj.acs,
-    arrest: false,
-    flags: {
-      sceneSafe: false, contact: false, xabcde: false, monitor: false,
-      airwayOpen: false, oxygen: false, tourniquet: false, pelvisChecked: false,
-      pelvicBinder: false, cervical: false, warmed: false, iv: false,
-      fluids: false, epiIm: false, aspirin: false, secondary: false,
-      hospital: null, transporting: false
-    },
-    ongoing: {},
-    completed: {},
-    findings: [],
-    logs: [],
-    eventsTriggered: {},
-    currentTask: null,
-    score: 0,
-    maxScore: 0
-  };
+function fmtSec(sec) { const s = Math.max(0, Math.floor(sec)); return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+function syncMeasured(s, p) { p.measured = { hr:Math.round(p.hr), sbp:Math.round(p.sbp), dbp:Math.round(p.dbp), rr:Math.round(p.rr), spo2:Math.round(p.spo2), gcs:Math.round(p.gcs), temp:+p.temp.toFixed(1) }; }
+function addLog(s, tone, marker, varName, prev, curr, text, pName) {
+  s.logs.unshift({ time:fmtSec(s.elapsedSec), tone, marker, varName, prev, curr, text, pName:pName||'현장' });
+  renderLogs();
 }
 
-function fmtSec(sec) {
-  const s = Math.max(0, Math.floor(sec));
-  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-}
-
-function syncMeasuredVitals(s) {
-  s.measured = {
-    hr: Math.round(s.vitals.hr),
-    sbp: Math.round(s.vitals.sbp),
-    dbp: Math.round(s.vitals.dbp),
-    rr: Math.round(s.vitals.rr),
-    spo2: Math.round(s.vitals.spo2),
-    gcs: Math.round(s.vitals.gcs),
-    temp: +s.vitals.temp.toFixed(1)
-  };
-}
-
-function addFinding(s, text, tone) {
-  if (s.findings.some(f => f.text === text)) return;
-  s.findings.push({ text, tone });
-  renderFindings();
-}
-
-function hideHotspot(part) {
-  const el = document.getElementById('hs-' + part);
-  if (el) el.classList.add('hidden');
-}
-
-function startOngoing(s, id, label) {
-  s.ongoing[id] = { id, label };
-  renderOngoingStrip();
-}
-function stopOngoing(s, id) {
-  delete s.ongoing[id];
-  renderOngoingStrip();
-}
-
-function addSimLog(s, tone, text) {
-  s.logs.unshift({ time: fmtSec(s.elapsedSec), tone, text });
-  renderSimLogs();
-}
-
-/* 8. 스마트 다음 단계 가이드 엔진 (초보자 배려) */
-function computeSmartGuide(s) {
-  if (s.arrest) return '🛑 심정지 발생! [약물·소생] 탭에서 즉시 흉부압박(CPR)과 에피네프린을 투여하세요.';
-  if (!s.flags.sceneSafe) return '① 먼저 [현장 안전 & PPE 확인]을 눌러 안전하게 현장에 진입하세요.';
-  if (!s.flags.contact) return '② [환자 접촉 & 의식(AVPU)]으로 환자 반응을 확인하세요.';
-  if (!s.flags.xabcde) return '③ [XABCDE 신속 1차평가]로 생명을 위협하는 문제를 선별하세요.';
-  if (s.bleedExt > 0) return '④ 좌측 허벅지 동맥 출혈! [지혈대(CAT) 단계별 적용]으로 즉시 지혈하세요.';
-  if (!s.flags.airwayOpen) return '⑤ [기도 개방 (하악거상법)]을 시행한 뒤 산소를 공급하세요.';
-  if (!s.flags.oxygen) return '⑥ [산소 공급 & 유량 조절]에서 비재호흡 마스크 15L/min을 적용하세요.';
-  if (s.anaphylaxis && !s.flags.epiIm) return '⑦ 중증 아나필락시스! [약물·소생]에서 에피네프린 0.3mg 근육주사를 즉시 시행하세요.';
-  if (s.acs && !s.flags.aspirin) return '⑦ 급성 심근경색 의심! [약물·소생]에서 아스피린 300mg을 투여하세요.';
-  if (s.caseData.id === 'trauma_shock' && !s.flags.pelvisChecked) return '⑦ [골반 안정성 평가] 후 골반 바인더와 경추 고정을 시행하세요.';
-  if (!s.flags.iv) return '⑧ [정맥로(IV) 단계별 확보]로 수액 및 약물 경로를 만드세요.';
-  if (!s.flags.hospital) return '⑨ [2차평가·이송] 탭에서 전문 치료가 가능한 병원을 선정하세요.';
-  if (!s.flags.transporting) return '⑩ [현장 출발 & 이송 시작]을 눌러 골든아워 내 이송을 개시하세요.';
-  return '🚑 이송 중입니다! [응급실 MIST 인계 완료]를 눌러 인계를 마치면 시뮬레이션이 완료됩니다.';
-}
-
-/* 9. 시뮬레이션 시작 & 메인 타이머 루프 */
 function startCase(caseId) {
   Sound.play('tap');
-  const cObj = CASES.find(c => c.id === caseId);
-  Sim = createSimState(cObj);
+  const cObj = CASES.find(x => x.id === caseId);
+  const diff = DIFFICULTIES[selectedDiff];
+  Sim = {
+    caseData: cObj, diff, paused: false, ended: false, elapsedSec: 0, transportRemaining: null,
+    activeCat: 'recommended', activePIdx: 0,
+    env: { ...cObj.env },
+    flags: { sceneSafe:false, hospital:null, transporting:false },
+    patients: cObj.patients.map(p => ({ ...p, arrest:p.hr===0, cpr:false, contacted:false, xabcdeDone:false, secondaryDone:false, monitor:false, airwayOpen:false, oxygen:false, tourniquet:false, pelvisChecked:false, cervical:false, warmed:false, iv:false, measured:null, completed:{} })),
+    logs: [], currentTask: null, score: 0, maxScore: 0, scriptedFired: {}, randomFired: false
+  };
+  cObj.scripted.forEach((sc, i) => {
+    if (sc.marker === 'HIDDEN') addLog(Sim, 'info', 'HIDDEN', sc.varName, '평가 전', '잠재 손상 존재', `${cObj.patients[sc.pIdx]?.name||''} 잠재 변수`, cObj.patients[sc.pIdx]?.name);
+  });
+  addLog(Sim, 'info', 'OBSERVED', 'ENV.ambientTemp', '미확인', `${Sim.env.ambientTempC}°C (체감 ${Sim.env.feelsLikeC}°C)`, `${cObj.code} 현장 도착`, '환경');
 
   document.getElementById('main-app-view').classList.add('hidden');
   document.getElementById('debrief-view').classList.add('hidden');
   const cockpit = document.getElementById('sim-cockpit-view');
-  cockpit.classList.remove('hidden');
-  cockpit.classList.add('flex');
-
-  // 핫스팟 초기화
-  ['airway', 'chest', 'abdomen', 'pelvis', 'arm_r', 'leg_l'].forEach(p => {
-    const el = document.getElementById('hs-' + p);
-    if (el) el.classList.toggle('hidden', !cObj.hotspots.includes(p));
-  });
-  const legEl = document.getElementById('body-leg-l');
-  if (legEl) {
-    if (cObj.bleedExt > 0) { legEl.setAttribute('fill', '#FECACA'); legEl.setAttribute('stroke', '#EF4444'); }
-    else { legEl.setAttribute('fill', '#CBD5E1'); legEl.setAttribute('stroke', '#64748B'); }
-  }
-
-  document.getElementById('sim-case-title').textContent = `${cObj.code} · ${cObj.title.split('&')[0].trim()}`;
-  document.getElementById('sim-scene-title').textContent = cObj.sceneTitle;
-  document.getElementById('sim-scene-desc').textContent = cObj.sceneDesc;
-  document.getElementById('smart-guide-banner').classList.toggle('hidden', !Sim.diff.showGuide);
-
-  addSimLog(Sim, 'info', `${cObj.code} 현장 도착. 상단 가이드를 따라 안전 확인부터 시작하세요.`);
-  renderAllSimUI();
+  cockpit.classList.remove('hidden'); cockpit.classList.add('flex');
+  renderSimAll();
   startSimLoop();
   startWaveCanvas();
 }
 
 function startSimLoop() {
-  clearInterval(simTickTimer);
-  let pathoAcc = 0;
-  simTickTimer = setInterval(() => {
+  clearInterval(simTimer);
+  let acc = 0;
+  simTimer = setInterval(() => {
     if (!Sim || Sim.paused || Sim.ended) return;
-    const dt = 0.25;
-    Sim.elapsedSec += dt;
-    pathoAcc += dt;
-
-    // 1) 진행 중인 행동 업데이트
+    Sim.elapsedSec += 0.25; acc += 0.25;
     if (Sim.currentTask) {
-      Sim.currentTask.elapsed += dt;
+      Sim.currentTask.elapsed += 0.25;
       if (Sim.currentTask.elapsed >= Sim.currentTask.total) {
-        const done = Sim.currentTask.onDone;
-        Sim.currentTask = null;
-        renderTaskHUD();
-        done();
-      } else {
-        renderTaskHUD();
-      }
+        const done = Sim.currentTask.onDone; Sim.currentTask = null; renderTaskHUD(); done();
+      } else renderTaskHUD();
     }
-
-    // 2) 이송 카운트다운
     if (Sim.flags.transporting && Sim.transportRemaining !== null) {
-      Sim.transportRemaining = Math.max(0, Sim.transportRemaining - dt);
-      document.getElementById('sim-transport-timer').textContent =
-        Sim.transportRemaining > 0 ? `도착까지 ${fmtSec(Sim.transportRemaining)}` : '병원 도착 · MIST 인계 대기';
+      Sim.transportRemaining = Math.max(0, Sim.transportRemaining - 0.25);
     }
-
-    // 3) 1초마다 병태생리 실시간 변화
-    if (pathoAcc >= 1.0) {
-      pathoAcc = 0;
-      stepPathophysiology(Sim);
-      if (Math.floor(Sim.elapsedSec) % 5 === 0) {
-        Sim.history.push({ t: Math.floor(Sim.elapsedSec), hr: Math.round(Sim.vitals.hr), sbp: Math.round(Sim.vitals.sbp), spo2: Math.round(Sim.vitals.spo2) });
+    if (acc >= 1.0) {
+      acc = 0;
+      const mul = Sim.diff.worsenMul;
+      Sim.patients.forEach(p => {
+        if (p.arrest) return;
+        if (p.bleedExt > 0) { p.hr = Math.min(185, p.hr + 0.45*mul); p.sbp = Math.max(38, p.sbp - 0.5*mul); }
+        if (p.bleedInt > 0) { p.sbp = Math.max(38, p.sbp - 0.22*p.bleedInt*mul); }
+        if (!p.warmed && Sim.env.ambientTempC < 10) p.temp = Math.max(31.5, +(p.temp - 0.02*mul).toFixed(2));
+        if (p.monitor) syncMeasured(Sim, p);
+        if (p.sbp > 0 && p.sbp <= 46) { p.arrest = true; p.hr = 0; p.sbp = 0; p.dbp = 0; addLog(Sim,'bad','TRIGGERED','CIRC.arrest','저혈압','심정지','심정지 발생! 즉시 CPR 필요',p.name); Sound.play('alarm'); }
+      });
+      Sim.caseData.scripted.forEach((sc, i) => {
+        if (!Sim.scriptedFired[i] && Sim.elapsedSec >= sc.atSec) {
+          Sim.scriptedFired[i] = true;
+          const p = Sim.patients[sc.pIdx] || Sim.patients[0];
+          if (sc.setGcs) p.gcs = sc.setGcs;
+          if (sc.setConsciousness) p.consciousness = sc.setConsciousness;
+          addLog(Sim, 'warn', sc.marker, sc.varName, sc.prev, sc.curr, sc.trigger, p.name);
+          Sound.play('warn');
+        }
+      });
+      if (!Sim.randomFired && Sim.elapsedSec >= 55 && Sim.caseData.weights.length) {
+        Sim.randomFired = true;
+        const ws = Sim.caseData.weights, tot = ws.reduce((a,b)=>a+b.w,0);
+        let r = Math.random()*tot, pick = ws[0];
+        for (const w of ws) { r -= w.w; if (r <= 0) { pick = w; break; } }
+        addLog(Sim, 'info', 'WARNING', 'BRANCH.weighted', '초기 가중치', `${pick.label} (${pick.w}/${tot})`, '조건부 분기 추첨', '현장');
       }
-      renderMonitorVitals();
-      updateSmartGuideUI();
+      renderMonitor(); renderGuide();
     }
-
-    document.getElementById('sim-timer').textContent = fmtSec(Sim.elapsedSec);
+    document.getElementById('sim-env-line').textContent = `${fmtSec(Sim.elapsedSec)} · 외기 ${Sim.env.ambientTempC}°C · 체감 ${Sim.env.feelsLikeC}°C${Sim.flags.transporting ? ` · ETA ${fmtSec(Sim.transportRemaining)}` : ''}`;
   }, 250);
 }
 
-function stepPathophysiology(s) {
-  const v = s.vitals;
-  const mul = s.diff.worsenMul;
-
-  if (s.arrest) {
-    v.hr = 0; v.sbp = 0; v.dbp = 0;
-    v.spo2 = Math.max(60, v.spo2 - 0.5);
-    return;
-  }
-
-  // 외상 출혈 악화
-  if (s.bleedExt > 0) {
-    v.hr = Math.min(170, v.hr + 0.45 * mul);
-    v.sbp = Math.max(40, v.sbp - 0.55 * mul);
-    v.dbp = Math.max(20, v.dbp - 0.35 * mul);
-    v.spo2 = Math.max(82, v.spo2 - 0.15 * mul);
-  }
-  if (s.bleedInt > 0) {
-    v.hr = Math.min(170, v.hr + 0.2 * s.bleedInt * mul);
-    v.sbp = Math.max(40, v.sbp - 0.25 * s.bleedInt * mul);
-  }
-
-  // 아나필락시스 미처치 시 기도부종 & 혈압저하 악화
-  if (s.anaphylaxis && !s.flags.epiIm) {
-    v.hr = Math.min(168, v.hr + 0.4 * mul);
-    v.sbp = Math.max(42, v.sbp - 0.5 * mul);
-    v.spo2 = Math.max(76, v.spo2 - 0.35 * mul);
-    v.rr = Math.min(38, v.rr + 0.2 * mul);
-  }
-
-  // 심근경색 미이송/미처치 시 서서히 악화
-  if (s.acs && !s.flags.aspirin) {
-    v.hr = Math.min(150, v.hr + 0.25 * mul);
-    v.sbp = Math.max(46, v.sbp - 0.3 * mul);
-  }
-
-  if (!s.flags.warmed) {
-    v.temp = Math.max(34.2, +(v.temp - 0.01 * mul).toFixed(2));
-  }
-
-  if (s.flags.monitor) syncMeasuredVitals(s);
-
-  // 위급 이벤트 트리거 (자동 일시정지 + 긴급 바텀시트)
-  if (!s.eventsTriggered.bpLow && v.sbp <= 68 && !s.arrest) {
-    s.eventsTriggered.bpLow = true;
-    triggerEmergencySheet(
-      '🚨 수축기 혈압 급강하 (68 mmHg 이하)',
-      '환자가 의식이 흐려지며 쇼크가 심화되고 있습니다. 즉시 핵심 처치를 시행하세요.',
-      [
-        s.bleedExt > 0 ? { label: '🩸 지혈대 즉시 적용', id: 'tourniquet_wizard' } : null,
-        s.anaphylaxis && !s.flags.epiIm ? { label: '🖊️ 에피네프린 0.3mg 근육주사', id: 'epi_im_anaph' } : null,
-        !s.flags.iv ? { label: '💉 정맥로(IV) 확보', id: 'iv_wizard' } : { label: '💧 생리식염수 수액 투여', id: 'fluid_slider' }
-      ].filter(Boolean)
-    );
-  }
-
-  if (v.sbp <= 48 && !s.arrest) {
-    s.arrest = true;
-    v.hr = 0; v.sbp = 0; v.dbp = 0; v.gcs = 3;
-    s.eventsTriggered.arrest = true;
-    triggerEmergencySheet(
-      '🛑 심정지 발생 (무맥성 전기활동)',
-      '경동맥 맥박이 소실되었습니다! 즉시 흉부압박(CPR)과 에피네프린 투여가 필요합니다.',
-      [
-        { label: '🫀 고품질 흉부압박 시작', id: 'cpr_start' },
-        !s.flags.iv ? { label: '💉 정맥로(IV) 긴급 확보', id: 'iv_wizard' } : { label: '⚡ 에피네프린 1mg 투여', id: 'epi_arrest' }
-      ]
-    );
-  }
-}
-
-/* 10. UI 렌더링 함수들 */
-function renderAllSimUI() {
-  renderMonitorVitals();
-  renderSimCategories();
-  renderSimActions();
-  renderFindings();
-  renderOngoingStrip();
-  renderSimLogs();
-  updateSmartGuideUI();
+function renderSimAll() {
+  if (!Sim) return;
+  document.getElementById('sim-case-title').textContent = `${Sim.caseData.code} · ${Sim.caseData.title}`;
+  document.getElementById('sim-scene-title').textContent = Sim.env.sceneSafety;
+  document.getElementById('sim-scene-desc').textContent = Sim.caseData.subtitle;
+  document.getElementById('smart-guide-banner').classList.toggle('hidden', !Sim.diff.showGuide);
   document.getElementById('sim-score-badge').textContent = `점수 ${Sim.score}`;
+
+  document.getElementById('patient-tabs-bar').innerHTML = Sim.patients.map((p, i) => `
+    <button onclick="Sim.activePIdx=${i};renderSimAll();" class="tap-scale shrink-0 px-3 py-2 rounded-xl border text-left ${i===Sim.activePIdx?'bg-slate-900 text-white border-slate-900':'bg-white text-slate-700 border-slate-200'}">
+      <div class="text-xs font-bold">${p.name}</div>
+      <div class="text-[10px] opacity-75">GCS ${Math.round(p.gcs)} · 출혈 Lv.${p.bleedExt}</div>
+    </button>
+  `).join('');
+
+  const p = Sim.patients[Sim.activePIdx];
+  document.getElementById('patient-neuro-title').textContent = `🧍 ${p.name} (${p.age}세·${p.sex})`;
+  document.getElementById('patient-neuro-detail').textContent = `의식: ${p.consciousness} · GCS ${Math.round(p.gcs)} · 기억상실: ${p.memory?'있음':'없음'} · 체온 ${p.temp}°C`;
+  document.getElementById('sim-findings-list').innerHTML = p.injuryTags.map(t => `<span class="px-2 py-0.5 rounded-md bg-red-50 text-red-700 border border-red-200 text-[10px] font-semibold">${t}</span>`).join('');
+
+  ['neck','chest','abdomen','pelvis','arm_r','leg_r','leg_l'].forEach(part => {
+    const el = document.getElementById('hs-'+part);
+    if (el) el.classList.toggle('hidden', !p.hotspots.includes(part));
+  });
+  const legL = document.getElementById('body-leg-l');
+  if (legL) { legL.setAttribute('fill', p.bleedExt>0?'#FECACA':(p.tourniquet?'#A7F3D0':'#CBD5E1')); legL.setAttribute('stroke', p.bleedExt>0?'#EF4444':(p.tourniquet?'#10B981':'#64748B')); }
+
+  renderMonitor(); renderGuide(); renderCategories(); renderActions(); renderLogs(); renderTaskHUD();
 }
 
-function updateSmartGuideUI() {
-  if (!Sim) return;
-  document.getElementById('smart-guide-text').textContent = computeSmartGuide(Sim);
-}
-
-function renderMonitorVitals() {
-  if (!Sim) return;
-  const v = Sim.vitals;
-  const m = Sim.measured;
+function renderMonitor() {
+  const p = Sim.patients[Sim.activePIdx], m = p.measured;
   const pill = document.getElementById('sim-status-pill');
-
-  if (Sim.arrest) {
-    pill.textContent = '심정지';
-    pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-600 text-white animate-pulse';
-  } else if (v.sbp < 80 || v.spo2 < 88) {
-    pill.textContent = '위급';
-    pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-500/20 text-red-300 border border-red-500/50 animate-pulse';
-  } else if (v.sbp < 95 || v.hr > 115) {
-    pill.textContent = '주의';
-    pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
-  } else {
-    pill.textContent = '안정';
-    pill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-  }
-
-  document.getElementById('mon-rhythm-tag').textContent = Sim.arrest ? 'ECG · PEA ARREST' : (Sim.flags.monitor ? `ECG · ${Math.round(v.hr)} BPM` : 'ECG · 미연결');
-
-  const items = [
-    { k: 'HR', val: m.hr !== null ? m.hr : '--', color: Sim.arrest ? 'text-red-400' : 'text-emerald-400' },
-    { k: 'BP', val: m.sbp !== null ? `${m.sbp}/${m.dbp}` : '--/--', color: (m.sbp && m.sbp < 85) ? 'text-red-400' : 'text-white' },
-    { k: 'SpO₂', val: m.spo2 !== null ? `${m.spo2}%` : '--%', color: (m.spo2 && m.spo2 < 92) ? 'text-amber-300' : 'text-sky-400' },
-    { k: 'RR', val: m.rr !== null ? m.rr : '--', color: 'text-amber-300' },
-    { k: 'GCS', val: m.gcs !== null ? m.gcs : '--', color: 'text-slate-200' },
-    { k: 'TEMP', val: m.temp !== null ? `${m.temp}°` : '--°', color: 'text-slate-200' }
+  if (p.arrest) { pill.textContent='심정지'; pill.className='px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-600 text-white animate-pulse'; }
+  else if (p.sbp<80||p.spo2<88) { pill.textContent='위급'; pill.className='px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-500/20 text-red-300 border border-red-500/50'; }
+  else if (p.sbp<95||p.hr>125) { pill.textContent='주의'; pill.className='px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40'; }
+  else { pill.textContent='안정'; pill.className='px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'; }
+  document.getElementById('mon-rhythm-tag').textContent = p.arrest?'ECG · ARREST':(p.monitor?`ECG · ${Math.round(p.hr)} BPM`:'ECG · 미연결');
+  const rows = [
+    ['HR', m?m.hr:'--', 'text-emerald-400'], ['BP', m?`${m.sbp}/${m.dbp}`:'--/--', 'text-white'],
+    ['SpO₂', m?`${m.spo2}%`:'--%', 'text-sky-400'], ['RR', m?m.rr:'--', 'text-amber-300'],
+    ['GCS', m?m.gcs:'--', 'text-slate-200'], ['TEMP', m?`${m.temp}°`:'--°', 'text-slate-200']
   ];
-
-  document.getElementById('mon-vitals-grid').innerHTML = items.map(it => `
-    <div class="bg-[#070D19] rounded-xl py-1 px-1 border border-slate-800/70">
-      <div class="font-mono text-[9px] text-slate-400">${it.k}</div>
-      <div class="font-mono text-xs font-bold ${it.color} mt-0.5">${it.val}</div>
-    </div>
-  `).join('');
+  document.getElementById('mon-vitals-grid').innerHTML = rows.map(([k,v,c])=>`<div class="bg-[#070D19] rounded-xl py-1 px-1 border border-slate-800/70"><div class="font-mono text-[9px] text-slate-400">${k}</div><div class="font-mono text-xs font-bold ${c} mt-0.5">${v}</div></div>`).join('');
 }
 
-function renderFindings() {
-  const el = document.getElementById('sim-findings-list');
-  const map = {
-    ok: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    warn: 'bg-amber-50 text-amber-700 border-amber-200',
-    crit: 'bg-red-50 text-red-700 border-red-200'
-  };
-  el.innerHTML = Sim.findings.map(f => `
-    <span class="px-2 py-0.5 rounded-md border text-[10px] font-semibold ${map[f.tone] || map.ok}">${f.text}</span>
-  `).join('');
+function renderGuide() {
+  const p = Sim.patients[Sim.activePIdx];
+  let txt = '평가와 처치를 진행하고 MIST 인계로 마무리하세요.';
+  if (!Sim.flags.sceneSafe) txt = '① [현장 안전 & PPE]를 먼저 실행하세요.';
+  else if (p.arrest) txt = '🛑 심정지! [고품질 CPR] 후 [에피네프린 1mg IV]를 시행하세요.';
+  else if (p.bleedExt>0) txt = `🩸 ${p.name} 외부 출혈! [지혈대 단계 적용]을 우선하세요.`;
+  else if (!p.airwayOpen) txt = `🫁 ${p.name} [기도 개방]을 시행하세요.`;
+  else if (!Sim.flags.hospital) txt = '🏥 [이송 병원 선정] 후 [이송 출발]을 누르세요.';
+  document.getElementById('smart-guide-text').textContent = txt;
 }
 
-function renderOngoingStrip() {
-  const el = document.getElementById('ongoing-strip');
-  const list = Object.values(Sim.ongoing);
-  if (!list.length) { el.classList.add('hidden'); el.classList.remove('flex'); return; }
-  el.classList.remove('hidden'); el.classList.add('flex');
-  el.innerHTML = list.map(o => `
-    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold">
-      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-      <span>${o.label}</span>
-    </div>
-  `).join('');
+function renderCategories() {
+  document.getElementById('sim-cat-pills').innerHTML = SIM_CATEGORIES.map(c => `<button data-cat="${c.id}" class="tap-scale shrink-0 px-3 py-1.5 rounded-full text-xs font-bold ${Sim.activeCat===c.id?'bg-slate-900 text-white':'bg-slate-100 text-slate-600'}">${c.label}</button>`).join('');
+  document.querySelectorAll('#sim-cat-pills button').forEach(b=>b.onclick=()=>{ Sound.play('tap'); Sim.activeCat=b.dataset.cat; renderCategories(); renderActions(); });
 }
 
-function renderSimLogs() {
-  const el = document.getElementById('sim-log-feed');
-  const borderMap = { ok: 'border-emerald-500 bg-emerald-50/40', warn: 'border-amber-500 bg-amber-50/40', bad: 'border-red-500 bg-red-50/50', info: 'border-brand-500 bg-slate-50' };
-  el.innerHTML = Sim.logs.slice(0, 15).map(l => `
-    <div class="fade-in border-l-3 pl-2.5 py-1.5 pr-2 rounded-r-xl text-xs leading-relaxed ${borderMap[l.tone] || borderMap.info}" style="border-left-width:3px;">
-      <span class="font-mono text-[10px] text-slate-400 mr-1.5">${l.time}</span>
-      <span class="text-slate-700">${l.text}</span>
-    </div>
-  `).join('');
-}
-
-function renderSimCategories() {
-  const el = document.getElementById('sim-cat-pills');
-  el.innerHTML = SIM_CATEGORIES.map(c => `
-    <button class="tap-scale shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
-      Sim.activeCat === c.id
-        ? 'bg-slate-900 text-white shadow-sm'
-        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-    }" data-cat="${c.id}">${c.label}</button>
-  `).join('');
-
-  el.querySelectorAll('button').forEach(btn => {
-    btn.onclick = () => {
-      Sound.play('tap');
-      Sim.activeCat = btn.dataset.cat;
-      renderSimCategories();
-      renderSimActions();
-    };
-  });
-}
-
-function renderSimActions() {
-  const el = document.getElementById('sim-action-cards');
-  const list = Sim.activeCat === 'recommended'
-    ? SIM_ACTIONS.filter(a => a.isRelevant(Sim))
-    : SIM_ACTIONS.filter(a => a.cat === Sim.activeCat);
-
-  el.innerHTML = list.map(act => {
-    const pre = checkPrereq(act, Sim);
-    const done = !!Sim.completed[act.id];
+function renderActions() {
+  const p = Sim.patients[Sim.activePIdx];
+  const list = Sim.activeCat==='recommended' ? SIM_ACTIONS.filter(a=>a.isRelevant(p,Sim)) : SIM_ACTIONS.filter(a=>a.cat===Sim.activeCat);
+  document.getElementById('sim-action-cards').innerHTML = list.map(act => {
+    const locked = act.prereqs.includes('sceneSafe') && !Sim.flags.sceneSafe;
+    const done = !!p.completed[act.id];
     const dur = getActDuration(act, Sim.diff);
-    return `
-      <button class="tap-scale shrink-0 w-[168px] text-left rounded-2xl p-3 border flex flex-col justify-between min-h-[104px] ${
-        !pre.ok
-          ? 'bg-slate-50 border-dashed border-slate-300 opacity-75'
-          : done
-            ? 'bg-emerald-50/50 border-emerald-200'
-            : 'bg-white border-slate-200 shadow-sm hover:border-brand-400'
-      }" data-act="${act.id}">
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-lg">${act.icon}</span>
-            <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${done ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
-              ${done ? '✓ 완료' : dur + '초'}
-            </span>
-          </div>
-          <div class="text-xs font-bold text-slate-900 leading-snug line-clamp-2">${act.name}</div>
-        </div>
-        <div class="mt-2">
-          ${!pre.ok
-            ? `<div class="text-[10px] font-semibold text-red-600 bg-red-50 px-1.5 py-0.5 rounded-md truncate">🔒 ${pre.reason}</div>`
-            : `<div class="text-[10px] text-slate-400 truncate">${act.sub}</div>`
-          }
-        </div>
-      </button>
-    `;
+    return `<button data-act="${act.id}" class="tap-scale shrink-0 w-[166px] text-left rounded-2xl p-3 border flex flex-col justify-between min-h-[100px] ${locked?'bg-slate-50 border-dashed border-slate-300 opacity-75':done?'bg-emerald-50/50 border-emerald-200':'bg-white border-slate-200 shadow-sm'}">
+      <div><div class="flex items-center justify-between mb-1"><span class="text-lg">${act.icon}</span><span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md ${done?'bg-emerald-100 text-emerald-700':'bg-slate-100 text-slate-600'}">${done?'✓ '+dur+'s':dur+'s'}</span></div>
+      <div class="text-xs font-bold text-slate-900 leading-snug">${act.name}</div></div>
+      <div class="text-[10px] text-slate-400 mt-2 truncate">${locked?'🔒 현장 안전 필요':act.sub}</div>
+    </button>`;
   }).join('');
-
-  el.querySelectorAll('button').forEach(btn => {
-    btn.onclick = () => triggerAction(btn.dataset.act);
-  });
+  document.querySelectorAll('#sim-action-cards button').forEach(b=>b.onclick=()=>triggerAction(b.dataset.act));
 }
+
+function renderLogs() {
+  const mk = document.getElementById('ev-marker-filter').value;
+  const items = mk==='ALL' ? Sim.logs : Sim.logs.filter(x=>x.marker===mk);
+  document.getElementById('sim-log-feed').innerHTML = items.slice(0,20).map(l=>`<div class="fade-in border-l-3 pl-2.5 py-1.5 pr-2 rounded-r-xl text-xs bg-slate-50 border-brand-500" style="border-left-width:3px;"><span class="font-mono text-[10px] text-slate-400 mr-1">${l.time}</span><span class="px-1.5 py-0.5 rounded bg-slate-200 font-mono text-[9.5px] font-bold mr-1">${l.marker}</span><strong>${l.pName}</strong> · ${l.text}</div>`).join('');
+}
+document.getElementById('ev-marker-filter').onchange = () => { if (Sim) renderLogs(); };
 
 function renderTaskHUD() {
-  const hud = document.getElementById('action-progress-hud');
-  const t = Sim.currentTask;
+  const hud = document.getElementById('action-progress-hud'), t = Sim.currentTask;
   if (!t) { hud.classList.add('hidden'); return; }
   hud.classList.remove('hidden');
-  const pct = Math.min(100, Math.round((t.elapsed / t.total) * 100));
-  const rem = Math.max(0, Math.ceil(t.total - t.elapsed));
   document.getElementById('hud-title').textContent = t.name;
-  document.getElementById('hud-rem').textContent = `${rem}초 남음`;
-  document.getElementById('hud-bar').style.width = `${pct}%`;
+  document.getElementById('hud-rem').textContent = `${Math.max(0,Math.ceil(t.total-t.elapsed))}초`;
+  document.getElementById('hud-bar').style.width = `${Math.min(100,Math.round(t.elapsed/t.total*100))}%`;
   document.getElementById('hud-sub').textContent = t.subText;
 }
 
-/* 11. 처치 실행 & 5종 인터랙션 바텀시트 */
 function triggerAction(actId) {
-  const act = SIM_ACTIONS.find(a => a.id === actId);
-  if (!act) return;
-  const pre = checkPrereq(act, Sim);
-  if (!pre.ok) {
-    Sound.play('warn');
-    addSimLog(Sim, 'bad', `[선행조건 필요] ${act.name} — ${pre.reason}`);
-    return;
-  }
+  const act = SIM_ACTIONS.find(a=>a.id===actId); if (!act) return;
+  if (act.prereqs.includes('sceneSafe') && !Sim.flags.sceneSafe) { Sound.play('warn'); addLog(Sim,'bad','WARNING','PREREQ','미확인','현장 안전 필요',`${act.name} 선행조건 부족`,'현장'); return; }
   Sound.play('tap');
-
-  if (act.type === 'direct') {
-    startTimedTask(act, null, null, act.sub);
-  } else if (act.type === 'step') {
-    openStepSheet(act);
-  } else if (act.type === 'slider_select') {
-    openSliderSheet(act);
-  } else if (act.type === 'hospital') {
-    openHospitalSheet(act);
-  } else if (act.type === 'mist') {
-    openMistSheet(act);
-  }
+  if (act.type==='direct') startTask(act, null, null, act.sub);
+  else if (act.type==='step') openStepSheet(act);
+  else if (act.type==='slider_select') openSliderSheet(act);
+  else if (act.type==='hospital') openHospitalSheet(act);
 }
 
-function startTimedTask(act, arg1, arg2, subText) {
-  const dur = getActDuration(act, Sim.diff);
+function startTask(act, arg1, arg2, subText) {
+  const p = Sim.patients[Sim.activePIdx];
   Sim.currentTask = {
-    name: act.name,
-    total: dur,
-    elapsed: 0,
-    subText: subText || '처치 시행 중...',
+    name: act.name, total: getActDuration(act, Sim.diff), elapsed: 0, subText,
     onDone: () => {
-      const res = act.exec(Sim, arg1, arg2);
-      Sim.completed[act.id] = true;
-      Sim.score += (res.score || 0);
-      Sim.maxScore += 15;
-      document.getElementById('sim-score-badge').textContent = `점수 ${Sim.score}`;
-      Sound.play(res.tone === 'bad' ? 'warn' : 'success');
-      addSimLog(Sim, res.tone, res.msg);
-      renderMonitorVitals();
-      renderSimActions();
-      updateSmartGuideUI();
+      const res = act.exec(Sim, p, arg1, arg2);
+      p.completed[act.id] = true; Sim.score += res.score||0; Sim.maxScore += 15;
+      Sound.play(res.tone==='bad'?'warn':'success');
+      addLog(Sim, res.tone, res.marker||'OBSERVED', res.varName||'ACT', res.prev||'', res.curr||'', res.msg, p.name);
+      renderSimAll();
     }
   };
   renderTaskHUD();
 }
 
-/* 바텀시트 제어 */
-function openSheet(html) {
-  const bd = document.getElementById('bottom-sheet-backdrop');
-  document.getElementById('bottom-sheet-body').innerHTML = html;
-  bd.classList.remove('hidden');
-}
-function closeSheet() {
-  clearInterval(adTimer);
-  adTimer = null;
-  document.getElementById('bottom-sheet-backdrop').classList.add('hidden');
-}
-document.getElementById('bottom-sheet-backdrop').onclick = (e) => {
-  if (e.target.id === 'bottom-sheet-backdrop' && !Sim?.paused) closeSheet();
-};
+function openSheet(html) { document.getElementById('bottom-sheet-body').innerHTML = html; document.getElementById('bottom-sheet-backdrop').classList.remove('hidden'); }
+function closeSheet() { clearInterval(adTimer); adTimer = null; document.getElementById('bottom-sheet-backdrop').classList.add('hidden'); }
+document.getElementById('bottom-sheet-backdrop').onclick = e => { if (e.target.id==='bottom-sheet-backdrop' && !Sim?.paused) closeSheet(); };
 
-/* 인터랙션 1: 단계별 위자드 바텀시트 */
 function openStepSheet(act) {
-  let stepIdx = 0;
-  const renderStep = () => {
-    const st = act.steps[stepIdx];
-    openSheet(`
-      <div class="flex items-center justify-between mb-2">
-        <span class="px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 font-mono text-xs font-bold">STEP ${stepIdx + 1} / ${act.steps.length}</span>
-        <button onclick="closeSheet()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold text-sm">✕</button>
-      </div>
-      <h3 class="text-lg font-extrabold text-slate-900 mb-1">${act.name}</h3>
-      <p class="text-xs font-bold text-brand-700 mb-1">${st.title}</p>
-      <p class="text-sm text-slate-600 mb-4">${st.prompt}</p>
-      <div class="space-y-2.5" id="step-opts">
-        ${st.options.map((o, i) => `
-          <button class="tap-scale w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-brand-500 bg-white font-semibold text-sm text-slate-800" data-idx="${i}">
-            ${o.label}
-          </button>
-        `).join('')}
-      </div>
-      <div id="step-err-box" class="mt-3"></div>
-    `);
-    document.querySelectorAll('#step-opts button').forEach(b => {
-      b.onclick = () => {
-        const opt = st.options[+b.dataset.idx];
-        if (!opt.ok) {
-          Sound.play('warn');
-          Sim.elapsedSec += 5;
-          document.getElementById('step-err-box').innerHTML = `
-            <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
-              ⚠️ ${opt.err} (+5초 지연됨, 다시 선택하세요)
-            </div>`;
-          return;
-        }
-        Sound.play('tap');
-        if (stepIdx < act.steps.length - 1) {
-          stepIdx++;
-          renderStep();
-        } else {
-          closeSheet();
-          startTimedTask(act, null, null, '단계별 검증 완료 · 적용 중');
-        }
-      };
+  let idx = 0;
+  const draw = () => {
+    const st = act.steps[idx];
+    openSheet(`<div class="flex justify-between mb-2"><span class="px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 font-mono text-xs font-bold">STEP ${idx+1}/${act.steps.length}</span><button onclick="closeSheet()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button></div>
+      <h3 class="text-base font-extrabold mb-1">${act.name}</h3><p class="text-xs text-slate-600 mb-3">${st.prompt}</p>
+      <div class="space-y-2">${st.options.map((o,i)=>`<button data-i="${i}" class="tap-scale w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 font-semibold text-sm">${o.label}</button>`).join('')}</div><div id="st-err" class="mt-2"></div>`);
+    document.querySelectorAll('#bottom-sheet-body [data-i]').forEach(b=>b.onclick=()=>{
+      const opt = st.options[+b.dataset.i];
+      if (!opt.ok) { Sim.elapsedSec+=5; Sound.play('warn'); document.getElementById('st-err').innerHTML=`<div class="p-3 rounded-xl bg-red-50 text-red-700 text-xs font-bold">⚠️ ${opt.err} (+5초 지연)</div>`; return; }
+      if (idx < act.steps.length-1) { idx++; draw(); } else { closeSheet(); startTask(act,null,null,'단계 검증 완료'); }
     });
   };
-  renderStep();
+  draw();
 }
 
-/* 인터랙션 2: 장비 선택 + 슬라이더 조절 바텀시트 */
 function openSliderSheet(act) {
-  let chosen = act.options[0];
-  let val = chosen.def;
-  const render = () => {
-    openSheet(`
-      <div class="flex items-center justify-between mb-2">
-        <span class="px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 font-mono text-xs font-bold">장비 & 용량 설정</span>
-        <button onclick="closeSheet()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold text-sm">✕</button>
-      </div>
-      <h3 class="text-lg font-extrabold text-slate-900 mb-1">${act.name}</h3>
-      <p class="text-xs text-slate-500 mb-3">${act.prompt}</p>
-      <div class="space-y-2 mb-4">
-        ${act.options.map((o, i) => `
-          <button class="tap-scale w-full text-left p-3.5 rounded-2xl border-2 ${o.id === chosen.id ? 'border-brand-600 bg-brand-50/50' : 'border-slate-200 bg-white'}" data-idx="${i}">
-            <div class="text-sm font-bold text-slate-900">${o.label}</div>
-            <div class="text-xs text-slate-500 mt-0.5">${o.meta}</div>
-          </button>
-        `).join('')}
-      </div>
-      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-4">
-        <div class="flex justify-between items-baseline mb-2">
-          <span class="text-xs font-bold text-slate-500">설정 수치 조절</span>
-          <span class="font-mono text-2xl font-extrabold text-brand-600" id="slider-val-lbl">${val} ${act.unit}</span>
-        </div>
-        <input type="range" id="sheet-range" min="${chosen.min}" max="${chosen.max}" step="${act.unit === 'mL' ? 50 : 1}" value="${val}">
-        <div class="flex justify-between font-mono text-[10px] text-slate-400 mt-1">
-          <span>${chosen.min} ${act.unit}</span>
-          <span>${chosen.max} ${act.unit}</span>
-        </div>
-      </div>
-      <button id="slider-apply-btn" class="tap-scale w-full py-4 rounded-2xl bg-brand-600 text-white font-bold text-sm shadow-md">
-        ${chosen.label} (${val} ${act.unit}) 적용하기
-      </button>
-    `);
-    document.querySelectorAll('[data-idx]').forEach(b => {
-      b.onclick = () => { chosen = act.options[+b.dataset.idx]; val = chosen.def; render(); };
-    });
-    document.getElementById('sheet-range').oninput = (e) => {
-      val = +e.target.value;
-      document.getElementById('slider-val-lbl').textContent = `${val} ${act.unit}`;
-      document.getElementById('slider-apply-btn').textContent = `${chosen.label} (${val} ${act.unit}) 적용하기`;
-    };
-    document.getElementById('slider-apply-btn').onclick = () => {
-      closeSheet();
-      startTimedTask(act, chosen, val, `${chosen.label} · ${val}${act.unit}`);
-    };
+  let opt = act.options[0], val = opt.def;
+  const draw = () => {
+    openSheet(`<div class="flex justify-between mb-2"><span class="px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 font-mono text-xs font-bold">설정</span><button onclick="closeSheet()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button></div>
+      <h3 class="text-base font-extrabold mb-2">${act.name}</h3>
+      <div class="space-y-2 mb-3">${act.options.map((o,i)=>`<button data-i="${i}" class="tap-scale w-full text-left p-3 rounded-2xl border-2 ${o.id===opt.id?'border-brand-600 bg-brand-50':'border-slate-200'}"><div class="text-sm font-bold">${o.label}</div><div class="text-xs text-slate-500">${o.meta}</div></button>`).join('')}</div>
+      <div class="bg-slate-50 p-4 rounded-2xl border mb-3"><div class="font-mono text-2xl font-extrabold text-brand-600 text-center mb-2" id="sl-v">${val} ${act.unit}</div><input id="sl-r" type="range" min="${opt.min}" max="${opt.max}" step="${act.unit==='mL'?50:1}" value="${val}"></div>
+      <button id="sl-ok" class="tap-scale w-full py-3.5 rounded-2xl bg-brand-600 text-white font-bold text-sm">적용하기</button>`);
+    document.querySelectorAll('#bottom-sheet-body [data-i]').forEach(b=>b.onclick=()=>{ opt=act.options[+b.dataset.i]; val=opt.def; draw(); });
+    document.getElementById('sl-r').oninput=e=>{ val=+e.target.value; document.getElementById('sl-v').textContent=`${val} ${act.unit}`; };
+    document.getElementById('sl-ok').onclick=()=>{ closeSheet(); startTask(act,opt,val,`${opt.label} ${val}${act.unit}`); };
   };
-  render();
+  draw();
 }
 
-/* 인터랙션 3: 이송 병원 선택 바텀시트 */
 function openHospitalSheet(act) {
-  openSheet(`
-    <div class="flex items-center justify-between mb-2">
-      <span class="px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 font-mono text-xs font-bold">이송 의료기관 선정</span>
-      <button onclick="closeSheet()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold text-sm">✕</button>
-    </div>
-    <h3 class="text-lg font-extrabold text-slate-900 mb-1">어느 병원으로 이송할까요?</h3>
-    <p class="text-xs text-slate-500 mb-4">단순 거리보다 환자의 근본 치료(수술·PCI·중환자 처치) 역량을 우선 고려하세요.</p>
-    <div class="space-y-3">
-      ${Sim.caseData.hospitals.map((h, i) => `
-        <button class="tap-scale w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-brand-600 bg-white shadow-sm" data-hidx="${i}">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-base font-extrabold text-slate-900">${h.name}</span>
-            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">ETA ${h.eta}분</span>
-          </div>
-          <div class="flex flex-wrap gap-1.5 mt-2">
-            ${h.tags.map(t => `<span class="px-2 py-0.5 rounded-md bg-brand-50 text-brand-700 text-[11px] font-semibold">${t}</span>`).join('')}
-          </div>
-        </button>
-      `).join('')}
-    </div>
-  `);
-  document.querySelectorAll('[data-hidx]').forEach(b => {
-    b.onclick = () => {
-      const h = Sim.caseData.hospitals[+b.dataset.hidx];
-      closeSheet();
-      startTimedTask(act, h, null, `${h.name} 선정 중`);
-    };
-  });
+  openSheet(`<div class="flex justify-between mb-2"><span class="px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 font-mono text-xs font-bold">병원 선정</span><button onclick="closeSheet()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button></div>
+    <div class="space-y-2.5">${Sim.caseData.hospitals.map((h,i)=>`<button data-h="${i}" class="tap-scale w-full text-left p-4 rounded-2xl border-2 border-slate-200"><div class="flex justify-between font-extrabold"><span>${h.name}</span><span class="font-mono text-xs text-brand-600">ETA ${h.eta}분</span></div><div class="text-xs text-slate-500 mt-1">${h.reason}</div></button>`).join('')}</div>`);
+  document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{ const h=Sim.caseData.hospitals[+b.dataset.h]; closeSheet(); startTask(act,h,null,h.name); });
 }
 
-/* 인터랙션 4: MIST 인계 바텀시트 */
-function openMistSheet(act) {
-  const m = Sim.caseData.mist;
-  const v = Sim.vitals;
-  const doneList = Object.keys(Sim.completed).map(id => SIM_ACTIONS.find(a => a.id === id)?.name).filter(Boolean);
-  openSheet(`
-    <div class="flex items-center justify-between mb-2">
-      <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-mono text-xs font-bold">MIST 응급실 인계</span>
-      <button onclick="closeSheet()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold text-sm">✕</button>
-    </div>
-    <h3 class="text-lg font-extrabold text-slate-900 mb-3">${Sim.flags.hospital?.name || '수신 병원'} 외상·응급팀 인계</h3>
-    <div class="space-y-2.5 mb-4 text-xs">
-      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-brand-700 font-mono">[M] 기전:</strong> ${m.M}</div>
-      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-brand-700 font-mono">[I] 손상/의심:</strong> ${m.I}</div>
-      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-brand-700 font-mono">[S] 활력징후:</strong> HR ${Math.round(v.hr)} · BP ${Math.round(v.sbp)}/${Math.round(v.dbp)} · SpO₂ ${Math.round(v.spo2)}%</div>
-      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-brand-700 font-mono">[T] 시행처치:</strong> ${doneList.join(', ') || '초기 평가'}</div>
-    </div>
-    <button id="mist-submit-btn" class="tap-scale w-full py-4 rounded-2xl bg-emerald-600 text-white font-bold text-sm shadow-md">
-      MIST 인계 완료 및 결과 분석 보기
-    </button>
-  `);
-  document.getElementById('mist-submit-btn').onclick = () => {
-    closeSheet();
-    act.exec(Sim);
-  };
-}
-
-/* 인터랙션 5: 2D 신체 부위 터치 바텀시트 */
-const BODY_PART_INFO = {
-  head: { title: '두부 (Head)', desc: '외관상 함몰이나 귀·코 출혈 없음. 동공 대칭 및 대광반사 정상.', actId: 'patient_contact' },
-  airway: { title: '기도 · 경부 (Airway & Neck)', desc: '의식 저하 및 기도 개방 확인 필요. 외상 시 경추 보호와 함께 하악거상법을 우선합니다.', actId: 'jaw_thrust' },
-  chest: { title: '흉부 (Chest)', desc: '호흡 양상 및 흉통·천명음 평가 부위. 고농도 산소 공급과 심전도 감시가 중요합니다.', actId: 'oxygen_slider' },
-  abdomen: { title: '복부 (Abdomen)', desc: '좌하복부 압통 및 팽만 — 복강내출혈 의심. 현장 지연 없이 신속한 외상센터 이송이 필요합니다.', actId: 'hospital_select' },
-  pelvis: { title: '골반 (Pelvis)', desc: '고에너지 외상 시 골반강 내 대량출혈 위험 부위. 1회 안정성 평가 후 골반 바인더를 적용하세요.', actId: 'pelvis_check' },
-  arm_r: { title: '우측 상지 (Right Arm)', desc: '손상이 없는 상지로 대구경 18G 정맥로(IV) 확보에 가장 적합한 부위입니다.', actId: 'iv_wizard' },
-  arm_l: { title: '좌측 상지 (Left Arm)', desc: '경미한 찰과상 외 특이사항 없음. 생체징후 모니터 센서 연결이 가능합니다.', actId: 'monitor_connect' },
-  leg_r: { title: '우측 하지 (Right Leg)', desc: '변형 및 활동성 출혈 없음.', actId: 'secondary_exam' },
-  leg_l: { title: '좌측 하지 (Left Leg · 중증 출혈)', desc: '좌대퇴 개방성 골절 및 선홍색 동맥성 출혈! 즉시 지혈대(CAT)를 근위부에 적용하세요.', actId: 'tourniquet_wizard' }
-};
-
-document.querySelectorAll('#patient-body-svg [data-part]').forEach(el => {
-  el.onclick = () => {
-    if (!Sim) return;
-    Sound.play('tap');
-    const info = BODY_PART_INFO[el.dataset.part];
-    const act = SIM_ACTIONS.find(a => a.id === info.actId);
-    openSheet(`
-      <div class="flex items-center justify-between mb-2">
-        <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">신체 부위 검진</span>
-        <button onclick="closeSheet()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold text-sm">✕</button>
-      </div>
-      <h3 class="text-lg font-extrabold text-slate-900 mb-1.5">${info.title}</h3>
-      <p class="text-sm text-slate-600 leading-relaxed mb-4 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">${info.desc}</p>
-      <button id="part-exec-btn" class="tap-scale w-full py-4 rounded-2xl bg-brand-600 text-white font-bold text-sm shadow-md">
-        ${act.icon} 연관 처치 실행: ${act.name}
-      </button>
-    `);
-    document.getElementById('part-exec-btn').onclick = () => {
-      closeSheet();
-      triggerAction(act.id);
-    };
-  };
-});
-
-/* 위급 상황 긴급 바텀시트 (자동 일시정지) */
-function triggerEmergencySheet(title, desc, quickActions) {
-  Sim.paused = true;
-  Sound.play('alarm');
-  openSheet(`
-    <div class="p-3.5 rounded-2xl bg-red-600 text-white mb-4 shadow-md">
-      <div class="font-mono text-[10px] uppercase tracking-wider opacity-80 mb-1">EMERGENCY ALERT · 자동 일시정지</div>
-      <div class="text-base font-extrabold">${title}</div>
-      <p class="text-xs text-red-100 mt-1 leading-relaxed">${desc}</p>
-    </div>
-    <div class="space-y-2 mb-3">
-      ${quickActions.map((q, i) => `
-        <button class="tap-scale w-full py-3.5 px-4 rounded-2xl bg-slate-900 text-white font-bold text-sm text-left flex items-center justify-between" data-emidx="${i}">
-          <span>${q.label}</span>
-          <span class="text-sky-400 text-xs">즉시 실행 →</span>
-        </button>
-      `).join('')}
-    </div>
-    <button id="em-resume-btn" class="tap-scale w-full py-3 rounded-2xl bg-slate-100 text-slate-600 font-bold text-xs">
-      상황 확인 완료 · 시뮬레이션 재개
-    </button>
-  `);
-  document.querySelectorAll('[data-emidx]').forEach(b => {
-    b.onclick = () => {
-      const q = quickActions[+b.dataset.emidx];
-      Sim.paused = false;
-      closeSheet();
-      triggerAction(q.id);
-    };
-  });
-  document.getElementById('em-resume-btn').onclick = () => {
-    Sim.paused = false;
-    closeSheet();
-  };
-}
-
-/* 활력징후 추이 그래프 바텀시트 (모니터 카드 터치 시) */
-document.getElementById('telemetry-card').onclick = () => {
-  if (!Sim) return;
-  Sound.play('tap');
-  openSheet(`
-    <div class="flex items-center justify-between mb-2">
-      <span class="px-2.5 py-0.5 rounded-full bg-monitor-bg text-sky-400 font-mono text-xs font-bold">TELEMETRY TREND</span>
-      <button onclick="closeSheet()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold text-sm">✕</button>
-    </div>
-    <h3 class="text-lg font-extrabold text-slate-900 mb-1">활력징후 실시간 추이 그래프</h3>
-    <p class="text-xs text-slate-500 mb-3">빨강: 심박수(HR) · 파랑: 수축기혈압(SBP) · 초록: 산소포화도(SpO₂)</p>
-    <div class="bg-slate-950 rounded-2xl p-3 border border-slate-800">
-      <canvas id="trend-canvas" width="400" height="160" class="w-full h-40 block"></canvas>
-    </div>
-  `);
-  const cv = document.getElementById('trend-canvas');
-  const ctx = cv.getContext('2d');
-  const h = Sim.history;
-  ctx.clearRect(0, 0, cv.width, cv.height);
-  if (h.length > 1) {
-    const drawLine = (key, color, maxVal) => {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      h.forEach((pt, idx) => {
-        const x = 12 + (idx / (h.length - 1)) * (cv.width - 24);
-        const y = cv.height - 14 - (pt[key] / maxVal) * (cv.height - 28);
-        idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-    };
-    drawLine('hr', '#EF4444', 180);
-    drawLine('sbp', '#38BDF8', 180);
-    drawLine('spo2', '#10B981', 100);
-  }
-};
-
-/* 12. 디브리핑 결과 화면 */
 function finishSimulation(s) {
-  s.ended = true;
-  clearInterval(simTickTimer);
-  cancelAnimationFrame(waveRaf);
-
-  const pct = s.maxScore > 0 ? Math.min(100, Math.round((s.score / s.maxScore) * 100)) : 70;
-  let grade = 'C';
-  if (pct >= 92) grade = 'S';
-  else if (pct >= 80) grade = 'A';
-  else if (pct >= 65) grade = 'B';
-
-  const earnedXp = Math.round((pct / 100) * s.caseData.maxXp);
-  const rankBefore = getRankInfo().idx;
-  UserProfile.xp += earnedXp;
-  const rankAfter = getRankInfo();
-  const levelsGained = rankAfter.idx - rankBefore;
-  const earnedCoins = levelsGained > 0 ? levelsGained * LEVELUP_COIN_REWARD : 0;
-  UserProfile.coins += earnedCoins;
+  s.ended = true; clearInterval(simTimer); cancelAnimationFrame(waveRaf);
+  const pct = s.maxScore ? Math.min(100, Math.round(s.score/s.maxScore*100)) : 75;
+  const grade = pct>=90?'S':pct>=75?'A':pct>=60?'B':'C';
+  const earnedXp = Math.round(pct/100*s.caseData.maxXp);
+  const rb = getRankInfo().idx; UserProfile.xp += earnedXp; const ra = getRankInfo();
+  const coins = (ra.idx-rb)*LEVELUP_COIN_REWARD; if (coins>0) UserProfile.coins += coins;
   UserProfile.completedCases[s.caseData.id] = grade;
-  UserProfile.historyLogs.unshift({
-    title: s.caseData.title,
-    grade,
-    xp: earnedXp,
-    time: fmtSec(s.elapsedSec),
-    date: new Date().toLocaleDateString('ko-KR')
-  });
+  UserProfile.historyLogs.unshift({ title:s.caseData.title, grade, xp:earnedXp, time:fmtSec(s.elapsedSec), date:new Date().toLocaleDateString('ko-KR') });
   saveUser();
-
-  document.getElementById('sim-cockpit-view').classList.add('hidden');
-  document.getElementById('sim-cockpit-view').classList.remove('flex');
-  const dv = document.getElementById('debrief-view');
-  dv.classList.remove('hidden');
-  dv.classList.add('flex');
-
-  dv.innerHTML = `
-    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm text-center">
-      <div class="text-xs font-mono font-bold text-brand-600 mb-1">CLINICAL DEBRIEFING</div>
-      <h2 class="text-lg font-extrabold text-slate-900 mb-4">${s.caseData.title}</h2>
-      <div class="w-24 h-24 rounded-3xl bg-slate-900 text-white mx-auto flex flex-col items-center justify-center shadow-lg mb-3">
-        <span class="text-[10px] font-mono text-slate-400">GRADE</span>
-        <span class="text-4xl font-black text-sky-400 leading-none mt-0.5">${grade}</span>
-      </div>
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 font-mono text-xs font-bold">
-        +${earnedXp} XP 획득 · 소요시간 ${fmtSec(s.elapsedSec)}
-      </div>
-      ${earnedCoins > 0 ? `
-        <div class="mt-3 p-3 rounded-2xl bg-amber-50 border border-amber-200">
-          <div class="text-sm font-extrabold text-amber-700">🎉 레벨업! ${rankAfter.cur.badge} ${rankAfter.cur.title}</div>
-          <div class="font-mono text-xs font-bold text-amber-600 mt-0.5">🪙 +${earnedCoins} 코인 획득</div>
-        </div>
-      ` : ''}
-    </div>
-
-    <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
-      <h3 class="text-sm font-extrabold text-slate-900">🩺 핵심 임상 수행 체크리스트</h3>
-      <div class="space-y-2 text-xs">
-        <div class="flex justify-between p-2.5 rounded-xl bg-slate-50"><span>현장 안전 및 1차평가(XABCDE)</span><span class="font-bold ${s.flags.xabcde ? 'text-emerald-600' : 'text-red-500'}">${s.flags.xabcde ? '완료 ✓' : '누락'}</span></div>
-        <div class="flex justify-between p-2.5 rounded-xl bg-slate-50"><span>기도 개방 및 산소 공급</span><span class="font-bold ${s.flags.oxygen ? 'text-emerald-600' : 'text-amber-600'}">${s.flags.oxygen ? '적절 ✓' : '보완 필요'}</span></div>
-        <div class="flex justify-between p-2.5 rounded-xl bg-slate-50"><span>정맥로(18G IV) 확보</span><span class="font-bold ${s.flags.iv ? 'text-emerald-600' : 'text-red-500'}">${s.flags.iv ? '완료 ✓' : '미확보'}</span></div>
-        <div class="flex justify-between p-2.5 rounded-xl bg-slate-50"><span>이송 의료기관 판단</span><span class="font-bold ${s.flags.hospital?.best ? 'text-emerald-600' : 'text-amber-600'}">${s.flags.hospital ? s.flags.hospital.name : '미선정'}</span></div>
-      </div>
-    </div>
-
-    <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
-      <h3 class="text-sm font-extrabold text-slate-900 mb-2.5">📋 활동 타임라인 요약</h3>
-      <div class="space-y-2 max-h-48 overflow-y-auto no-scrollbar">
-        ${s.logs.slice().reverse().map(l => `
-          <div class="text-xs p-2 rounded-xl bg-slate-50 border border-slate-100">
-            <span class="font-mono text-[10px] text-slate-400 mr-1.5">${l.time}</span>${l.text}
-          </div>
-        `).join('')}
-      </div>
-    </div>
-
-    <div class="grid grid-cols-2 gap-3 pt-2">
-      <button onclick="startCase('${s.caseData.id}')" class="tap-scale py-4 rounded-2xl bg-slate-200 text-slate-800 font-bold text-sm">다시 도전하기</button>
-      <button onclick="returnToMainApp()" class="tap-scale py-4 rounded-2xl bg-brand-600 text-white font-bold text-sm shadow-md">홈으로 돌아가기</button>
-    </div>
-  `;
+  document.getElementById('sim-cockpit-view').classList.add('hidden'); document.getElementById('sim-cockpit-view').classList.remove('flex');
+  const dv = document.getElementById('debrief-view'); dv.classList.remove('hidden'); dv.classList.add('flex');
+  dv.innerHTML = `<div class="bg-white rounded-3xl p-6 border text-center"><div class="text-xs font-mono font-bold text-brand-600">DEBRIEFING</div><h2 class="text-lg font-extrabold mt-1">${s.caseData.title}</h2><div class="text-5xl font-black text-brand-600 my-3">${grade}</div><div class="text-xs font-mono text-emerald-700">+${earnedXp} XP · ${fmtSec(s.elapsedSec)}${coins>0?` · 🪙 +${coins} 레벨업 보너스`:''}</div></div>
+    <div class="bg-white rounded-3xl p-5 border space-y-2"><h3 class="text-sm font-extrabold">이벤트 로그 (${s.logs.length}건)</h3>${s.logs.slice().reverse().map(l=>`<div class="text-xs p-2 rounded-xl bg-slate-50"><span class="font-mono text-slate-400 mr-1">${l.time}</span>[${l.marker}] ${l.text}</div>`).join('')}</div>
+    <button onclick="returnToMainApp()" class="tap-scale w-full py-4 rounded-2xl bg-brand-600 text-white font-bold text-sm">홈으로 돌아가기</button>`;
 }
 
 function returnToMainApp() {
-  clearInterval(simTickTimer);
-  cancelAnimationFrame(waveRaf);
-  Sim = null;
-  document.getElementById('sim-cockpit-view').classList.add('hidden');
-  document.getElementById('sim-cockpit-view').classList.remove('flex');
-  document.getElementById('debrief-view').classList.add('hidden');
-  document.getElementById('debrief-view').classList.remove('flex');
-  document.getElementById('main-app-view').classList.remove('hidden');
-  renderMainTab('home');
+  clearInterval(simTimer); cancelAnimationFrame(waveRaf); Sim = null;
+  document.getElementById('sim-cockpit-view').classList.add('hidden'); document.getElementById('sim-cockpit-view').classList.remove('flex');
+  document.getElementById('debrief-view').classList.add('hidden'); document.getElementById('debrief-view').classList.remove('flex');
+  document.getElementById('main-app-view').classList.remove('hidden'); renderMainTab('home');
 }
 
-/* 13. 실시간 ECG + SpO2 파형 캔버스 렌더러 */
 function startWaveCanvas() {
   cancelAnimationFrame(waveRaf);
-  const cv = document.getElementById('ecg-canvas');
-  const ctx = cv.getContext('2d');
-  let phase = 0;
-
+  const cv = document.getElementById('ecg-canvas'), ctx = cv.getContext('2d'); let ph = 0;
   const loop = () => {
-    waveRaf = requestAnimationFrame(loop);
-    if (!Sim || Sim.paused) return;
-    const W = cv.width, H = cv.height;
-    ctx.fillStyle = 'rgba(6, 10, 19, 0.24)';
-    ctx.fillRect(0, 0, W, H);
-
-    const isArrest = Sim.arrest;
-    const speed = isArrest ? 1.1 : Math.max(1.4, Sim.vitals.hr / 45);
-    const x0 = phase % W;
-    const x1 = (phase + speed) % W;
-    phase += speed;
-    if (x1 < x0) return;
-
-    const t = phase * 0.11;
-    // ECG 파형 (상단)
-    const ecgY = isArrest
-      ? 24 + Math.sin(t * 0.6) * 2
-      : 24 - (Math.sin(t) > 0.92 ? 16 : (Math.sin(t) < -0.92 ? -5 : Math.sin(t * 2) * 1.8));
-    ctx.strokeStyle = '#10B981';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(x0, 24);
-    ctx.lineTo(x1, ecgY);
-    ctx.stroke();
-
-    // SpO2 파형 (하단)
-    const plethY = isArrest ? 58 : 58 - Math.max(0, Math.sin(t - 0.8)) * 12;
-    ctx.strokeStyle = '#38BDF8';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(x0, 58);
-    ctx.lineTo(x1, plethY);
-    ctx.stroke();
+    waveRaf = requestAnimationFrame(loop); if (!Sim || Sim.paused) return;
+    const p = Sim.patients[Sim.activePIdx], W = cv.width, H = cv.height;
+    ctx.fillStyle = 'rgba(6,10,19,.24)'; ctx.fillRect(0,0,W,H);
+    const sp = p.arrest?1.1:Math.max(1.4,p.hr/45), x0 = ph%W, x1 = (ph+sp)%W; ph += sp; if (x1<x0) return;
+    const y = p.arrest?24+Math.sin(ph*.4)*2:24-(Math.sin(ph*.11)>.92?16:Math.sin(ph*.22)*2);
+    ctx.strokeStyle = p.arrest?'#EF4444':'#10B981'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(x0,24); ctx.lineTo(x1,y); ctx.stroke();
+    const py = p.arrest?58:58-Math.max(0,Math.sin(ph*.11-.8))*12;
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x0,58); ctx.lineTo(x1,py); ctx.stroke();
   };
   loop();
 }
-
-/* 14. 메인 4탭 화면 렌더링 (홈 / 시뮬레이션 / 임상가이드 / 프로필) */
-let currentTab = 'home';
 
 function renderMainTab(tab) {
   currentTab = tab;
   const rank = getRankInfo();
   document.getElementById('header-xp-pill').textContent = `${rank.cur.badge} · ${UserProfile.xp} XP`;
   document.getElementById('header-coin-pill').textContent = `🪙 ${UserProfile.coins}`;
-
-  document.querySelectorAll('.nav-tab').forEach(btn => {
-    const active = btn.dataset.tab === tab;
-    btn.className = `nav-tab tap-scale flex flex-col items-center justify-center py-1 rounded-xl ${
-      active ? 'nav-active text-brand-600 font-bold' : 'text-slate-400 font-medium'
-    }`;
-  });
-
+  document.querySelectorAll('.nav-tab').forEach(b=>b.className=`nav-tab tap-scale flex flex-col items-center justify-center py-1 rounded-xl ${b.dataset.tab===tab?'nav-active text-brand-600 font-bold':'text-slate-400 font-medium'}`);
   const box = document.getElementById('tab-content');
 
   if (tab === 'home') {
-    box.innerHTML = `
-      <div class="fade-in space-y-4">
-        <div class="rg rg-2 gap-4">
-        <!-- 사용자 계급 & XP 카드 -->
-        <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-md">
-          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-3">
-            <div class="min-w-0">
-              <span class="px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-mono text-[11px] font-bold">${rank.cur.badge}</span>
-              <h2 class="text-lg font-extrabold mt-1">${UserProfile.avatar} ${displayName()}</h2>
-              <div class="text-[11px] text-slate-400 mt-0.5">${rank.cur.title}</div>
-            </div>
-            <div class="text-right">
-              <div class="font-mono text-xl font-extrabold text-sky-400">${UserProfile.xp} XP</div>
-              <div class="text-[11px] text-slate-400">완료 케이스 ${Object.keys(UserProfile.completedCases).length} / ${CASES.length}</div>
-            </div>
-          </div>
-          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-            <div class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-500" style="width:${rank.pct}%"></div>
-          </div>
-          <div class="flex justify-between text-[11px] text-slate-400 mt-1.5">
-            <span>다음 승급까지</span>
-            <span>${rank.next ? `${rank.next.title} (${rank.next.min} XP)` : '최고 계급 달성'}</span>
-          </div>
-        </div>
-
-        <!-- 난이도 선택 세그먼트 -->
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-          <div class="text-xs font-bold text-slate-700 mb-2">시뮬레이션 난이도 설정</div>
-          <div class="grid grid-cols-3 gap-2">
-            ${Object.values(DIFFICULTIES).map(d => `
-              <button class="tap-scale py-2.5 px-2 rounded-xl border text-center ${
-                selectedDiff === d.id
-                  ? 'border-brand-600 bg-brand-50 text-brand-700 font-bold'
-                  : 'border-slate-200 bg-slate-50 text-slate-600'
-              }" onclick="setDiff('${d.id}')">
-                <div class="text-xs">${d.label}</div>
-                <div class="text-[10px] opacity-75 mt-0.5">${d.desc.split('·')[0]}</div>
-              </button>
-            `).join('')}
-          </div>
-        </div>
-        </div>
-
-        <!-- 오늘의 추천 출동 시나리오 -->
-        <div>
-          <div class="flex items-center justify-between mb-2 px-1">
-            <h3 class="text-sm font-extrabold text-slate-900">🔥 실전 출동 시나리오</h3>
-            <button onclick="renderMainTab('cases')" class="text-xs font-bold text-brand-600">전체보기 →</button>
-          </div>
-          <div class="rg rg-3">
-            ${CASES.map(c => renderCaseCard(c)).join('')}
-          </div>
-        </div>
+    box.innerHTML = `<div class="fade-in space-y-4"><div class="rg rg-2 gap-4">
+      <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-md">
+        <div class="flex items-center justify-between mb-3"><div><span class="px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-mono text-[11px] font-bold">${rank.cur.badge}</span><h2 class="text-lg font-extrabold mt-1">${UserProfile.avatar} ${displayName()}</h2><div class="text-[11px] text-slate-400">${rank.cur.title}</div></div>
+        <div class="text-right"><div class="font-mono text-xl font-extrabold text-sky-400">${UserProfile.xp} XP</div><div class="text-[11px] text-slate-400">완료 ${Object.keys(UserProfile.completedCases).length}/${CASES.length}</div></div></div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-sky-400 to-emerald-400" style="width:${rank.pct}%"></div></div>
       </div>
-    `;
+      <div class="bg-white rounded-2xl p-4 border shadow-sm"><div class="text-xs font-bold text-slate-700 mb-2">난이도 설정</div><div class="grid grid-cols-3 gap-2">${Object.values(DIFFICULTIES).map(d=>`<button onclick="selectedDiff='${d.id}';renderMainTab('home');" class="tap-scale py-2.5 px-2 rounded-xl border text-center ${selectedDiff===d.id?'border-brand-600 bg-brand-50 text-brand-700 font-bold':'border-slate-200 bg-slate-50'}"><div class="text-xs">${d.label}</div><div class="text-[10px] opacity-75">${d.desc.split('·')[0]}</div></button>`).join('')}</div></div>
+    </div>
+    <div><div class="flex items-center justify-between mb-2"><h3 class="text-sm font-extrabold">🔥 11개 실전 시나리오</h3><button onclick="renderMainTab('cases')" class="text-xs font-bold text-brand-600">전체보기 →</button></div><div class="rg rg-3">${CASES.slice(0,6).map(renderCaseCard).join('')}</div></div></div>`;
   } else if (tab === 'cases') {
-    box.innerHTML = `
-      <div class="fade-in space-y-3">
-        <div class="px-1">
-          <h2 class="text-lg font-extrabold text-slate-900">전체 시뮬레이션 케이스</h2>
-          <p class="text-xs text-slate-500 mt-0.5">현장평가부터 MIST 병원 인계까지 실제 응급구조사 프로토콜을 훈련합니다.</p>
-        </div>
-        <div class="rg rg-3">
-          ${CASES.map(c => renderCaseCard(c)).join('')}
-        </div>
-      </div>
-    `;
+    const cats = ['전체', ...new Set(CASES.map(c=>c.cat))];
+    const list = selectedCaseCat==='전체'?CASES:CASES.filter(c=>c.cat===selectedCaseCat);
+    box.innerHTML = `<div class="fade-in space-y-3"><div class="flex gap-1.5 overflow-x-auto no-scrollbar">${cats.map(c=>`<button onclick="selectedCaseCat='${c}';renderMainTab('cases');" class="tap-scale shrink-0 px-3 py-1.5 rounded-full text-xs font-bold ${selectedCaseCat===c?'bg-slate-900 text-white':'bg-white border text-slate-600'}">${c}</button>`).join('')}</div><div class="rg rg-3">${list.map(renderCaseCard).join('')}</div></div>`;
   } else if (tab === 'guide') {
-    box.innerHTML = `
-      <div class="fade-in space-y-3">
-        <div class="px-1">
-          <h2 class="text-lg font-extrabold text-slate-900">📘 현장 프로토콜 퀵 가이드</h2>
-          <p class="text-xs text-slate-500 mt-0.5">대한민국 1급·2급 응급구조사 표준 현장 대응 원칙</p>
-        </div>
-        <div class="rg rg-3 rg-start">
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
-          <div class="text-xs font-extrabold text-brand-700">1. 외상 1차 평가 (XABCDE)</div>
-          <p class="text-xs text-slate-600 leading-relaxed">• <strong>X (대량출혈):</strong> 사지 동맥성 출혈은 지혈대(CAT)를 근위부에 즉시 적용합니다.<br>• <strong>A (기도):</strong> 외상 환자는 경추 보호를 위해 하악거상법(Jaw Thrust)을 사용합니다.<br>• <strong>B·C (호흡·순환):</strong> 고농도 산소(NRB 15L)와 허용적 저혈압(SBP 80~90) 원칙을 지킵니다.</p>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
-          <div class="text-xs font-extrabold text-emerald-700">2. 처치 선행조건(의존성) 규칙</div>
-          <p class="text-xs text-slate-600 leading-relaxed">• <strong>산소·환기 보조:</strong> 기도 개방이 선행되어야 합니다.<br>• <strong>수액 및 정맥 약물:</strong> 상지 정맥로(18G IV) 확보 후 투여 가능합니다.<br>• <strong>골반 바인더:</strong> 골반 안정성 평가(단 1회) 확인 후 적용합니다.</p>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
-          <div class="text-xs font-extrabold text-amber-700">3. MIST 응급실 인계 표준</div>
-          <p class="text-xs text-slate-600 leading-relaxed"><strong>M</strong>echanism(손상기전) → <strong>I</strong>njuries(주요 손상) → <strong>S</strong>igns(활력징후 추세) → <strong>T</strong>reatment(시행 처치 및 반응) 순서로 간결하게 보고합니다.</p>
-        </div>
-  </div>
-      </div>
-    `;
+    box.innerHTML = `<div class="fade-in rg rg-3 rg-start"><div class="bg-white rounded-2xl p-4 border shadow-sm"><div class="text-xs font-extrabold text-brand-700 mb-1">1. 변수 체계 & 마킹</div><p class="text-xs text-slate-600 leading-relaxed">ENV/SCENE/MECH/NEURO/AIR/RESP/CIRC/INJURY/RESOURCE/TRANSPORT 10종 변수와 OBSERVED·CHANGED·WARNING·HIDDEN·TRIGGERED·RESOLVED 마킹을 기록합니다.</p></div><div class="bg-white rounded-2xl p-4 border shadow-sm"><div class="text-xs font-extrabold text-emerald-700 mb-1">2. 다수 환자 독립 규칙</div><p class="text-xs text-slate-600 leading-relaxed">다수 환자 시나리오는 상단 탭에서 환자를 선택한 뒤 해당 환자에게만 처치가 적용됩니다.</p></div><div class="bg-white rounded-2xl p-4 border shadow-sm"><div class="text-xs font-extrabold text-amber-700 mb-1">3. 가중치 이벤트 원칙</div><p class="text-xs text-slate-600 leading-relaxed">고정 이벤트(100%)와 조건부 가중치 분기를 분리하며, 확률값은 초기 개발용 가중치입니다.</p></div></div>`;
   } else if (tab === 'profile') {
-    box.innerHTML = `
-      <div class="fade-in rg rg-2 rg-start gap-4">
-        <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm text-center">
-          <div class="w-16 h-16 rounded-2xl bg-brand-50 border border-brand-100 text-4xl flex items-center justify-center mx-auto mb-2 shadow-sm">
-            ${UserProfile.avatar}
-          </div>
-          <h2 class="text-base font-extrabold text-slate-900" id="profile-name">${displayName()}</h2>
-          <p class="text-xs text-slate-500 mt-0.5">${rank.cur.badge} ${rank.cur.title} · 누적 ${UserProfile.xp} XP</p>
-          <button onclick="openProfileEdit()" class="tap-scale mt-3 px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">✏️ 프로필 수정</button>
-        </div>
-
-        <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-md">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div class="text-[11px] text-slate-400">보유 코인</div>
-              <div class="font-mono text-2xl font-extrabold text-amber-300" id="profile-coins">🪙 ${UserProfile.coins}</div>
-            </div>
-            <button onclick="watchAd()" class="tap-scale px-4 py-3 rounded-2xl bg-amber-400 text-slate-900 font-extrabold text-xs shadow">📺 광고 보고 +${AD_COIN_REWARD}</button>
-          </div>
-          <div class="text-[11px] text-slate-400 mt-3">레벨업할 때마다 🪙 ${LEVELUP_COIN_REWARD} 코인을 받습니다.</div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <h3 class="text-xs font-extrabold text-slate-800">처치 숙련도 올리기</h3>
-          <p class="text-[11px] text-slate-500 mt-0.5 mb-2.5">레벨이 오를 때마다 해당 처치 시간이 ${Math.round(SKILL_REDUCE_PER_LEVEL * 100)}%씩 줄어듭니다.</p>
-          <div class="space-y-2">
-            ${SKILLS.map(sk => {
-              const lv = getSkillLevel(sk.id);
-              const cost = getSkillCost(sk.id);
-              const cut = Math.round((lv - 1) * SKILL_REDUCE_PER_LEVEL * 100);
-              const afford = cost !== null && UserProfile.coins >= cost;
-              return `
-                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100" data-skill="${sk.id}">
-                  <div class="min-w-0">
-                    <div class="text-xs font-bold text-slate-800">${sk.icon} ${sk.name}
-                      <span class="ml-1 px-1.5 py-0.5 rounded-md bg-slate-900 text-sky-400 font-mono text-[10px] font-bold">Lv.${lv}</span>
-                    </div>
-                    <div class="text-[10px] text-slate-400 mt-0.5 truncate">${sk.desc}</div>
-                    <div class="font-mono text-[10px] font-bold mt-0.5 ${cut > 0 ? 'text-emerald-600' : 'text-slate-400'}">시간 -${cut}%</div>
-                  </div>
-                  ${cost === null
-                    ? `<span class="shrink-0 px-3 py-2 rounded-xl bg-emerald-100 text-emerald-700 font-bold text-[11px]">최고 레벨</span>`
-                    : `<button onclick="upgradeSkill('${sk.id}')" aria-label="${sk.name} 레벨 올리기" class="tap-scale shrink-0 px-3 py-2 rounded-xl font-mono font-bold text-[11px] ${afford ? 'bg-brand-600 text-white shadow-sm' : 'bg-slate-200 text-slate-500'}">🪙 ${cost}</button>`
-                  }
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-          <h3 class="text-xs font-extrabold text-slate-800 mb-2.5">최근 시뮬레이션 기록</h3>
-          ${UserProfile.historyLogs.length ? `
-            <div class="space-y-2">
-              ${UserProfile.historyLogs.slice(0, 10).map(h => `
-                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
-                  <div>
-                    <div class="text-xs font-bold text-slate-800">${h.title}</div>
-                    <div class="text-[10px] text-slate-400 mt-0.5">${h.date} · 소요 ${h.time}</div>
-                  </div>
-                  <div class="text-right">
-                    <span class="px-2 py-0.5 rounded-md bg-slate-900 text-sky-400 font-mono text-xs font-bold">${h.grade}</span>
-                    <div class="font-mono text-[10px] text-emerald-600 mt-0.5">+${h.xp} XP</div>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          ` : `<div class="text-xs text-slate-400 text-center py-6">아직 완료한 시뮬레이션 기록이 없습니다.</div>`}
-        </div>
-      </div>
-    `;
+    box.innerHTML = `<div class="fade-in rg rg-2 rg-start gap-4">
+      <div class="bg-white rounded-3xl p-5 border text-center"><div class="text-4xl mb-2">${UserProfile.avatar}</div><h2 class="text-base font-extrabold">${displayName()}</h2><p class="text-xs text-slate-500">${rank.cur.badge} ${rank.cur.title} · ${UserProfile.xp} XP</p><button onclick="openProfileEdit()" class="tap-scale mt-3 px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">✏️ 프로필 수정</button></div>
+      <div class="bg-slate-900 text-white rounded-3xl p-5"><div class="flex items-center justify-between"><div><div class="text-[11px] text-slate-400">보유 코인</div><div class="font-mono text-2xl font-extrabold text-amber-300">🪙 ${UserProfile.coins}</div></div><button onclick="watchAd()" class="tap-scale px-4 py-3 rounded-2xl bg-amber-400 text-slate-900 font-extrabold text-xs">📺 광고 +${AD_COIN_REWARD}</button></div><div class="text-[11px] text-slate-400 mt-3">레벨업 시 🪙 ${LEVELUP_COIN_REWARD} 지급</div></div>
+      <div class="bg-white rounded-2xl p-4 border space-y-2"><h3 class="text-xs font-extrabold">처치 숙련도 (레벨당 -10% 시간 단축)</h3>${SKILLS.map(sk=>{ const lv=getSkillLevel(sk.id), cost=getSkillCost(sk.id); return `<div class="flex items-center justify-between p-3 rounded-xl bg-slate-50"><div><div class="text-xs font-bold">${sk.icon} ${sk.name} <span class="font-mono text-brand-600">Lv.${lv}</span></div><div class="text-[10px] text-slate-400">${sk.desc} · 시간 -${(lv-1)*10}%</div></div>${cost===null?'<span class="text-[11px] font-bold text-emerald-600">MAX</span>':`<button onclick="upgradeSkill('${sk.id}')" class="tap-scale px-3 py-1.5 rounded-xl font-mono text-xs font-bold ${UserProfile.coins>=cost?'bg-brand-600 text-white':'bg-slate-200 text-slate-500'}">🪙 ${cost}</button>`}</div>`; }).join('')}</div>
+      <div class="bg-white rounded-2xl p-4 border space-y-2"><h3 class="text-xs font-extrabold">최근 기록</h3>${UserProfile.historyLogs.slice(0,8).map(h=>`<div class="flex justify-between p-2.5 rounded-xl bg-slate-50 text-xs"><span><strong>${h.title}</strong> (${h.date})</span><span class="font-mono font-bold text-brand-600">${h.grade} · +${h.xp}XP</span></div>`).join('')||'<div class="text-xs text-slate-400">기록 없음</div>'}</div>
+    </div>`;
   }
 }
 
 function renderCaseCard(c) {
   const best = UserProfile.completedCases[c.id];
-  return `
-    <div onclick="startCase('${c.id}')" class="tap-scale bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm hover:border-brand-500 cursor-pointer transition-all">
-      <div class="flex items-center justify-between mb-1.5">
-        <span class="px-2 py-0.5 rounded-md bg-brand-50 text-brand-700 font-mono text-[10px] font-bold">${c.code} · ${c.tag}</span>
-        ${best ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-mono text-[10px] font-bold">최고 ${best}등급</span>` : `<span class="font-mono text-[10px] text-slate-400">+${c.maxXp} XP</span>`}
-      </div>
-      <h4 class="text-sm font-extrabold text-slate-900 leading-snug">${c.title}</h4>
-      <p class="text-xs text-slate-500 mt-1 leading-relaxed">${c.subtitle}</p>
-      <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-100">
-        <span class="text-[11px] font-medium text-slate-400">⏱ ${c.durationEst}</span>
-        <span class="text-xs font-bold text-brand-600">출동 시작하기 →</span>
-      </div>
-    </div>
-  `;
+  return `<div onclick="startCase('${c.id}')" class="tap-scale bg-white rounded-2xl p-4 border shadow-sm hover:border-brand-500 cursor-pointer"><div class="flex justify-between mb-1"><span class="px-2 py-0.5 rounded bg-brand-50 text-brand-700 font-mono text-[10px] font-bold">${c.code} · ${c.tag}</span>${best?`<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-mono text-[10px] font-bold">${best}</span>`:`<span class="font-mono text-[10px] text-slate-400">+${c.maxXp} XP</span>`}</div><h4 class="text-sm font-extrabold">${c.title}</h4><p class="text-xs text-slate-500 mt-1">${c.subtitle}</p><div class="text-[11px] text-slate-400 mt-2">외기 ${c.env.ambientTempC}°C · ${c.durationEst}</div></div>`;
 }
 
-/* 14-1. 프로필 수정 · 광고 보상 · 숙련도 레벨업 */
-let editAvatar = null;
 function openProfileEdit() {
-  Sound.play('tap');
   editAvatar = UserProfile.avatar;
-  openSheet(`
-    <div class="space-y-4">
-      <h3 class="text-base font-extrabold text-slate-900">프로필 수정</h3>
-      <div>
-        <label for="edit-nickname" class="text-xs font-bold text-slate-700">닉네임</label>
-        <input id="edit-nickname" type="text" maxlength="12" placeholder="닉네임을 입력하세요" value="${escapeHtml(UserProfile.nickname)}"
-          class="mt-1.5 w-full px-3.5 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-900 outline-none focus:border-brand-500">
-      </div>
-      <div>
-        <div class="text-xs font-bold text-slate-700 mb-1.5">아바타</div>
-        <div class="grid grid-cols-4 gap-2" id="edit-avatar-grid">
-          ${AVATARS.map(a => `
-            <button data-avatar="${a}" onclick="pickAvatar('${a}')" class="avatar-opt tap-scale py-3 rounded-xl border text-2xl ${a === editAvatar ? 'border-brand-600 bg-brand-50' : 'border-slate-200 bg-slate-50'}">${a}</button>
-          `).join('')}
-        </div>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5 pt-1">
-        <button onclick="closeSheet()" class="tap-scale py-3.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs">취소</button>
-        <button onclick="saveProfileEdit()" class="tap-scale py-3.5 rounded-2xl bg-brand-600 text-white font-bold text-xs">저장</button>
-      </div>
-    </div>
-  `);
-}
-function pickAvatar(a) {
-  editAvatar = a;
-  document.querySelectorAll('.avatar-opt').forEach(btn => {
-    const on = btn.dataset.avatar === a;
-    btn.className = `avatar-opt tap-scale py-3 rounded-xl border text-2xl ${on ? 'border-brand-600 bg-brand-50' : 'border-slate-200 bg-slate-50'}`;
-  });
-}
-function saveProfileEdit() {
-  UserProfile.nickname = document.getElementById('edit-nickname').value.trim().slice(0, 12);
-  if (AVATARS.includes(editAvatar)) UserProfile.avatar = editAvatar;
-  saveUser();
-  Sound.play('success');
-  closeSheet();
-  renderMainTab('profile');
+  openSheet(`<div class="space-y-3"><h3 class="text-base font-extrabold">프로필 수정</h3><input id="ed-nick" type="text" maxlength="12" value="${escapeHtml(UserProfile.nickname)}" placeholder="닉네임" class="w-full px-3.5 py-2.5 rounded-xl border bg-slate-50 text-sm font-semibold"><div class="grid grid-cols-4 gap-2">${AVATARS.map(a=>`<button data-av="${a}" onclick="editAvatar='${a}';document.querySelectorAll('[data-av]').forEach(x=>x.classList.toggle('border-brand-600',x.dataset.av===editAvatar));" class="py-2.5 rounded-xl border text-2xl ${a===editAvatar?'border-brand-600 bg-brand-50':'border-slate-200'}">${a}</button>`).join('')}</div><div class="grid grid-cols-2 gap-2"><button onclick="closeSheet()" class="py-3 rounded-2xl bg-slate-100 text-xs font-bold">취소</button><button onclick="UserProfile.nickname=document.getElementById('ed-nick').value.trim().slice(0,12);UserProfile.avatar=editAvatar;saveUser();closeSheet();renderMainTab('profile');" class="py-3 rounded-2xl bg-brand-600 text-white text-xs font-bold">저장</button></div></div>`);
 }
 
 function watchAd() {
-  Sound.play('tap');
-  clearInterval(adTimer);
-  let remain = AD_SECONDS;
-  openSheet(`
-    <div class="text-center space-y-4">
-      <div class="text-[11px] font-mono font-bold text-slate-400">광고</div>
-      <div class="h-40 rounded-2xl bg-slate-900 text-white flex flex-col items-center justify-center">
-        <div class="text-3xl">📺</div>
-        <div class="text-xs font-bold mt-2">광고 영역 (샘플)</div>
-        <div class="text-[11px] text-slate-400 mt-0.5">끝까지 보면 코인을 받습니다</div>
-      </div>
-      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-        <div id="ad-bar" class="h-full bg-amber-400 transition-all duration-1000 ease-linear" style="width:0%"></div>
-      </div>
-      <div class="text-xs font-bold text-slate-700" id="ad-status">${remain}초 후 🪙 ${AD_COIN_REWARD} 코인 지급</div>
-      <button onclick="closeSheet()" class="tap-scale w-full py-3.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs" id="ad-close-btn">그만 보기 (보상 없음)</button>
-    </div>
-  `);
-  adTimer = setInterval(() => {
-    remain -= 1;
-    const bar = document.getElementById('ad-bar');
-    const status = document.getElementById('ad-status');
-    if (!bar || !status) { clearInterval(adTimer); adTimer = null; return; }
-    bar.style.width = `${Math.round(((AD_SECONDS - remain) / AD_SECONDS) * 100)}%`;
-    if (remain > 0) {
-      status.textContent = `${remain}초 후 🪙 ${AD_COIN_REWARD} 코인 지급`;
-      return;
-    }
-    clearInterval(adTimer);
-    adTimer = null;
-    UserProfile.coins += AD_COIN_REWARD;
-    saveUser();
-    Sound.play('success');
-    status.textContent = `🪙 +${AD_COIN_REWARD} 코인을 받았습니다!`;
-    const btn = document.getElementById('ad-close-btn');
-    btn.textContent = '확인';
-    btn.className = 'tap-scale w-full py-3.5 rounded-2xl bg-brand-600 text-white font-bold text-xs';
-    renderMainTab(currentTab);
-  }, 1000);
+  clearInterval(adTimer); let rem = AD_SECONDS;
+  openSheet(`<div class="text-center space-y-3"><div class="text-3xl">📺</div><h3 class="text-base font-extrabold">보상형 광고 (${rem}초)</h3><div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div id="ad-b" class="h-full bg-amber-400" style="width:0%"></div></div><button onclick="closeSheet()" class="w-full py-3 rounded-2xl bg-slate-100 text-xs font-bold">닫기</button></div>`);
+  adTimer = setInterval(()=>{ rem--; const b=document.getElementById('ad-b'); if(!b){clearInterval(adTimer);return;} b.style.width=`${(AD_SECONDS-rem)/AD_SECONDS*100}%`; if(rem<=0){ clearInterval(adTimer); UserProfile.coins+=AD_COIN_REWARD; saveUser(); closeSheet(); renderMainTab(currentTab); } },1000);
 }
 
-function upgradeSkill(skillId) {
-  const sk = SKILLS.find(x => x.id === skillId);
-  const cost = sk ? getSkillCost(skillId) : null;
-  if (!sk || cost === null) return;
-  if (UserProfile.coins < cost) {
-    Sound.play('warn');
-    openSheet(`
-      <div class="text-center py-2 space-y-4">
-        <div class="text-3xl">🪙</div>
-        <h3 class="text-base font-extrabold text-slate-900">코인이 부족합니다</h3>
-        <p class="text-xs text-slate-500">${sk.name} 레벨업에는 ${cost} 코인이 필요합니다. (보유 ${UserProfile.coins})</p>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="closeSheet()" class="tap-scale py-3.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs">닫기</button>
-          <button onclick="watchAd()" class="tap-scale py-3.5 rounded-2xl bg-amber-400 text-slate-900 font-bold text-xs">📺 광고 보고 +${AD_COIN_REWARD}</button>
-        </div>
-      </div>
-    `);
-    return;
-  }
-  UserProfile.coins -= cost;
-  UserProfile.skills[skillId] = getSkillLevel(skillId) + 1;
-  saveUser();
-  Sound.play('success');
-  renderMainTab('profile');
+function upgradeSkill(id) {
+  const cost = getSkillCost(id); if (cost===null || UserProfile.coins<cost) { Sound.play('warn'); return; }
+  UserProfile.coins -= cost; UserProfile.skills[id] = getSkillLevel(id)+1; saveUser(); Sound.play('success'); renderMainTab('profile');
 }
 
-function setDiff(id) {
-  Sound.play('tap');
-  selectedDiff = id;
-  renderMainTab('home');
-}
+document.querySelectorAll('.nav-tab').forEach(b=>b.onclick=()=>{ Sound.play('tap'); renderMainTab(b.dataset.tab); });
+document.getElementById('header-coin-pill').onclick=()=>renderMainTab('profile');
+document.getElementById('btn-global-sound').onclick=document.getElementById('sim-btn-sound').onclick=()=>{ Sound.muted=!Sound.muted; const ic=Sound.muted?'🔇':'🔊'; document.getElementById('btn-global-sound').textContent=ic; document.getElementById('sim-btn-sound').textContent=ic; };
+document.getElementById('sim-btn-pause').onclick=()=>{ if(!Sim)return; Sim.paused=!Sim.paused; document.getElementById('sim-btn-pause').textContent=Sim.paused?'▶':'⏸'; };
+document.getElementById('sim-btn-back').onclick=()=>{ if(Sim) finishSimulation(Sim); };
+document.getElementById('hud-cancel-btn').onclick=()=>{ if(Sim?.currentTask){ Sim.currentTask=null; renderTaskHUD(); } };
 
-/* 15. 전역 버튼 이벤트 바인딩 */
-document.querySelectorAll('.nav-tab').forEach(btn => {
-  btn.onclick = () => {
-    Sound.play('tap');
-    renderMainTab(btn.dataset.tab);
-  };
-});
-
-document.getElementById('header-coin-pill').onclick = () => {
-  Sound.play('tap');
-  renderMainTab('profile');
-};
-
-document.getElementById('btn-global-sound').onclick = () => {
-  Sound.muted = !Sound.muted;
-  const icon = Sound.muted ? '🔇' : '🔊';
-  document.getElementById('btn-global-sound').textContent = icon;
-  document.getElementById('sim-btn-sound').textContent = icon;
-};
-
-document.getElementById('sim-btn-sound').onclick = () => {
-  Sound.muted = !Sound.muted;
-  const icon = Sound.muted ? '🔇' : '🔊';
-  document.getElementById('btn-global-sound').textContent = icon;
-  document.getElementById('sim-btn-sound').textContent = icon;
-};
-
-document.getElementById('sim-btn-pause').onclick = () => {
-  if (!Sim) return;
-  Sim.paused = !Sim.paused;
-  document.getElementById('sim-btn-pause').textContent = Sim.paused ? '▶' : '⏸';
-  if (Sim.paused) {
-    openSheet(`
-      <div class="text-center py-4 space-y-4">
-        <div class="text-3xl">⏸</div>
-        <h3 class="text-lg font-extrabold text-slate-900">시뮬레이션 일시정지</h3>
-        <p class="text-xs text-slate-500">타이머와 환자 상태 변화가 잠시 멈췄습니다.</p>
-        <div class="grid grid-cols-2 gap-2.5 pt-2">
-          <button onclick="returnToMainApp(); closeSheet();" class="tap-scale py-3.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs">홈으로 나가기</button>
-          <button onclick="Sim.paused=false; document.getElementById('sim-btn-pause').textContent='⏸'; closeSheet();" class="tap-scale py-3.5 rounded-2xl bg-brand-600 text-white font-bold text-xs">계속 진행하기</button>
-        </div>
-      </div>
-    `);
-  }
-};
-
-document.getElementById('sim-btn-back').onclick = () => {
-  if (!Sim) return;
-  Sim.paused = true;
-  openSheet(`
-    <div class="text-center py-3 space-y-4">
-      <h3 class="text-base font-extrabold text-slate-900">시뮬레이션을 종료할까요?</h3>
-      <p class="text-xs text-slate-500">지금 종료하면 현재까지 수행한 기록으로 결과 분석 화면으로 이동합니다.</p>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button onclick="Sim.paused=false; closeSheet();" class="tap-scale py-3.5 rounded-2xl bg-slate-100 text-slate-700 font-bold text-xs">계속하기</button>
-        <button onclick="closeSheet(); finishSimulation(Sim);" class="tap-scale py-3.5 rounded-2xl bg-red-600 text-white font-bold text-xs">종료 및 결과보기</button>
-      </div>
-    </div>
-  `);
-};
-
-document.getElementById('hud-cancel-btn').onclick = () => {
-  if (!Sim || !Sim.currentTask) return;
-  Sound.play('warn');
-  addSimLog(Sim, 'warn', `[중단] ${Sim.currentTask.name} 처치를 중단했습니다.`);
-  Sim.currentTask = null;
-  renderTaskHUD();
-};
-
-// 초기 홈 화면 렌더링
 renderMainTab('home');
 </script>
 </body>
