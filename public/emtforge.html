@@ -705,6 +705,7 @@ function getActionLockReason(act,s,p) {
   if (act.id === 'transport_prep' && p.spo2 < 90 && !p.oxygen && !p.cpr) return '저산소증에 산소·환기 처치를 먼저 시행하세요';
   if (act.id === 'transport_prep' && p.gcs <= 8 && !p.airwayOpen && !p.cpr) return '의식저하 환자의 기도 개방·유지를 먼저 확인하세요';
   if (act.id === 'hospital_select' && !s.flags.transportReady) return '모든 환자의 이송 준비를 먼저 완료하세요';
+  if (act.id === 'hospital_select' && (s.flags.transporting || s.flags.arrived)) return '이송 출발 후에는 병원을 변경할 수 없습니다';
   if (act.id === 'start_transport') {
     if (!s.flags.transportReady) return '환자별 이송 준비가 완료되지 않았습니다';
     if (!s.flags.hospital) return '이송 병원을 먼저 선정하세요';
