@@ -50,7 +50,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;
 .subj{color:#fff;border-radius:24px;padding:16px;text-align:left;min-height:122px;display:flex;flex-direction:column;justify-content:space-between}.subj b{font-size:19px;font-weight:900;line-height:1.2}.subj span{font-weight:700;font-size:14px}.sg{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .exh{background:var(--blue);color:#fff;border-radius:30px;padding:20px;margin-bottom:12px}.exh h1{font-size:clamp(32px,9vw,46px)}.exh p{font-weight:600;margin:8px 0 4px}
 .avs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}.avs button{border-radius:18px;overflow:hidden;border:4px solid transparent;aspect-ratio:1}.avs button.on{border-color:var(--red)}.avs svg{width:100%;height:100%}
-input[type=text],textarea{width:100%;min-height:50px;border-radius:16px;border:2px solid #cfcfca;background:#fff;padding:10px 14px;font-size:16px;font-weight:600}label{font-weight:800}
+input[type=text],input[type=email],textarea{width:100%;min-height:50px;border-radius:16px;border:2px solid #cfcfca;background:#fff;padding:10px 14px;font-size:16px;font-weight:600}label{font-weight:800}
 input[type=range]{width:100%;height:44px;accent-color:var(--red)}
 .doc h2{font-size:24px;margin:26px 0 10px}.doc h2:first-child{margin-top:0}.doc p,.doc li{margin-bottom:6px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}.vtab td,.doc td,.doc th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.vtab td:first-child{font-weight:800;white-space:nowrap;width:1%}
 a{color:#1b52cf}
@@ -119,6 +119,7 @@ a{color:#1b52cf}
 @media(max-width:374px){.vit{padding:0 7px;gap:2px}.vit b,.vit .bp b{font-size:20px}.vit .co b,.vit .gc b{font-size:17px}.vit small{font-size:12px}.crew .av{display:none}.crew button{padding:5px 9px}.t b{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
 .stk{position:sticky;bottom:6px;z-index:2}
+.agr{display:flex;gap:10px;align-items:flex-start;padding:10px 0;font-weight:600;min-height:44px}.agr input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--red)}
 </style>
 </head>
 <body>
@@ -1476,19 +1477,40 @@ const Snd={ ctx:null, on(){ if (!Profile.settings.sound) return null; try { this
   say(s){ if (!s||!Profile.settings.sound||!Profile.settings.voice) return; try { const u=new SpeechSynthesisUtterance(s); u.lang='ko-KR'; u.rate=1.1; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* 음성 합성 미지원 */ } } };
 
 /* =====================================================================
-   13. 저장 : 이 기기(localStorage) + 로그인 저장(Claude 계정의 개인 공간)
+   13. 저장 : 이 기기(localStorage) + 로그인 저장(Claude 안에서는 Claude 계정, 공개 사이트에서는 사이트 계정)
    저장 항목: 닉네임, 캐릭터, 점수, 훈련 기록, 설정, 시험 풀이, 진행 중인 훈련.
    ===================================================================== */
-const Cloud={ db:null, uid:null, st:'off', dirty:{}, busy:false, tm:0,
-  path(k){ return this.db.doc(`data/users/${this.uid}/${k}`); },
-  async init(){ try { if (!window.claude||!claude.use) return; const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]); if (!db||!user) return; const id=await user.id(); if (!id) return; this.db=db; this.uid=id; this.st='load'; refreshAcc();
-      const get=k=>Promise.race([this.path(k).get(),new Promise((_,j)=>setTimeout(()=>j(new Error('시간 초과')),10000))]); const [a,b]=await Promise.all([get('profile'),get('run')]);
-      if ((!a.exists&&a.metadata&&a.metadata.fromCache)||(!b.exists&&b.metadata&&b.metadata.fromCache)) throw new Error('서버 확인 전');
-      if (a.exists) { const x=a.data(); if (x&&x.json) { Profile=mergeProfile(Profile,JSON.parse(x.json)); saveLocal(); } } const lr=readRun(), cr=b.exists?b.data():null;
-      if (cr&&cr.at>Math.max(lr?lr.at:0,+(lsGet(RUN_KEY+'_end')||0))) { if (cr.json&&!S) lsSet(RUN_KEY,cr.json); else if (!cr.json&&!S) lsDel(RUN_KEY); }
-      this.st='ok'; this.push('profile'); if (!S&&!$('home').classList.contains('hide')) renderHome(); } catch (e) { this.st='err'; refreshAcc(); } },
+const Cloud={ be:null, kind:'', st:'off', dirty:{}, busy:false, tm:0,
+  async claude(){ if (!window.claude||!claude.use) return false; try { const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]), id=db&&user?await user.id():null; if (id) { const at=k=>db.doc(`data/users/${id}/${k}`); this.kind='claude'; await this.connect({ get:async k=>{ const s=await at(k).get(); if (!s.exists&&s.metadata&&s.metadata.fromCache) throw new Error('서버 확인 전'); return s.exists?s.data():null; }, set:(k,v)=>at(k).set(v) }); } } catch (e) { this.st='err'; refreshAcc(); } return true; },
+  // 서버 기록을 먼저 읽어 합친 뒤에만 저장을 시작한다. 읽지 못하면 덮어쓰지 않는다
+  async connect(be){ this.be=be; this.st='load'; refreshAcc(); try { const get=k=>Promise.race([be.get(k),new Promise((_,j)=>setTimeout(()=>j(new Error('시간 초과')),10000))]), [a,b]=await Promise.all([get('profile'),get('run')]); if (this.be!==be) return;
+      if (a&&a.json) { Profile=mergeProfile(Profile,JSON.parse(a.json)); saveLocal(); meFace=''; } const lr=readRun();
+      if (b&&b.at>Math.max(lr?lr.at:0,+(lsGet(RUN_KEY+'_end')||0))&&!S) { if (b.json) lsSet(RUN_KEY,b.json); else lsDel(RUN_KEY); }
+      this.st='ok'; this.push('profile'); if (lr) this.push('run'); if (!S&&!$('home').classList.contains('hide')&&!sheetOn) renderHome(); else refreshAcc(); } catch (e) { if (this.be===be) { this.st='err'; refreshAcc(); } } },
+  drop(){ clearTimeout(this.tm); this.be=null; this.st='off'; this.dirty={}; },
   push(k){ this.dirty[k]=1; if (this.st!=='ok') return; clearTimeout(this.tm); this.tm=setTimeout(()=>this.flush(),1200); },
-  async flush(){ if (this.st!=='ok'||this.busy) return; this.busy=true; try { for (const k of Object.keys(this.dirty)) { delete this.dirty[k]; const v=k==='profile'?{ json:JSON.stringify(Profile), at:Date.now() }:{ json:lsGet(RUN_KEY)||'', at:Date.now() }; await this.path(k).set(v); } } catch (e) { this.st='err'; refreshAcc(); } this.busy=false; if (this.st==='ok'&&Object.keys(this.dirty).length) this.push(Object.keys(this.dirty)[0]); } };
+  async flush(){ if (this.st!=='ok'||this.busy) return; this.busy=true; const be=this.be; let k; try { for (k of Object.keys(this.dirty)) { delete this.dirty[k]; await be.set(k,k==='profile'?{ json:JSON.stringify(Profile), at:Date.now() }:{ json:lsGet(RUN_KEY)||'', at:Date.now() }); } } catch (e) { if (this.be===be) { this.dirty[k]=1; this.st='err'; refreshAcc(); } } this.busy=false; if (this.st==='ok'&&Object.keys(this.dirty).length) this.push(Object.keys(this.dirty)[0]); } };
+
+/* 공개 사이트 로그인. emtforge-config.js 에 주소와 공개 키가 있을 때만 켜진다. 비밀 키는 절대 넣지 않는다 */
+const OWNER_KEY='emtforge_owner', POLICY='2026-12-24', SB_SRC='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js', SB_SRI='sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p';
+const Acc={ sb:null, user:null, ways:[], mail:'',
+  script:(src,sri)=>new Promise((y,n)=>{ const e=document.createElement('script'); e.src=src; if (sri) { e.integrity=sri; e.crossOrigin='anonymous'; } e.onload=y; e.onerror=n; document.head.appendChild(e); }),
+  async init(){ if (!/^https?:$/.test(location.protocol)) return; try { await this.script('emtforge-config.js'); const c=window.EMT_ACCOUNT||{}; if (!c.url||!c.key) return; if (this.secret(c.key)) { console.error('EMT_ACCOUNT.key 에 비밀 키가 들어 있어 로그인을 켜지 않았습니다. 그 키는 즉시 폐기하세요.'); return; }
+      await this.script(SB_SRC,SB_SRI); this.ways=(c.ways||[]).filter(w=>['google','kakao','email'].includes(w)); this.sb=supabase.createClient(c.url,c.key,{ auth:{ flowType:'pkce', storageKey:'emtforge_auth' } }); this.sb.auth.onAuthStateChange((ev,ses)=>setTimeout(()=>this.session(ses),0)); if (!S&&!sheetOn&&!$('home').classList.contains('hide')) renderHome(); } catch (e) { /* 설정 파일이 없거나 연결할 수 없으면 기기 저장만 쓴다 */ } },
+  secret(k){ if (k.startsWith('sb_secret_')) return true; try { return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role!=='anon'; } catch (e) { return false; } },
+  async session(ses){ const u=ses&&ses.user; if (!u) { if (this.user) { this.user=null; Cloud.drop(); if (!S&&!sheetOn) renderHome(); } return; } if (this.user&&this.user.id===u.id) return; this.user=u; const own=lsGet(OWNER_KEY); if (own&&own!==u.id) wipeLocal(); lsSet(OWNER_KEY,u.id); if (sheetOn&&!S) closeSheet(); Cloud.kind='site';
+    const T=()=>this.sb.from('user_saves'), ok=r=>{ if (r.error) throw r.error; return r.data; }, ag=lsGet('emtforge_agree'); if (ag) this.sb.from('user_consents').upsert({ user_id:u.id, policy:ag }).then(r=>{ if (!r.error) lsDel('emtforge_agree'); });
+    await Cloud.connect({ get:async k=>ok(await T().select('json,at').eq('kind',k).maybeSingle()), set:async (k,v)=>ok(await T().upsert({ user_id:u.id, kind:k, ...v })) }); },
+  retry(){ if (this.user&&Cloud.st==='err'&&Cloud.be) Cloud.connect(Cloud.be); },
+  async out(force){ saveRun(); if (!force) { Cloud.dirty.profile=1; await Cloud.flush(); if (Cloud.st!=='ok') return false; } await this.sb.auth.signOut({ scope:'local' }); this.gone(); return true; },
+  gone(){ this.user=null; Cloud.drop(); wipeLocal(); lsDel(OWNER_KEY); tab='me'; renderHome(); } };
+function wipeLocal(){ Profile=structuredCloneSafe(DEFAULT_PROFILE); lsDel(STORE_KEY); lsDel(RUN_KEY); lsDel(RUN_KEY+'_end'); meFace=''; }
+function loginSheet(msg){ const W=Acc.ways; openSheet('로그인', `<p>어느 기기에서나 하던 출동과 기록이 이어집니다. 지금 이 기기의 기록도 계정에 합칩니다.</p><label class="agr"><input type="checkbox" id="ag"><span>만 14세 이상이며 <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a>에 동의합니다.</span></label><div id="lm" role="alert">${msg?`<p class="fb">${esc(msg)}</p>`:''}</div>${W.includes('kakao')?'<button class="btn" style="background:#fee500" data-lg="kakao">카카오로 계속하기</button>':''}${W.includes('google')?'<button class="btn" data-lg="google">Google로 계속하기</button>':''}${W.includes('email')?'<label for="em">이메일</label><input type="email" id="em" autocomplete="email" inputmode="email" placeholder="name@example.com"><button class="btn dark" data-lg="email">인증번호 받기</button>':''}`, async x=>{ const b=x.closest('[data-lg]'); if (!b) return; const say=t=>{ const e=$('lm'); if (e) e.innerHTML=`<p class="fb">${esc(t)}</p>`; }; if (!$('ag').checked) return say('먼저 처리방침 동의에 체크해 주세요.'); lsSet('emtforge_agree',POLICY); const w=b.dataset.lg; b.disabled=true;
+    try { if (w==='email') { const m=$('em').value.trim(); if (!$('em').checkValidity()||!m) { b.disabled=false; return say('이메일 주소를 확인해 주세요.'); } const r=await Acc.sb.auth.signInWithOtp({ email:m }); if (r.error) throw r.error; Acc.mail=m; codeSheet(); } else { saveProfile(); const r=await Acc.sb.auth.signInWithOAuth({ provider:w, options:{ redirectTo:location.origin+location.pathname } }); if (r.error) throw r.error; } } catch (e) { b.disabled=false; say(e&&e.status===429?'요청이 많습니다. 1분 뒤에 다시 눌러 주세요.':'로그인 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); } }); }
+function codeSheet(){ openSheet('인증번호 입력', `<p><b>${esc(Acc.mail)}</b>로 보낸 번호를 입력하세요. 메일이 없으면 스팸함도 확인해 주세요.</p><label for="cdn">인증번호</label><input type="text" id="cdn" inputmode="numeric" autocomplete="one-time-code" maxlength="10"><div id="lm" role="alert"></div><button class="btn pri" data-vf="1">확인</button><button class="btn" data-bk="1">다른 방법으로 로그인</button>`, async x=>{ if (x.closest('[data-bk]')) return loginSheet(); const b=x.closest('[data-vf]'); if (!b) return; b.disabled=true; let r; try { r=await Acc.sb.auth.verifyOtp({ email:Acc.mail, token:$('cdn').value.replace(/\D/g,''), type:'email' }); } catch (e) { r={ error:e }; } if (r.error&&$('lm')) { b.disabled=false; $('lm').innerHTML='<p class="fb">번호가 맞지 않거나 시간이 지났습니다.</p>'; } }); }
+function outSheet(){ openSheet('로그아웃', '<p>기록은 계정에 남고 이 기기에서는 지워집니다. 다시 로그인하면 돌아옵니다.</p><div id="lm" role="alert"></div><button class="btn pri" data-go="1">로그아웃</button><button class="btn" data-x="1">취소</button>', async x=>{ const b=x.closest('[data-go]'); if (!b) return; b.disabled=true; if (await Acc.out(b.dataset.go==='2')) return closeSheet(); b.disabled=false; b.dataset.go='2'; b.textContent='그래도 로그아웃'; $('lm').innerHTML='<p class="fb">계정에 저장하지 못했습니다. 지금 로그아웃하면 최근 기록이 사라질 수 있습니다.</p>'; }); }
+function leaveSheet(){ openSheet('계정을 삭제할까요?', '<p>계정과 서버에 저장된 기록, 이 기기의 기록이 모두 지워집니다. 되돌릴 수 없습니다.</p><div id="lm" role="alert"></div><button class="btn pri" data-go="1">계정 삭제</button><button class="btn" data-x="1">취소</button>', async x=>{ const b=x.closest('[data-go]'); if (!b) return; b.disabled=true; let r; try { r=await Acc.sb.rpc('delete_my_account'); } catch (e) { r={ error:e }; } if (r.error) { b.disabled=false; $('lm').innerHTML='<p class="fb">삭제하지 못했습니다. 연결을 확인하고 다시 눌러 주세요.</p>'; return; } await Acc.sb.auth.signOut({ scope:'local' }).catch(()=>{}); Acc.gone(); closeSheet(); }); }
+function accCard(){ if (!Acc.sb) return ''; const u=Acc.user; return u?`<div class="card"><h3>계정</h3><p>${esc(u.email||(u.user_metadata||{}).name||'로그인됨')}</p><button class="btn" data-acc="out">로그아웃</button><button class="btn" style="color:var(--bad)" data-acc="leave">계정 삭제</button><p class="sm" style="margin-top:12px"><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></p></div>`:`<div class="card"><h3>계정</h3><p>로그인하면 다른 기기에서도 하던 출동을 이어갑니다.</p><button class="btn pri" data-acc="in">로그인</button></div>`; }
 const mem={}; let lsOK=true;
 function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { lsOK=false; return mem[k]||null; } }
 function lsSet(k,v){ try { localStorage.setItem(k,v); } catch (e) { lsOK=false; mem[k]=v; } }
@@ -1517,7 +1539,7 @@ const RECOG='교육용 시뮬레이터입니다. 실제 환자의 진단과 처�
 function show(v){ ['home','sim','deb','quiz','fail'].forEach(k=>$(k).classList.toggle('hide',k!==v)); }
 const myFace=()=>{ const i=clamp(+Profile.v2.face||0,0,FACES.length-1); return lookFace(FACES[i],FBG[i]); };
 const caseFace=c=>{ const l=c.patients[c.focus||0].look; return lookFace({ ...l, blood:false, droop:false }, '#ffe9c9'); };
-function syncBadge(){ const s=Cloud.st; return s==='ok'?`<span class="sync ok">${ic('cloud',18)}계정 저장</span>`:s==='load'?`<span class="sync">${ic('cloud',18)}불러오는 중</span>`:lsOK?`<span class="sync">${ic('check',18)}기기 저장</span>`:`<span class="sync no">${ic('x',18)}저장 불가</span>`; }
+function syncBadge(){ const s=Cloud.st; if (Acc.sb&&!Acc.user) return `<span class="sync">${ic('me',18)}로그인</span>`; return s==='ok'?`<span class="sync ok">${ic('cloud',18)}계정 저장</span>`:s==='load'?`<span class="sync">${ic('cloud',18)}불러오는 중</span>`:lsOK?`<span class="sync">${ic('check',18)}기기 저장</span>`:`<span class="sync no">${ic('x',18)}저장 불가</span>`; }
 function refreshAcc(){ const e=$('syncb'); if (e) e.innerHTML=syncBadge(); }
 function renderHome(){
   show('home'); const r=rankInfo(), st=Profile.settings, m=$('hm');
@@ -1541,7 +1563,7 @@ function renderMe(m){
   const st=Profile.settings, C=Cloud.st;
   m.innerHTML=`<div class="sec" style="margin-top:6px"><h2>내 정보</h2><span id="syncb">${syncBadge()}</span></div>
   <div class="card"><h3>캐릭터</h3><div class="avs">${FACES.map((f,i)=>`<button data-face="${i}" class="${(+Profile.v2.face||0)===i?'on':''}" aria-label="캐릭터 ${i+1}">${lookFace(f,FBG[i])}</button>`).join('')}</div><label for="nk">닉네임</label><div style="display:flex;gap:8px;margin-top:6px"><input type="text" id="nk" maxlength="12" value="${esc(Profile.nickname)}" placeholder="닉네임" autocomplete="off"><button class="btn dark" data-nick="1" style="width:auto;margin:0;flex:none;min-height:50px">저장</button></div></div>
-  <div class="card"><h3>저장</h3><p>${C==='ok'?'<b>Claude 계정으로 저장하고 있습니다.</b> 같은 계정으로 열면 다른 기기에서도 이어집니다. 이 저장 공간은 본인만 볼 수 있습니다.':C==='load'?'계정에 저장된 기록을 불러오고 있습니다.':C==='err'?'계정 저장소에 연결하지 못했습니다. 이 기기에는 계속 저장합니다. 새로 열면 다시 연결합니다.':lsOK?'<b>이 기기에 자동 저장합니다.</b> 나갔다 들어와도 하던 출동이 그대로 이어집니다.':'<b>이 브라우저가 저장을 막고 있습니다.</b> 아래 이동 코드를 복사해 보관하세요.'}</p><button class="btn" data-code="1">다른 기기로 옮기기</button></div>
+  ${accCard()}<div class="card"><h3>저장</h3><p>${C==='ok'?'<b>'+(Cloud.kind==='claude'?'Claude ':'')+'계정으로 저장하고 있습니다.</b> 같은 계정으로 열면 다른 기기에서도 이어집니다.':C==='load'?'계정에 저장된 기록을 불러오고 있습니다.':C==='err'?'계정 저장소에 연결하지 못했습니다. 이 기기에는 계속 저장합니다. 인터넷이 연결되면 다시 저장합니다.':lsOK?'<b>이 기기에 자동 저장합니다.</b> 나갔다 들어와도 하던 출동이 그대로 이어집니다.':'<b>이 브라우저가 저장을 막고 있습니다.</b> 아래 이동 코드를 복사해 보관하세요.'}</p><button class="btn" data-code="1">다른 기기로 옮기기</button></div>
   <div class="card"><h3>설정</h3><button class="btn" data-set="sound">효과음 ${st.sound?'켜짐':'꺼짐'}</button><button class="btn" data-set="voice">음성 안내 ${st.voice?'켜짐':'꺼짐'}</button></div>
   <div class="card"><h3>숙련도 · 코인 ${Profile.coins}</h3><p class="mut sm">한 단계마다 행동 시간이 5% 줄어듭니다. 채점과 안전에는 영향이 없습니다.</p>${SKILLS.map(s=>{ const l=skillLv(s.id); return `<div style="display:flex;align-items:center;gap:10px;margin-top:10px"><b style="flex:1">${s.name}<br><span class="mut sm">${l}단계</span></b>${l<5?`<button class="btn yel" style="width:auto;margin:0;min-height:46px;font-size:16px" data-skill="${s.id}" ${Profile.coins<l*50?'disabled':''}>${l*50} 코인</button>`:'<b>최고</b>'}</div>`; }).join('')}</div>
   <div class="card"><h3>업무범위와 근거</h3><p>1급과 2급의 차이, 사용한 자료, 검토가 필요한 부분을 볼 수 있습니다.</p><button class="btn" data-about="1">보기</button></div>
@@ -1553,7 +1575,7 @@ function aboutHTML(){
   <ul><li>응급분만 시 탯줄 절단은 지도의사의 실시간 영상의료지도가 있어야 합니다.</li><li>2026년 12월 23일 발표된 에피네프린 앰플 근육주사 확대는 확인 시점에 시행 전이라 업무범위 밖으로 다룹니다.</li><li>아미오다론, 날록손, 마약성 진통제, 트라넥삼산, 바늘 감압은 별표 14 목록에 없어 업무범위 위반으로 처리합니다.</li></ul>
   <h2>검토가 필요한 부분</h2><ul><li>정맥로, 약물, 전문기도기마다 의료지도를 요구합니다. 법 제42조의 예외를 행동별로 어떻게 적용할지는 법률 검토가 필요합니다.</li><li>혈당 측정과 경구 당은 별표 14에 문구로 명시되어 있지 않습니다.</li><li>환자 상태 변화 속도, 자발순환 회복 확률, 처치 소요시간은 교육용으로 단순화한 값입니다.</li><li>포도당과 살부타몰 용량은 해외 지침을 참고했습니다. 119 표준지침 원문과 대조해야 합니다.</li></ul>
   <h2>근거 자료</h2><ul>${Object.entries(SRC).map(([k,s])=>`<li>${esc(s)}${SRCURL[k]?` <a href="${SRCURL[k]}" target="_blank" rel="noopener">원문</a>`:''}</li>`).join('')}</ul>
-  <li>쇼크방지용 하의는 별표 14에 있어 넣었지만 최근 지침의 적응증과 효과 크기는 검토가 필요합니다.</li><li>TCCC는 미군 전술 환경 지침입니다. 국내 민간 구급대가 그대로 적용하는 기준이 아닙니다. PHTLS는 2차 자료로 확인했고 원서와 대조하지 못했습니다.</li><h2>저장과 개인정보</h2><p>닉네임, 캐릭터, 점수, 훈련 기록, 설정, 시험 풀이, 진행 중인 훈련을 이 기기에 저장합니다. Claude에서 로그인한 상태로 열면 같은 내용을 본인만 볼 수 있는 계정 저장 공간에도 저장합니다. 실명, 연락처, 위치는 받지 않습니다. 내 정보 화면에서 언제든 모두 지울 수 있습니다.</p><h2>안내</h2><p>${RECOG}</p></div>`;
+  <li>쇼크방지용 하의는 별표 14에 있어 넣었지만 최근 지침의 적응증과 효과 크기는 검토가 필요합니다.</li><li>TCCC는 미군 전술 환경 지침입니다. 국내 민간 구급대가 그대로 적용하는 기준이 아닙니다. PHTLS는 2차 자료로 확인했고 원서와 대조하지 못했습니다.</li><h2>저장과 개인정보</h2><p>닉네임, 캐릭터, 점수, 훈련 기록, 설정, 시험 풀이, 진행 중인 훈련을 이 기기에 저장합니다. 로그인하면 같은 내용을 계정에도 저장합니다. 로그인하지 않아도 모든 훈련을 할 수 있습니다. 위치는 받지 않습니다. 내 정보 화면에서 언제든 모두 지울 수 있습니다.</p><h2>안내</h2><p>${RECOG}</p></div>`;
 }
 const SRCURL={ TCCC:'https://www.naemt.org/docs/default-source/tccc/tccc-guidelines-_-updated-may-2026.pdf', PHTLS:'https://mundeninteractive.com/downloads/Paramedic_Trauma_PHTLS_2025_Study_Guide.pdf', L14:'https://www.law.go.kr/LSW/flDownload.do?bylClsCd=110201&flSeq=167218665', L42:'https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1028194737', K25:'https://www.kdca.go.kr/injury/biz/injury/recsroom/ruleNdManual/ruleNdManualView.do?no=213', AHA:'https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-ACLS-CA-LngDscrp-250725-Ed.pdf?sc_lang=en', JEXT:'https://health.kr/drug/2017121500011', NTG:'https://health.kr/drug/A11ABBBBB1698', NJ:'https://www.nj.gov/health/ems/documents/NEWJERSEYEMSCLINICALPRACTICEPROTOCOLS_GUIDELINES_FINAL8.21.2025v1.pdf' };
 
@@ -1787,6 +1809,7 @@ document.addEventListener('click',e=>{
   if (v('tab')) { tab=v('tab'); QZ=null; return renderHome(); } const st=Profile.settings, top=$('home').scrollTop, re=()=>{ saveProfile(); renderHome(); $('home').scrollTop=top; };
   if (v('grade')) { st.grade=+v('grade'); return re(); } if (v('diff')) { st.diff=v('diff'); return re(); } if (v('filter')) { filter=v('filter'); renderHome(); $('home').scrollTop=top; return; } if (v('face')) { Profile.v2.face=+v('face'); meFace=''; return re(); } if (g('nick')) { Profile.nickname=$('nk').value.trim().slice(0,12); re(); return; } if (v('set')) { st[v('set')]=!st[v('set')]; return re(); }
   if (g('resume')) return resumeRun(); if (v('case')) return brief(v('case')); if (v('again')) { tab='cases'; renderHome(); return brief(v('again')); } if (v('again2')) return startCase(v('again2')); if (g('home')) { tab='cases'; return renderHome(); }
+  if (v('acc')) return ({ in:()=>loginSheet(), out:outSheet, leave:leaveSheet })[v('acc')]();
   if (g('about')) return openSheet('업무범위와 근거', aboutHTML());
   if (g('code')) return openSheet('다른 기기로 옮기기', `<p>코드를 복사해 다른 기기의 같은 화면에 붙여 넣으세요. 점수, 기록, 시험 풀이가 합쳐집니다. 하던 출동은 옮겨지지 않습니다.</p><label for="cd">내 이동 코드</label><textarea id="cd" readonly rows="3">${toCode()}</textarea><button class="btn dark" data-cp="1">복사</button><label for="ci">받은 코드 넣기</label><textarea id="ci" rows="3" placeholder="EMT1.으로 시작합니다"></textarea><button class="btn pri" data-im="1">불러오기</button><div id="cm" role="status"></div>`, x=>{ if (x.closest('[data-cp]')) { const t=$('cd'), ok=()=>{ $('cm').innerHTML='<p class="fb i">복사했습니다.</p>'; }; t.select(); try { navigator.clipboard.writeText(t.value).then(ok,()=>{ document.execCommand('copy'); ok(); }); } catch (e2) { document.execCommand('copy'); ok(); } } if (x.closest('[data-im]')) { try { Profile=fromCode($('ci').value); saveProfile(); closeSheet(); renderHome(); } catch (e2) { $('cm').innerHTML='<p class="fb">코드를 읽지 못했습니다. 처음부터 끝까지 복사했는지 확인하세요.</p>'; } } });
   if (v('skill')) { const l=skillLv(v('skill')); if (l<5&&Profile.coins>=l*50) { Profile.coins-=l*50; Profile.skills[v('skill')]=l+1; re(); } return; }
@@ -1794,9 +1817,10 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{ if (e.key==='Escape') { if (popOn) closePop(); else if (sheetOn) closeSheet(); } if ((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('svg [role=button]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click',{ bubbles:true })); } });
 document.addEventListener('pointermove',chartMove); document.addEventListener('pointerdown',chartMove);
-document.addEventListener('visibilitychange',()=>{ if (document.hidden) { saveRun(true); Cloud.flush(); if (S&&!S.over&&!sheetOn&&!popOn) menuSheet(); } lastT=performance.now(); });
+document.addEventListener('visibilitychange',()=>{ if (document.hidden) { saveRun(true); Cloud.flush(); if (S&&!S.over&&!sheetOn&&!popOn) menuSheet(); } else Acc.retry(); lastT=performance.now(); });
+window.addEventListener('online',()=>Acc.retry());
 window.addEventListener('pagehide',()=>saveRun(true));
-{ const s=lsGet(STORE_KEY); if (s) try { Profile=fixProfile(JSON.parse(s)); } catch (e) { /* 손상된 저장값은 기본값으로 시작 */ } } renderHome(); Cloud.init();
+{ const s=lsGet(STORE_KEY); if (s) try { Profile=fixProfile(JSON.parse(s)); } catch (e) { /* 손상된 저장값은 기본값으로 시작 */ } } renderHome(); Cloud.claude().then(x=>{ if (!x) Acc.init(); });
 
 </script>
 </body>
