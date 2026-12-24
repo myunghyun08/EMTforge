@@ -294,6 +294,9 @@ input[type=date]{width:100%;min-height:52px;border-radius:16px;border:2px solid 
 /* 즐겨찾기, 기록 파일, 업데이트 기록, 제보 */
 .fvs{font-style:normal;color:#b86e00}.favb[aria-pressed=true]{background:#fff4d1;color:#6b4300}.codeb{margin-top:14px;border-top:1px solid #e3e8f1;padding-top:6px}.codeb summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700}.logu{margin:6px 0 0;padding-left:20px;line-height:1.6}main>.lk[data-fb]{display:block;margin:14px auto 0;min-height:48px}.lk.wh{color:#fff}
 .bd textarea{font:inherit;font-size:17px;line-height:1.5}
+/* 환자에게 일어난 일 */
+.outp{border-radius:16px;padding:14px;margin-top:10px;background:#eef6f0}.outp.crit{background:#fff4d8}.outp.dead{background:#e6e9f0}.outp p{margin:6px 0 0}.outp .oh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0}.outp .oh b{font-size:18px}.outp .oh em{font-style:normal;font-weight:800;font-size:15px;padding:4px 12px;border-radius:20px;background:#1d7a46;color:#fff;white-space:nowrap}.outp.crit .oh em{background:#8a5600}.outp.dead .oh em{background:#2b3245}.arl{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid #0000001a}.arl li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #0000001a;font-size:16px}.arl b{font-weight:800;text-align:right}
+#deb.lost .hd{background:#2b3245}#deb.lost .gr{animation:none;color:#dfe5f1}
 </style>
 </head>
 <body>
@@ -439,6 +442,7 @@ function tick(dt){ if (!S || S.over) return;
   runEvents(); checkTev(); runWatch(); runSurge();
   if (Math.floor(S.t) !== S.lastSec) {
     S.lastSec = Math.floor(S.t);
+    S.pts.forEach(p => { if (p.hidden || p.gone || S.over) return; if (p.ar) arrestClock(p); else if (p.neo) neoClock(p); else infarctClock(p); }); if (S.over) return;
     observe();
     if (S.lastSec % 5 === 0) S.pts.forEach(p => { if (!p.hidden && !p.gone) p.trend.push({ t:S.t, hr:p.ar?0:p.v.hr, sbp:p.ar?0:p.v.sbp, spo2:p.v.spo2, gcs:p.v.gcs, rr:p.ar?0:p.v.rr }); });
     S.pts.forEach(p => { if (p.mon.nibp && !p.gone && S.t - (p.m.sbp ? p.m.sbp.t : -999) >= 180) { measure(p,'sbp'); log('vit', `자동 혈압 ${bpText(p)}`, p); } });
@@ -521,8 +525,10 @@ function physio(p, dt, init){
   v.temp = c.temp;
   if (!init) {
     if (v.rr > 30 && (spasm > .3 || c.tptx > .3 || c.edema > .4)) c.fatigue = Math.min(.75, c.fatigue + dt*(p.posture === 'supine' ? .00075 : .00042) * (o2Factor(p) > .4 ? .6 : 1)); else c.fatigue = Math.max(0, c.fatigue - dt*.001);
-    p.low.o2 = v.spo2 < 55 ? (p.low.o2||0) + dt : 0; p.low.bp = v.sbp < 47 ? (p.low.bp||0) + dt : 0;
-    if (p.low.o2 > 45) startArrest(p, 'PEA', { cause:'저산소증' }); else if (p.low.bp > 40) startArrest(p, 'PEA', { cause: loss > .25 ? '저혈량' : '순환허탈' });
+    p.low.o2 = v.spo2 < 72 ? (p.low.o2||0) + dt*Math.pow((72 - v.spo2)/10, 1.3) : Math.max(0, (p.low.o2||0) - dt); p.low.bp = v.sbp < 54 ? (p.low.bp||0) + dt*(54 - v.sbp)/12 : Math.max(0, (p.low.bp||0) - dt);
+    if (v.temp > 40.5) { c.pump = Math.max(.35, c.pump - dt*.00016); c.con = Math.min(.95, c.con + dt*.0001); }   // 식히지 않은 열사병은 심장과 뇌를 계속 해친다
+    if (p.refib && S && S.t >= p.refib) { p.refib = 0; return startArrest(p, 'VF', {}); }
+    if (p.low.o2 > 420) startArrest(p, 'PEA', { cause:'저산소증' }); else if (p.low.bp > 45) startArrest(p, 'PEA', { cause: loss > .25 ? '저혈량' : '순환허탈' });
   }
 }
 function gcsParts(p){
@@ -537,7 +543,8 @@ const bpText = p => p.m.sbp ? (p.m.sbp.v ? `${p.m.sbp.v}/${p.m.sbp.d}` : '측정
 
 /* --- 심정지 --- */
 function startArrest(p, rhythm, o){
-  o = o || {}; p.ar = { rhythm, r0:rhythm, t0:S ? S.t : 0, cause:o.cause || '', noflow:o.noflow || 0, flow:0, cyc:0, shocks:0, epi:[], ready:null, seen:false, q:0, rosc:o.rosc || null, analyzed:0 };
+  o = o || {}; const h = p.arHist; p.ar = { rhythm, r0:rhythm, t0:S ? S.t : 0, cause:o.cause || '', noflow:o.noflow || 0, flow:0, cyc:0, shocks:0, epi:[], ready:null, seen:false, q:0, rosc:o.rosc || null, analyzed:0 };
+  if (h) Object.assign(p.ar, { r0:h.r0, t0:h.t0, cause:h.cause || o.cause || '', noflow:h.noflow, flow:h.flow*.6, shocks:h.shocks, epi:h.epi, seenAt:h.seenAt, cprAt:h.cprAt, shockAt:h.shockAt, again:(h.again||0)+1 });
   p.c.seiz = false; p.low = {};
   if (S) { log('evt', '[상태 변화] 심정지', p, { hide:true }); S.data.arrests = (S.data.arrests||0) + 1; if (o.cause === '에피네프린 과량') p.ar.seen = false; }
 }
@@ -545,21 +552,20 @@ function cprActor(p){ return S ? Object.values(S.actors).find(a => a.hold && a.h
 function arrestPhysio(p, dt){
   const v = p.v, a = p.ar, act = cprActor(p), k = 1 - Math.exp(-dt/12);
   let q = 0;
-  if (act) { act.hold.t += dt; q = (act.hold.q || 1) * (act.hold.t > 150 ? .72 : 1) * (S.actors.me.task && S.actors.me.task.id === 'load' ? .65 : 1); a.flow += dt*q; a.cyc += dt*q; } else { a.noflow += dt; if (S && !S.over && p.def.arrest === undefined && a.noflow > 420 || S && !S.over && a.noflow > 780) missionFail({ kind:'dead', title:'환자를 잃었습니다', text:`${p.name}은(는) 심정지 뒤 가슴압박을 충분히 받지 못했습니다.`, why:'압박이 멈춘 시간이 길어질수록 생존 가능성은 빠르게 줄어듭니다.', tip:'무반응이면 10초 안에 호흡과 맥박을 동시에 확인하고 바로 압박합니다.' }); }
+  if (act) { act.hold.t += dt; q = (act.hold.q || 1) * (act.hold.t > 150 ? .72 : 1) * (S.actors.me.task && S.actors.me.task.id === 'load' ? .65 : 1) * (S.trans ? .85 : 1); a.noflow += dt*(1-q)*.4; a.flow += dt*q; a.cyc += dt*q; } else a.noflow += dt;
   a.q = q; a.vent = airwayPatency(p) > .6 && (p.dev.bvm || p.dev.vent) ? 1 : 0;
   v.hr = a.rhythm === 'VF' ? 0 : a.rhythm === 'PEA' ? 46 : 0; v.sbp = 0; v.dbp = 0; v.rr = 0; v.gcs = 3; v.temp = p.c.temp;
-  v.spo2 += ((q ? (a.vent ? 78 : 62) : 30) - v.spo2)*k*.4; v.etco2 += ((q ? 9 + 9*q*(a.vent||.6) : 3) - v.etco2)*k;
-  if (a.rhythm === 'VF' && a.noflow > 240 && !a.shocks) a.rhythm = 'ASY';
+  v.spo2 += ((q ? (a.vent ? 78 : 62) : 30) - v.spo2)*k*.4; v.etco2 += ((q ? 6 + 13*q*(a.vent||.6)*(.35 + .65*viab(a)) : 3) - v.etco2)*k;
+  if (S && !S.over) rhythmFade(p);
 }
 function tryRosc(p, shocked){
   const a = p.ar; let pr;
   if (a.rhythm === 'VF') pr = shocked ? .12 + .3*clamp(a.cyc/110,0,1) + .16*(a.shocks-1) + (a.epi.length ? .16 : 0) + (a.vent ? .06 : 0) : 0;
   else {
     const fixed = p.c.fb < .3 && (p.c.bleedExt + p.c.bleedInt + (p.c.bleedJ||0)) < 40 && p.c.tptx < .5;
-    pr = fixed && a.cyc > 40 ? (a.cause === '저산소증' ? .42 : .16) + (a.vent ? .22 : 0) + (a.epi.length ? .18 : 0) : .02;
+    pr = fixed && a.cyc > 40 ? (a.cause === '저산소증' ? .15 : a.cause === '저혈량' ? .045 : .07) * (a.vent ? 1 : .35) * (a.epi.length ? 1 : .8) : .008;   // 2분마다 한 번. 원인을 풀어도 많은 환자가 돌아오지 않는다
   }
-  pr -= clamp(a.noflow/600, 0, .35);
-  pr = Math.min(pr, .32);                          // 표준 처치를 해도 회복은 보장되지 않는다(교육용 확률)
+  pr = Math.min(pr, .42) * viab(a) * (a.rhythm === 'ASY' ? .4 : 1) * Math.pow(.92, Math.max(0, a.shocks-2));                          // 표준 처치를 해도 회복은 보장되지 않는다(교육용 확률)
   a.cyc = 0; a.analyzed = S.t;
   if (a.rosc && a.rosc.minShocks > a.shocks) pr = 0;
   if (S.rng() < pr) { rosc(p); return true; }
@@ -569,7 +575,8 @@ function rosc(p){
   const a = p.ar; p.roscAt = S.t; p.arHist = a; p.ar = null;
   Object.values(S.actors).forEach(x => { if (x.hold && x.hold.k === 'cpr' && x.hold.p === p.i) x.hold = null; });
   p.v.hr = 118; p.v.sbp = 94; p.v.spo2 = 88; p.v.etco2 = 48; p.v.rr = 6; p.v.gcs = 3.4;
-  p.c.con = Math.max(p.c.con, .78); p.c.drive = .35; p.c.pump = Math.min(p.c.pump, .72); p.c.vaso = Math.min(p.c.vaso,.3); p.c.spasm = Math.min(p.c.spasm,.35);
+  const V = viab(a); p.refib = a.r0 === 'VF' && !a.again && S.rng() < .25 ? S.t + 60 + 240*S.rng() : 0;   // 돌아온 심장이 다시 멈추기도 한다
+  p.c.con = Math.max(p.c.con, .78); p.c.drive = .35; p.c.pump = Math.min(p.c.pump, V < .5 ? .52 : .72); p.c.vaso = Math.min(p.c.vaso,.3); p.c.spasm = Math.min(p.c.spasm,.35);
   if (a.cause === '저혈량') p.c.vol += 500;
   log('good', '자발순환 회복(ROSC) · 맥박 촉지', p);
   UI.popup('good', '맥박이 돌아왔습니다', '경동맥이 촉지되고 호기말 이산화탄소가 올랐습니다. 자발호흡은 약합니다. 기도·환기를 유지하고 혈압·의식·12유도 심전도를 재평가하세요.');
@@ -763,7 +770,7 @@ function observe(){
   S.pts.forEach(p => {
     if (p.hidden || p.gone || p.neo) return;
     if (p.ar) {
-      if (!p.ar.seen && p.done.avpu && S.t - p.ar.t0 >= 6) declareArrest(p, '김 대원');
+      if (!p.ar.seen && p.done.avpu && p.ar.noflow - (p.arHist ? p.arHist.noflow : 0) >= 6) declareArrest(p, '김 대원');
       else if (p.ar.seen && !cprActor(p) && S.t - (p.ar.warn||0) > 20) { p.ar.warn = S.t; const free = ['kim','park'].find(x => !actorBusy(x)); if (free) startCpr(p, free, 1, true); else UI.toast('danger','압박 중단','가슴압박을 하는 사람이 없습니다.'); }
       const a = p.ar, act = cprActor(p);
       if (act && act.hold.t > 125) { const o = ['kim','park'].find(x => x !== act.id && !actorBusy(x)); if (o) { const q = 1; act.hold = null; S.actors[o].hold = { k:'cpr', p:p.i, t:0, q }; log('crew', `압박자 교대 → ${S.actors[o].name}`, p); UI.toast('crew','압박자 교대', S.actors[o].name + '이 이어받았습니다.'); } }
@@ -775,16 +782,17 @@ function observe(){
     else if (!p.mon.spo2 && p.v.spo2 < 84) crewSay(p, 'cyan', '입술이 파랗습니다. 산소화를 확인해 주세요.', 'danger', 150);
     if (p.m.sbp && p.m.sbp.v < 90 && S.t - p.m.sbp.t < 3) crewSay(p, 'bp', `혈압 ${bpText(p)}, 저혈압입니다.`, 'danger', 200);
     if (p.c.bleedExt > 60 && p.find.bleed) crewSay(p, 'bleed', '출혈이 계속됩니다! 지혈부터 해야 합니다!', 'danger', 60);
+    if (p.v.hr < 55 && p.v.spo2 < 70 && p.v.gcs < 9) crewSay(p, 'brady', '맥박이 느려지고 있습니다. 이대로면 심장이 멈춥니다!', 'danger', 60);
     if (p.v.gcs < 9 && p.v.rr < 9 && !p.dev.bvm && !p.dev.vent) crewSay(p, 'rr', '호흡이 너무 느리고 얕습니다. 환기 보조가 필요합니다.', 'danger', 90);
   });
 }
 function declareArrest(p, who){
-  p.ar.seen = true; p.ar.seenAt = S.t; S.ff = 0;
+  p.ar.seen = true; if (p.ar.again) p.ar.seen2 = S.t; else p.ar.seenAt = S.t; S.ff = 0;
   log('evt', `${who}: 무반응·무호흡·무맥 확인, 심정지`, p);
   UI.sfx('alarm');
   const k = S.actors.kim; let msg = '무반응, 정상 호흡 없음, 맥박 촉지 안 됨.';
   if (who !== '나' || S.diff !== 'hard') { k.task = null; k.hold = null; startCpr(p, 'kim', 1, true); msg += ' 김 대원이 바로 가슴압박을 시작했습니다. 자동심장충격기를 붙이고 기도·환기를 맡으세요.'; }
-  UI.popup('danger', '심정지!', msg);
+  UI.popup('danger', p.ar.again ? '다시 심정지!' : '심정지!', msg);
 }
 function startCpr(p, actor, q, auto){
   Object.values(S.actors).forEach(x => { if (x.hold && x.hold.k === 'cpr' && x.hold.p === p.i) x.hold = null; });
@@ -988,6 +996,82 @@ const crewLv = id => CREW_MIN.filter(x => crewN(id) >= x).length;
 const crewMul = id => id === 'kim' || id === 'park' ? 1 - .03*(crewLv(id)-1) : 1;
 
 /* =====================================================================
+   3-2. 심정지 경과와 환자의 끝 : 살 수도, 잃을 수도 있다
+   근거  2025년 한국 심폐소생술 가이드라인 : 압박 시작이 1분 늦을 때마다 좋은 신경학적 예후 13% 감소, 현장 소생술 6분 뒤 이송 고려
+        2025년 급성심장정지조사 통계 : 생존율 9.5%  /  AHA 2025 소생술 종료 기준(목격, 목격자 압박, 제세동, 회복 여부)
+   압박 중 감소 속도, 리듬이 바뀌는 시각, 회복 확률은 위 자료에 맞춰 단순화한 교육용 값이다. 전문가 감수 전
+   국내에서 사망은 의사만 선언한다. 구급대원은 의료지도 없이 소생술을 멈추지 않는다
+   ===================================================================== */
+const viab = a => a ? clamp(Math.pow(.87, a.noflow/60) * Math.pow(.955, a.flow/60), 0, 1) : 1;
+const PREV = { '저산소증':1, '저혈량':1, '순환허탈':1 };              // 처치로 막을 수 있었던 심정지
+const preventable = p => { const a = p.ar || p.arHist; return !!a && !p.def.arrest && !!PREV[a.cause]; };
+const WHY_AR = {
+  '저산소증':['산소가 들어가지 않는 상태가 이어져 심장이 멈췄습니다.','기도를 열고 산소를 준 뒤에도 숨이 약하면 바로 환기를 보조합니다.'],
+  '저혈량':['피를 너무 많이 잃어 심장이 짜낼 피가 남지 않았습니다.','보이는 피는 먼저 막고, 속 출혈이 의심되면 현장에 머물지 말고 수술할 수 있는 병원으로 갑니다.'],
+  '순환허탈':['혈압이 바닥까지 떨어진 채로 시간이 지나 심장이 멈췄습니다.','쇼크 징후가 보이면 원인에 맞는 처치를 먼저 하고 혈압을 자주 다시 잽니다.'] };
+// 리듬은 시간이 지나면 무수축으로 간다. 압박이 이어지면 더디게 바뀐다
+function rhythmFade(p){
+  const a = p.ar, open = p.c.fb > .3 || p.c.bleedExt + p.c.bleedInt + (p.c.bleedJ||0) > 40 || p.c.tptx > .5 || !a.vent, w = a.noflow + a.flow*(open ? .8 : .45); if (a.rhythm === 'ASY') return;   // 원인을 그대로 두거나 환기가 없으면 더 빨리
+  if (!a.fade) a.fade = a.rhythm === 'VF' ? 300 + 600*S.rng() : 420 + 600*S.rng();
+  if (w < a.fade) return; a.rhythm = 'ASY'; a.asyAt = S.t; log('evt', '[상태 변화] 무수축', p, { hide:true });
+  if (a.seen && (p.mon.ecg || p.dev.aed)) UI.toast('danger', '무수축', `${p.name}의 심전도가 일직선으로 바뀌었습니다.`);
+}
+// 1초마다 : 현장 소생술 6분, 20분, 그리고 압박 없이 지난 시간
+function arrestClock(p){
+  const a = p.ar; if (!a || S.over) return;
+  if (a.noflow > 600) return loseFail(p, a.seen ? '심정지를 알고도 가슴압박이 이어지지 않았습니다.' : '심정지를 알아차리지 못한 채 10분이 지났습니다.');
+  if (!a.seen) return; const T = S.t - (a.seen2 || a.seenAt), field = !S.trans && !S.arrived;
+  if (field && T > 360 && !a.say6) { a.say6 = 1; log('crew', '동료 보고: 현장 소생술 6분 경과', p); UI.toast('crew', '김 대원 보고', '현장에서 6분째 소생술 중입니다. 계속할지, 압박하면서 이송할지 정해 주세요.'); }
+  if (a.rhythm === 'ASY' && T > 900 && !a.say15) { a.say15 = 1; log('crew', '동료 보고: 무수축 지속, 소생술 15분 경과', p); UI.toast('danger', '박 대원 보고', '15분이 지났는데 무수축 그대로입니다. 의료지도를 받을까요?'); }
+  if (field && T > 1200 && canStop(p)) return fieldEnd(p, 'call');
+  if (S.arrived && S.t - S.arrT > 180) fieldEnd(p, 'er');
+}
+// 막힌 심장 혈관을 오래 두면 심실세동이 올 수 있다. 20분 안에 떠난 환자에게는 생기지 않는다
+function infarctClock(p){
+  if (p.ar || p.arHist || !/ST 분절 상승/.test(p.def.ecg12||'') || /상승은 없음/.test(p.def.ecg12)) return;
+  if (p.vfAt === undefined) p.vfAt = S.t > 1200 ? (S.rng() < .35 ? S.t + 1500*S.rng() : 0) : undefined; if (p.vfAt && S.t >= p.vfAt) startArrest(p, 'VF', { cause:'급성심근경색' });
+}
+function neoClock(p){                             // 말리고 숨을 도와주지 않은 신생아
+  if (!p.born || p.c.vig > .08) { p.low.neo = 0; return; } p.low.neo = (p.low.neo||0) + 1;
+  if (p.low.neo === 60) UI.popup('danger', '아기가 숨을 쉬지 않습니다', '심박수가 분당 60회 가까이 떨어졌습니다.');
+  if (p.low.neo > 300) { p.out = { k:'dead', t:'현장에서 사망' }; missionFail({ kind:'dead', title:'아기가 사망했습니다', text:'태어난 아기가 숨을 쉬지 않은 채 5분이 지났습니다.', why:'갓 태어난 아기는 숨을 시작하지 못하면 심박수가 떨어지고 곧 심장이 멈춥니다.', tip:'태어나면 바로 닦고 자극하고, 숨이 없으면 1분 안에 환기를 시작합니다.' }); }
+}
+const canStop = p => { const a = p.ar; return !!a && a.seen && a.rhythm === 'ASY' && S.t - (a.seen2 || a.seenAt) >= 1200 && viab(a) < .45; };
+function stopAsk(p){                              // 의료지도 : 소생술을 계속할지
+  const a = p.ar; if (!a || !a.seen) return [0, '맥박이 있는 환자입니다. 필요한 처치를 이어 가세요.'];
+  if (canStop(p)) return [1, '20분 넘게 소생술을 했고 무수축이 이어집니다. 여기서 소생술을 멈추겠습니다. 사망은 제가 확인하겠습니다. 가족에게 차분히 알려 주시고 현장을 그대로 유지해 주세요.'];
+  if (a.rhythm === 'VF') return [0, '아직 심실세동입니다. 제세동과 압박을 이어 가면서 이송하세요.'];
+  if (a.rhythm === 'PEA') return [0, '전기 활동이 남아 있습니다. 압박을 이어 가면서 저산소증, 출혈 같은 원인을 찾아 해결하고 이송하세요.'];
+  return [0, '아직 멈출 때가 아닙니다. 압박을 끊지 말고 이송하면서 계속하세요. 20분이 지나도 그대로면 다시 연락 주세요.'];
+}
+function whyLost(p){ const a = p.ar || p.arHist, w = a && WHY_AR[a.cause]; return w || ['압박이 멈춘 시간이 1분 길어질 때마다 회복 가능성이 크게 줄어듭니다.','무반응이면 10초 안에 호흡과 맥박을 함께 확인하고 바로 압박합니다.']; }
+function loseFail(p, text){ const w = whyLost(p); p.out = { k:'dead', t:'현장에서 사망' }; missionFail({ kind:'dead', title:'환자가 사망했습니다', text:`${p.name}: ${text}`, why:w[0], tip:w[1] }); }
+function fieldEnd(p, how){                        // 의사가 소생술을 끝냈을 때
+  if (S.over) return; const at = how === 'er' ? '응급실에서 의료진이 소생술을 이어받았지만 사망' : '현장에서 의료지도 의사가 사망 확인';
+  log('evt', how === 'er' ? '응급실 의료진이 소생술 종료, 사망 선고' : '의료지도 의사가 소생술 종료, 사망 확인', p); p.out = { k:'dead', t:at };
+  if (preventable(p)) return loseFail(p, how === 'er' ? '병원에 도착했지만 되살리지 못했습니다.' : '20분 넘게 소생술을 했지만 심장이 다시 뛰지 않았고, 의료지도 의사가 사망을 확인했습니다.');
+  S.flags.fieldEnd = how; S.over = true; S.ff = 0; settle(); UI.end();
+}
+// 인계한 뒤 병원에서 어떻게 되었는지. 같은 시드로 같은 처치를 하면 같은 결과가 나온다
+function hospRisk(p){
+  const v = p.v, c = p.c; let r = 0;
+  if (p.neo) return c.vig < .2 ? .35 : 0;
+  r += v.sbp < 60 ? .4 : v.sbp < 75 ? .2 : v.sbp < 85 ? .08 : 0; r += v.spo2 < 65 ? .3 : v.spo2 < 80 ? .12 : 0; r += v.gcs < 6 ? .1 : 0; r += v.temp > 40.5 ? .15 : 0; r += (p.lossNow||0) > .38 ? .1 : 0;
+  if (S.flags.badHosp && r > .1) r += .15; return clamp(r, 0, .8);
+}
+function outcome(p){
+  if (p.out) return p.out; const a = p.ar || p.arHist, V = viab(a);
+  if (p.ar) { const pr = V * (p.ar.rhythm === 'VF' ? .3 : p.ar.rhythm === 'PEA' ? (preventable(p) ? .12 : .08) : .02) * (S.flags.badHosp ? .5 : 1), m = 10 + Math.round(S.rng()*15); return S.rng() < pr ? { k:'crit', t:`응급실에서 ${m}분 더 소생술을 한 뒤 맥박이 돌아와 중환자실로 옮김` } : { k:'dead', t:`응급실에서 ${m}분 더 소생술을 했지만 사망` }; }
+  if (p.arHist) { const bad = hospRisk(p), pr = clamp((.35 + .6*V) * (1 - bad) * (S.flags.badHosp ? .7 : 1), .05, .92); if (S.rng() >= pr) return { k:'dead', t:'맥박이 돌아와 입원했지만 중환자실에서 사망' }; return V > .62 ? { k:'live', t:'중환자실 치료 뒤 의식을 되찾음' } : { k:'crit', t:'살아났지만 의식이 다 돌아오지 않아 치료를 이어 감' }; }
+  const r = hospRisk(p); if (r > .1) return S.rng() < r ? { k:'dead', t:(p.lossNow||0) > .2 ? '수술실로 옮겼지만 사망' : '응급실에서 집중 치료를 했지만 사망' } : { k:'crit', t:'중환자실로 옮겨 치료를 이어 감' };
+  if (S.flags.badHosp) return { k:'crit', t:'필요한 치료를 할 수 없어 다른 병원으로 다시 옮김' };
+  return { k:'live', t:v0(p) };
+}
+const v0 = p => p.neo ? '신생아실에서 체온과 호흡을 확인' : p.v.sbp < 90 || p.v.spo2 < 90 || p.v.gcs < 13 ? '응급실에서 바로 치료를 시작함' : '안정된 상태로 치료를 시작함';
+function settle(){ S.pts.forEach(p => { if (!p.hidden && !p.gone && !p.out) p.out = p.ar && S.flags.fieldEnd ? { k:'dead', t:'사망' } : S.flags.handoff || S.flags.fieldEnd === 'er' ? outcome(p) : { k:'live', t:'다른 구급대가 이어받음' }; }); }
+const lostOne = S => S.pts.find(p => p.out && p.out.k === 'dead');
+
+/* =====================================================================
    8. 행동 정의(Action definitions)
    lv 1=1급 업무, 2=1·2급 공통 / mc=의료지도 지시 항목 / need=전제조건 / ask=입력 UI
    ind·ci·src 는 행동 카드(ⓘ)에 그대로 표시된다.
@@ -998,7 +1082,7 @@ const SRC = {
   TCCC:'TCCC Guidelines, 2026년 5월 1일판(NAEMT 게시본, 확인 2026-12-24) · 미군 전술 환경 지침, 국내 민간 적용은 의료지도 필요',
   PHTLS:'PHTLS 2025 학습 안내서(2차 자료, 확인 2026-12-24) · 원서 대조 검토 필요',
   L14:'응급의료에 관한 법률 시행규칙 별표 14(개정 2024.10.4., 확인 2026-12-24)', L42:'응급의료에 관한 법률 제42조(업무의 제한) · 개별 적용 해석은 검토 필요',
-  K25:'2025년 한국 심폐소생술 가이드라인(질병관리청·대한심폐소생협회)', AHA:'AHA 2025 성인 심정지 알고리즘', JEXT:'젝스트프리필드펜 허가사항(약학정보원)', NTG:'니트로글리세린 설하정 0.6 mg 허가사항(약학정보원)',
+  OHCA:'2025년 급성심장정지조사 통계(질병관리청·소방청, 확인 2026-12-25) · 생존율 9.5%', TOR:'AHA 2025 병원 밖 소생술 종료 기준(확인 2026-12-25) · 국내 사망 선언은 의사만 가능', K25:'2025년 한국 심폐소생술 가이드라인(질병관리청·대한심폐소생협회)', AHA:'AHA 2025 성인 심정지 알고리즘', JEXT:'젝스트프리필드펜 허가사항(약학정보원)', NTG:'니트로글리세린 설하정 0.6 mg 허가사항(약학정보원)',
   NJ:'NJ EMS Clinical Practice Guidelines 2025(해외 참고) · 국내 표준지침 대조 검토 필요', EDU:'응급구조 교육 일반 원칙 · 세부 수치는 임상 검토 필요'
 };
 const A = (id, cat, nm, sub, dur, o) => { ACT[id] = { id, cat, nm, sub, dur, lv:2, crew:true, src:'EDU', ...o }; };
@@ -1112,7 +1196,7 @@ A('cool','trauma','체온 낮추기','옷 가볍게 · 미온수',12,{ need:[gAv
 A('safe_sz','trauma','경련 보호','주변 정리 · 머리 보호 · 억제하지 않기',5,{ need:[gAvpu, p=>p.c.seiz?null:'~ind|지금은 경련하지 않습니다. 주변 물건만 치웠습니다.'], badRun:(p,S)=>{ p.c.secret=Math.max(p.c.secret,.4); return '환자가 다쳤습니다. 입안에 피와 침이 고입니다.'; }, ask:'steps', steps:[{ q:'경련 중 해야 할 일은?', o:[['머리를 보호하고 시간을 재며 옆으로',1],['팔다리를 꽉 잡기',0,'골절·탈구를 일으킬 수 있습니다.'],['입에 수저나 손가락 넣기',0,'치아 손상, 질식, 물림 위험이 있습니다.']] }], ind:'경련 중 손상 예방', run:(p,S)=>{ p.posture='recovery'; p.szSafe=S.t; return { msg:'머리를 보호하고 옆으로 눕혔습니다. 경련 시간을 재고 있습니다.', next:'기도·SpO₂ 확인, 5분 이상이면 긴급', re:'*온몸이 규칙적으로 떨리고 눈동자가 위로 돌아가 있다.' }; } });
 
 /* ---------- 약물 ---------- */
-A('medctl','meds','의료지도 요청','의사에게 보고하고 지시받기',20,{ crew:false, need:[gAvpu], ask:'medctl', ind:'1급 업무의 약물·정맥로 등 구체적 지시가 필요한 처치', src:'L42', run:(p,S,par)=>{ S.flags.medctl=S.flags.medctl||S.t; const r=par.res||[]; r.forEach(x=>{ if (x.ok) (x.k==='cord'&&S.pts[1]?S.pts[1]:p).orders[x.k]=S.t; }); return { msg:r.map(x=>`${ORDERS[x.k].n}: ${x.ok?'지시':'보류'}`).join(', '), re:'', next:'지시 내용을 복창하고 시행 후 반응 보고' }; } });
+A('medctl','meds','의료지도 요청','의사에게 보고하고 지시받기',20,{ crew:false, need:[gAvpu], ask:'medctl', ind:'1급 업무의 약물·정맥로 등 구체적 지시가 필요한 처치', src:'L42', run:(p,S,par)=>{ S.flags.medctl=S.flags.medctl||S.t; const r=par.res||[]; r.forEach(x=>{ if (x.ok) (x.k==='cord'&&S.pts[1]?S.pts[1]:p).orders[x.k]=S.t; }); if (r.some(x=>x.k==='stop'&&x.ok)) { fieldEnd(p,'call'); return { msg:'의료지도 의사가 소생술을 종료하고 사망을 확인했습니다.', re:'' }; } return { msg:r.map(x=>`${ORDERS[x.k].n}: ${x.ok?'지시':'보류'}`).join(', '), re:'', next:'지시 내용을 복창하고 시행 후 반응 보고' }; } });
 const D25={ u:'mL', q:'50% 포도당 투여량을 입력하세요', ok:p=>[25,50], max:()=>50, tip:()=>'50% 포도당 50 mL = 포도당 25 g. 큰 정맥으로 천천히 투여', calc:v=>`포도당 ${(v*.5).toFixed(1)} g` };
 A('dex','meds','포도당 정맥 투여','50% 포도당 · 용량 직접 입력',40,{ lv:1, mc:'dex', need:[p=>p.dev.iv?null:'정맥로가 필요합니다.', p=>p.m.glu?null:'~glu|혈당을 재지 않고 당을 투여', p=>p.done.dex===undefined?null:S.t-p.done.dex<240?'~wait|포도당 효과를 확인하기 전 재투여':!p.m.glu||p.m.glu.t<p.done.dex+180?'~wait|혈당 재측정 없이 포도당 재투여':null], ask:'dose', dose:D25, ind:'저혈당성 혼수(혈당 60 mg/dL 미만과 의식저하)', ci:'정맥로가 불확실할 때(조직괴사)', src:'NJ', run:(p,S,par)=>{ const ml=par.v||50; p.meds.push({ n:'50% 포도당', d:`${ml} mL (${ml/2} g)`, r:'IV', t:S.t }); if ((p.m.glu?p.m.glu.v:p.c.glu)>=70) err('crit','저혈당이 아닌 환자에게 포도당 투여','고혈당은 뇌손상을 악화시킬 수 있습니다.',p); p.c.gluT=p.c.glu+ml*2.6; return { msg:`${ml} mL를 천천히 투여했습니다. 주입 부위 부종은 없습니다.`, next:'5분 뒤 혈당과 의식 재평가' }; }, re:{ C:'*식은땀이 멎고 눈의 초점이 서서히 돌아온다.', P:'*눈꺼풀이 떨리며 손가락을 움직이기 시작한다.' } });
 A('oralglu','meds','경구 당 섭취 돕기','주스 · 사탕 (삼킬 수 있을 때)',15,{ need:[gAvpu, p=>p.m.glu?null:'~glu|혈당을 재지 않고 당을 투여', p=>p.ar?'~dead|심정지 환자에게 경구 투여 시도':null], ind:'의식이 명료하고 삼킬 수 있는 저혈당', ci:'의식저하, 삼킴 곤란(흡인)', src:'EDU', run:(p,S)=>{ if (p.v.gcs<13.5) { p.c.secret=.6; err('crit','의식저하 환자에게 경구 투여','삼키지 못하면 흡인과 질식이 생깁니다.',p); return { ok:false, msg:'삼키지 못하고 사레가 들렸습니다. 즉시 중단했습니다.', side:'기도 확인과 흡인이 필요합니다.', re:'*주스가 입가로 흐르고 심하게 사레가 들린다.', anim:'cough' }; } p.c.gluT=(p.c.glu||100)+35; return { msg:'주스 한 컵을 천천히 마셨습니다.', next:'15분 뒤 혈당 재측정' }; }, re:{ A:'달다… 이제 좀 살 것 같네.' } });
@@ -1152,7 +1236,7 @@ A('hosp','move','병원 선정 · 수용 문의','역량 · 수용 여부 · 거
 A('notify','move','병원 사전 연락','연령 · 중증도 · 처치 · 도착 예정',12,{ need:[(p,S)=>S.hosp?null:'병원을 먼저 선정하세요.'], sonce:true, ind:'중증 환자의 병원 도착 후 치료 시간 단축', src:'K25', run:(p,S)=>({ msg:`${S.hosp.n}에 환자 상태와 도착 예정 시각을 알렸습니다. 담당 팀이 대기합니다.`, re:'' }) });
 A('handover2','move','추가 구급대에 인계','경증 환자를 두 번째 구급차로',18,{ scene:true, need:[(p,S)=>S.ems2&&S.ems2.here?null:'추가 구급대가 도착하지 않았습니다.',(p,S)=>S.pts.filter(x=>!x.gone&&!x.hidden).length<2?'마지막 환자는 인계할 수 없습니다.':null, gAvpu], ind:'다수 환자에서 자원 분산', run:(p,S)=>{ p.gone=S.t; if (p.def.triage==='긴급') err('warn','긴급 환자를 추가 구급대에 인계','가장 위급한 환자를 먼저 직접 이송하는 것이 시간상 유리했습니다.',p); const n=S.pts.findIndex(x=>!x.gone&&!x.hidden); if (n>=0) S.cur=n; return { msg:`${p.name}을 평가 내용과 함께 인계했습니다.`, re:'' }; } });
 A('depart','move','이송 출발','탑승 · 병원 확인 후',6,{ crew:false, neo:true, scene:true, need:[(p,S)=>S.hosp?null:'병원을 선정해야 출발할 수 있습니다.',(p,S)=>{ const l=S.pts.filter(x=>!x.hidden&&!x.gone&&!x.loaded); return l.length?`아직 탑승하지 않은 환자: ${l.map(x=>x.name).join(', ')}`:null; },(p,S)=>S.actors.park.task?'~free|':null], ind:'미완료 처치는 이송 중 계획으로 남김', run:(p,S)=>{ S.actors.park.task=null; const h=S.actors.park.hold; if (h) { S.actors.park.hold=null; const q=S.pts[h.p]; if (h.k==='cpr'&&!actorBusy('kim')) startCpr(q,'kim',1); if (h.k==='bvm') { q.bvmBy=!actorBusy('kim')?'kim':'me'; if (q.bvmBy==='kim') S.actors.kim.hold={ k:'bvm', p:q.i, t:0 }; } } S.trans=true; S.depT=S.t; S.etaTotal=S.eta=S.hosp.eta*60; UI.voice(''); return { msg:`${S.hosp.n}(으)로 출발합니다. 박 대원이 운전합니다.`, next:'이송 중 재평가, 사전 연락', re:'' }; } });
-A('handoff','move','병원 인계 (MIST)','의료진에게 전달하고 종료',5,{ crew:false, neo:true, force:true, need:[(p,S)=>S.arrived?null:'병원에 도착해야 인계할 수 있습니다.',(p,S)=>S.tev?`해결되지 않은 이벤트: ${S.tev.title}`:null,(p,S)=>S.pts.some(x=>x.ar&&!x.gone&&!cprActor(x))?'~nocpr|압박이 멈춘 채로 심정지 환자를 인계':null], ask:'handoff', ind:'기전·손상(질환)·징후·처치 순서로 전달', run:(p,S,par)=>{ S.impression=par.v; S.flags.handoff=S.t; S.over=true; UI.end(); return { msg:'인계를 완료했습니다.', re:'' }; } });
+A('handoff','move','병원 인계 (MIST)','의료진에게 전달하고 종료',5,{ crew:false, neo:true, force:true, need:[(p,S)=>S.arrived?null:'병원에 도착해야 인계할 수 있습니다.',(p,S)=>S.tev?`해결되지 않은 이벤트: ${S.tev.title}`:null,(p,S)=>S.pts.some(x=>x.ar&&!x.gone&&!cprActor(x))?'~nocpr|압박이 멈춘 채로 심정지 환자를 인계':null], ask:'handoff', ind:'기전·손상(질환)·징후·처치 순서로 전달', run:(p,S,par)=>{ S.impression=par.v; S.flags.handoff=S.t; S.over=true; settle(); UI.end(); return { msg:'인계를 완료했습니다.', re:'' }; } });
 
 const EXAM_NAME={ head:'머리·얼굴', neck:'목', chest:'가슴', abd:'배', pelvis:'골반', armR:'오른팔', armL:'왼팔', legR:'오른다리', legL:'왼다리', back:'등' };
 const EXAM_NORMAL={ head:'열상이나 부종이 없습니다.', neck:'기관 중앙, 목정맥 팽대 없음, 압통 없습니다.', chest:'압통과 변형이 없습니다.', abd:'부드럽고 압통이 없습니다.', pelvis:'한 번 부드럽게 눌러 확인했고 안정적입니다.', armR:'변형 없이 움직입니다.', armL:'변형 없이 움직입니다.', legR:'변형 없이 움직입니다. 부종 없습니다.', legL:'변형 없이 움직입니다. 부종 없습니다.', back:'손상이 없습니다.' };
@@ -1168,6 +1252,7 @@ const ORDERS={
   neb:{ n:'기관지확장제', f:p=>!p.find.wheeze?[0,'호흡음이 어떻습니까? 청진하고 알려 주세요.']:[1,'살부타몰 2.5~5 mg을 산소로 분무하세요. 의식이 처지면 바로 환기를 보조하세요.'] },
   epipen:{ n:'에피네프린 자동주입펜', f:p=>{ const n=['hives','stridor','wheeze'].filter(k=>p.find[k]).length+(p.m.sbp&&p.m.sbp.v<90?1:0); return n>=2?[1,'아나필락시스로 보입니다. 0.3 mg 허벅지 바깥쪽에 지금 투여하세요. 5분 뒤에도 호전이 없으면 한 번 더 투여해도 됩니다.']:n===1?[0,'피부 외에 기도·호흡·혈압 소견은 어떻습니까? 더 확인해서 알려 주세요.']:[0,'아나필락시스를 의심할 소견을 말씀해 주세요.']; } },
   epi:{ n:'심정지 에피네프린', f:p=>p.ar&&p.ar.seen?[1,'1 mg 정맥 투여, 3~5분 간격으로 반복하세요. 압박 중단은 최소화하세요.']:[0,'맥박이 있는 환자입니다. 1 mg 정맥 투여는 안 됩니다.'] },
+  stop:{ n:'소생술을 계속할지 문의', f:p=>stopAsk(p) },
   adv:{ n:'전문기도기', f:p=>p.ar&&p.ar.seen?[1,'성문외기도기를 우선 고려하세요. 압박을 멈추지 말고 삽입하세요.']:[0,'현재는 기본 기도유지와 BVM으로 충분합니다.'] },
   vent:{ n:'인공호흡기', f:p=>p.dev.sga||p.dev.ett?[1,'분당 10~12회로 시작하고 EtCO₂ 35~45를 유지하세요.']:[0,'전문기도기가 없는 상태에서는 BVM을 유지하세요.'] },
   cord:{ n:'탯줄 결찰·절단(영상)', f:()=>S.data.born?[1,'영상 연결됐습니다. 화면으로 보고 있습니다. 1분 이상 지난 뒤 겸자 두 개로 집고 그 사이를 자르세요.']:[0,'아직 분만 전입니다. 분만 후 영상을 연결하세요.'] }
@@ -1530,7 +1615,8 @@ const CASES=[
     hello:{ A:'으으… 나올 것 같아요! 병원까지 못 가요!' }, exam:{ abd:{ t:'2분마다 배가 단단하게 뭉치고 약 1분 지속됩니다.', re:'또… 또 와요! 으으으!' }, pelvis:{ t:'회음부는 [분만 진행 확인]에서 관찰합니다.' } },
     hist:{ me:{ sx:'아래로 힘이 막 들어가요!', event:'택시 타고 가는데 양수가 터졌어요.', onset:'진통은 두 시간 전부터요.', allergy:'없어요.', meds:'철분제요.', pmh:'첫째는 자연분만했어요. 임신 중에 문제없었어요.', last:'저녁 9시요.', severity:'10점! 말 시키지 마요!' }, other:{ who:'남편', a:{ event:'병원 가다가 양수가 터졌어요.', pmh:'둘째예요. 첫째는 금방 나왔어요.', allergy:'없어요.', meds:'철분제만 먹어요.', last:'어제 저녁 9시요.' } } } },
    { name:'신생아', age:0, sex:'M', wt:3.2, neo:true, hidden:true, look:{ skin:'#e39c8c', hair:'#3a2b26' }, c:{ temp:37 }, hist:{} }],
-  events:[{ trans:.4, when:(p,S)=>S.data.born, run:p=>{ p.c.lost+=300; if (!p.done.fundus) p.c.bleedInt=110; tevent(p,'산후 출혈','패드가 흠뻑 젖고 산모가 "어지러워요"라고 말합니다.',()=>S.acts.some(a=>a.p===0&&a.t>S.tev.t&&a.id==='fundus'),'자궁저부 마사지와 혈압 재평가를 하세요.'); } }],
+  events:[{ at:600, when:(p,S)=>!p.ar&&!(S.actors.me.task&&S.actors.me.task.id==='deliver'), run:(p,S)=>{ if (S.data.born) return;      // 진통은 기다려 주지 않는다
+    ACT.deliver.run(p,S); S.pts[1].c.vig=Math.min(S.pts[1].c.vig===undefined?.45:S.pts[1].c.vig,.32); p.c.bleedInt+=40; log('evt','아기가 저절로 태어남',p); err('warn','받을 준비가 되기 전에 아기가 태어남','머리가 보이면 이동을 멈추고 분만 세트를 펴서 아기를 받습니다.',p); UI.popup('danger','아기가 나왔습니다',S.trans?'달리는 구급차 안에서 아기가 태어났습니다. 바로 닦고 숨을 확인하세요.':'받을 준비를 마치기 전에 아기가 태어났습니다. 바로 닦고 숨을 확인하세요.'); } }, { trans:.4, when:(p,S)=>S.data.born, run:p=>{ p.c.lost+=300; if (!p.done.fundus) p.c.bleedInt=110; tevent(p,'산후 출혈','패드가 흠뻑 젖고 산모가 "어지러워요"라고 말합니다.',()=>S.acts.some(a=>a.p===0&&a.t>S.tev.t&&a.id==='fundus'),'자궁저부 마사지와 혈압 재평가를 하세요.'); } }],
   start:S=>{ S.data.pain0=0; },
   hosp:[{ n:'한빛대학병원 권역응급의료센터', eta:13, tags:['산과 24시간','신생아중환자실'], ok:2, why:'산모 출혈과 신생아를 모두 볼 수 있습니다.' },{ n:'미래산부인과의원', eta:8, tags:['분만 가능','신생아중환자실 없음'], ok:1, why:'안정된 산모와 신생아라면 가능하지만 악화 시 재이송이 필요합니다.' },{ n:'중앙병원', eta:6, tags:['지역응급의료기관','산과 없음'], ok:0, why:'산과와 신생아 치료가 불가능합니다.' }],
   imp:['정상 질식분만, 산후출혈 주의','조기진통','태반조기박리','자간전증'], impOk:0,
@@ -1774,17 +1860,18 @@ CASES.push(
    ===================================================================== */
 function scoreSim(S){
   const f = S.pts[S.sc.focus||0], items = [];
-  S.sc.rub.concat(COMMON_RUB).forEach(([d,w,t,why,fn]) => { let r; try { r = fn(f, S); } catch (e) { r = false; } if (r === null) return; items.push({ d, w, t, why, ok:!!r }); });
-  items.push({ d:'소통', w:8, t:'인계 시 임상 추정이 타당함', why:`이 사례의 핵심은 "${S.sc.imp[S.sc.impOk]}"입니다.`, ok:S.impression === S.sc.impOk });
+  S.sc.rub.concat(COMMON_RUB).forEach(([d,w,t,why,fn]) => { let r; try { r = fn(f, S); } catch (e) { r = false; } if (r === null || d === '이송' && S.flags.fieldEnd === 'call' && !r) return; items.push({ d, w, t, why, ok:!!r }); });
+  if (S.flags.fieldEnd !== 'call') items.push({ d:'소통', w:8, t:'인계 시 임상 추정이 타당함', why:`이 사례의 핵심은 "${S.sc.imp[S.sc.impOk]}"입니다.`, ok:S.impression === S.sc.impOk });
   items.push(...surgeItems(S));
   const max = items.reduce((a,x) => a+x.w, 0), got = items.reduce((a,x) => a+(x.ok?x.w:0), 0);
   const pen = S.errs.reduce((a,e) => a + ({ crit:10, warn:4, tech:1.5 }[e.sev]||0), 0), crit = S.errs.filter(e => e.sev === 'crit').length;
-  const pct = clamp(Math.round(got/max*100 - Math.min(pen, 45)), 0, 100);
+  const lost = lostOne(S), avoid = !!lost && preventable(lost);                    // 막을 수 있었던 죽음이면 60점을 넘지 못한다
+  const pct = clamp(Math.round(got/max*100 - Math.min(pen, 45)), 0, avoid ? 59 : 100);
   let g = pct >= 90 ? 'S' : pct >= 75 ? 'A' : pct >= 60 ? 'B' : 'C';
   if (crit >= 1 && g === 'S') g = 'A'; if ((crit >= 2 || S.flags.badHosp) && 'SA'.includes(g)) g = 'B';
   const dom = {}; items.forEach(x => { dom[x.d] = dom[x.d] || [0,0]; dom[x.d][1] += x.w; if (x.ok) dom[x.d][0] += x.w; });
-  const st = S.pts.filter(p => !p.hidden).map(p => p.gone ? '추가 구급대 인계' : p.ar ? '심정지 지속, 소생술 중 인계' : p.arHist ? '자발순환 회복 상태로 인계' : p.v.sbp < 85 && !p.neo ? '쇼크 상태로 인계' : p.v.gcs < 13 && !p.neo ? '의식저하 상태로 인계' : '비교적 안정된 상태로 인계');
-  return { items, pct, g, pen, crit, dom, st };
+  const st = S.pts.filter(p => !p.hidden).map(p => p.out && p.out.k !== 'live' ? p.out.t : p.gone ? '추가 구급대 인계' : p.ar ? '심정지 지속, 소생술 중 인계' : p.arHist ? '자발순환 회복 상태로 인계' : p.v.sbp < 85 && !p.neo ? '쇼크 상태로 인계' : p.v.gcs < 13 && !p.neo ? '의식저하 상태로 인계' : '비교적 안정된 상태로 인계');
+  return { items, pct, g, pen, crit, dom, st, lost:lost ? { n:lost.name, avoid } : null };
 }
 
 /* =====================================================================
@@ -3020,7 +3107,8 @@ const ACH=[
   ['t1','tag','침착한 분류','분류 점수 1,000점을 넘깁니다',()=>[Math.max(triBest().e||0,triBest().p||0),1000]], ['t2','tag','재난 현장의 눈','분류 점수 3,000점을 넘깁니다',()=>[Math.max(triBest().e||0,triBest().p||0),3000]], ['duel','people','한 판 승부','친구의 도전장을 이깁니다',()=>[FLAG().duel?1:0,1]],
   ['c30','calc','손이 빠른 계산','계산 문제 30개를 맞힙니다',()=>[TOT().calck||0,30]], ['q100','exam','백 문제','시험 문제 100개를 풉니다',()=>[TOT().quiz||0,100]], ['mock','rec','합격선 돌파','모의고사에서 합격 기준을 넘깁니다',()=>[FLAG().mock?1:0,1]], ['w100','cards','용어 수집가','용어 카드 100장을 넘깁니다',()=>[TOT().card||0,100]],
   ['mail','heart','그 뒤의 이야기','환자 소식 5통을 읽습니다',()=>[TOT().mail||0,5]], ['base','home','우리 본부','본부를 3단계로 키웁니다',()=>[(+SHOP().base||0)+1,3]] ];
-function checkAch(){ const A=sub2('ach'), N=ACH.filter(a=>{ if (A[a[0]]) return false; const [c,g]=a[4](); return c>=g; }); if (!N.length) return; N.forEach(a=>{ A[a[0]]=dayNo(); Profile.coins+=50; }); saveProfile(); snack(`<span class="acm">${ic(N[0][1],22)}</span><span><b>업적: ${N[0][2]}</b>${N.length>1?` 외 ${N.length-1}개`:''} · +${N.length*50} 코인</span>`,'good'); Snd.play('good'); }
+function checkAch(){ const A=sub2('ach'), N=ACH.filter(a=>{ if (A[a[0]]) return false; const [c,g]=a[4](); return c>=g; }); if (!N.length) return; N.forEach(a=>{ A[a[0]]=dayNo(); Profile.coins+=50; }); saveProfile(); if (endSim.pts&&endSim.pts.some(p=>p.out&&p.out.k==='dead')&&!$('deb').classList.contains('hide')) return;   // 환자를 잃은 화면에서는 축하하지 않는다
+  snack(`<span class="acm">${ic(N[0][1],22)}</span><span><b>업적: ${N[0][2]}</b>${N.length>1?` 외 ${N.length-1}개`:''} · +${N.length*50} 코인</span>`,'good'); Snd.play('good'); }
 const achGrid=n=>{ const A=sub2('ach'), L=ACH.map(a=>[a,!!A[a[0]],a[4]()]).sort((x,y)=>y[1]-x[1]||y[2][0]/y[2][1]-x[2][0]/x[2][1]); return `<div class="achs">${L.slice(0,n||99).map(([a,on,[c,g]])=>`<div class="ach ${on?'on':''}"><span>${ic(a[1],26)}</span><b>${a[2]}</b><small>${on?a[3]:g>1?`${won(Math.min(c,g))} / ${won(g)}`:a[3]}</small></div>`).join('')}</div>`; };
 const achSheet=()=>openSheet(`업적 ${Object.keys(sub2('ach')).length} / ${ACH.length}`, `<div class="achl">${ACH.map(a=>{ const on=!!sub2('ach')[a[0]], [c,g]=a[4](); return `<div class="${on?'on':''}"><span>${ic(a[1],24)}</span><span><b>${a[2]}</b><small>${a[3]}</small>${on?'':`<i><u style="width:${Math.min(100,c/g*100)}%"></u></i>`}</span><em>${on?'달성':`${won(Math.min(c,g))}/${won(g)}`}</em></div>`; }).join('')}</div>`);
 
@@ -3064,7 +3152,7 @@ const intMap=(o,mx)=>{ const r={}; Object.entries(obj(o)).slice(0,600).forEach((
 function fixMeta(v){
   const L={}; Object.entries(obj(v.log)).forEach(([d,x])=>{ if (/^\d{5}$/.test(d)&&x&&typeof x==='object') { L[d]=intMap(x); if (Array.isArray(x.m)) L[d].m=x.m.filter(k=>MSN[k]); else delete L[d].m; } }); v.log=L; const s=intMap(v.st,99999); s.fz=Math.min(2,s.fz||0); v.st=s; v.tot=intMap(v.tot); v.fl=intMap(v.fl,1); v.ach=intMap(v.ach,99999); v.tri=intMap(v.tri,99999); v.fu=intMap(v.fu,2);
   const h=obj(v.hunt), D={}; Object.entries(obj(h.day)).forEach(([k,x])=>{ if (/^\d{5}[ep]$/.test(k)&&x&&Array.isArray(x.t)) D[k]=x; }); v.hunt={ got:intMap(h.got,3), day:D, cur:h.cur&&typeof h.cur==='object'?h.cur:undefined };
-  const S0=obj(v.shop); v.shop={ ...S0, own:intMap(S0.own,1), base:clamp(Math.round(+S0.base||0),0,BASES.length-1) }; v.mail=(Array.isArray(v.mail)?v.mail:[]).filter(m=>m&&CASES.some(c=>c.id===m.id)&&Number.isFinite(+m.d)).slice(0,30); const B={}; Object.entries(obj(v.box)).slice(0,900).forEach(([k,x])=>{ if (Array.isArray(x)) B[k]=[clamp(+x[0]||0,0,5),+x[1]||0]; }); v.box=B; v.goal=[10,20,30,50].includes(+v.goal)?+v.goal:10; const dd=obj(v.dday); v.dday={}; ['e','p'].forEach(k=>{ if (/^\d{4}-\d{2}-\d{2}$/.test(dd[k]||'')) v.dday[k]=dd[k]; });
+  const S0=obj(v.shop); v.shop={ ...S0, own:intMap(S0.own,1), base:clamp(Math.round(+S0.base||0),0,BASES.length-1) }; v.mail=(Array.isArray(v.mail)?v.mail:[]).filter(m=>m&&CASES.some(c=>c.id===m.id)&&Number.isFinite(+m.d)).map(m=>({ id:m.id, g:m.g?1:0, x:[1,2].includes(m.x)?m.x:0, d:+m.d, r:m.r?1:0 })).slice(0,30); const B={}; Object.entries(obj(v.box)).slice(0,900).forEach(([k,x])=>{ if (Array.isArray(x)) B[k]=[clamp(+x[0]||0,0,5),+x[1]||0]; }); v.box=B; v.goal=[10,20,30,50].includes(+v.goal)?+v.goal:10; const dd=obj(v.dday); v.dday={}; ['e','p'].forEach(k=>{ if (/^\d{4}-\d{2}-\d{2}$/.test(dd[k]||'')) v.dday[k]=dd[k]; });
   const Q={}; Object.entries(obj(v.stat)).forEach(([k,x])=>{ if (CASES.some(c=>c.id===k)&&x&&+x.n>0) Q[k]={ n:Math.round(+x.n), w:Math.min(+x.w||0,+x.n), s:clamp(+x.s||0,0,+x.n*100), b:clamp(Math.round(+x.b||0),0,100), lm:(Array.isArray(x.lm)?x.lm:[]).filter(t=>typeof t==='string').slice(0,8) }; }); v.stat=Q; const N={}; Object.entries(obj(v.miss)).slice(0,120).forEach(([k,x])=>{ if (x&&CASES.some(c=>c.id===x.c)) N[k]={ n:Math.max(0,+x.n||0), k:Math.max(0,+x.k||0), c:x.c, d:+x.d||0 }; }); v.miss=N; v.crew=intMap(v.crew,99999); v.fav=[...new Set((Array.isArray(v.fav)?v.fav:[]).filter(i=>typeof i==='string'&&/^(EF-\d\d|PT-[a-z]+)$/.test(i)))].slice(0,60);
   v.runs=(Array.isArray(v.runs)?v.runs:[]).filter(r=>r&&CASES.some(c=>c.id===r.c)&&DIFFS[r.f]).map(r=>({ c:r.c, f:r.f, g:'SABCF'.includes(r.g)&&r.g?String(r.g)[0]:'C', l:+r.l===2?2:1, ...Object.fromEntries(['p','ta','tt','td','te','d'].map(k=>[k,Math.max(0,Math.round(+r[k]||0))])) })).slice(-80);
   v.mock=obj(v.mock); if (v.seen&&typeof v.seen!=='object') delete v.seen; }
@@ -3168,11 +3256,15 @@ const MAIL={
  'EF-19':['조○○ 님의 딸','어머니가 푹 주무신 줄만 알았어요. 지금은 옛날 얘기도 하세요. 아버지 드리던 패치를 파스인 줄 알고 붙이셨대요. 남은 건 약국에 반납했어요.','숨이 너무 약해서 관을 넣고 하루를 보냈어요. 몸에 패치가 한 장 더 있었대요. 끝까지 찾아 달라고 말할걸 그랬어요.','마약성 진통제에 눌린 숨은 먼저 불어 넣어 줍니다. 붙은 약을 모두 떼고 피부를 닦습니다.'],
  'EF-20':['요양보호사','중환자실에서 항생제를 일찍 맞으셨대요. 오늘 전화로 제 이름을 부르셨어요. 페니실린 알레르기도 잘 전해졌다고 합니다.','아직 의식이 또렷하지 않으세요. 열만 재고 숨이 빠른 건 못 봤어요. 다음엔 더 일찍 부르겠습니다.','감염이 의심되는데 숨이 빠르고 혈압이 낮고 의식이 처지면 패혈증입니다. 병원에 먼저 알립니다.'] };
 const mailNew=()=>dept()==='pt'?[]:(Array.isArray(Profile.v2.mail)?Profile.v2.mail:[]).filter(m=>!m.r&&m.d<dayNo()&&MAIL[m.id]);
-function mailPush(id, grade){ const v=Profile.v2; if (!MAIL[id]) return; v.mail=(Array.isArray(v.mail)?v.mail:[]).filter(m=>m.id!==id||m.r&&m.d>dayNo()-7); if (v.mail.some(m=>m.id===id)) return; v.mail.unshift({ id, g:/^[SAB]$/.test(grade)?1:0, d:dayNo(), r:0 }); v.mail=v.mail.slice(0,30); }
-function mailCard(){ const L=mailNew(); if (!L.length) return ''; const c=CASES.find(x=>x.id===L[0].id); return `<button class="mailc" data-pl="mail:${c.id}"><span class="av">${caseFace(c)}</span><span><b>병원에서 소식이 왔습니다</b><small>${MAIL[c.id][0]}${L.length>1?` 외 ${L.length-1}통`:''}</small></span><em>${L.length}</em></button>`; }
-function mailSheet(id){ const v=Profile.v2, m=(v.mail||[]).find(x=>x.id===id&&x.d<dayNo()), c=CASES.find(x=>x.id===id), M=MAIL[id]; if (!m||!c||!M) return; const first=!m.r; m.r=1; if (first) { Profile.coins+=20; mark('mail',1); saveProfile(); }
-  openSheet('환자 소식', `<div class="letter ${m.g?'':'sad'}"><div class="lh"><span class="av">${caseFace(c)}</span><span><b>${M[0]}</b><small>${c.title}</small></span></div><p>${M[m.g?1:2]}</p></div><div class="tipx"><b>기억할 점</b><p>${M[3]}</p></div>${first?'<p class="gain"><span class="coin">+20 코인</span></p>':''}${m.g?'':`<button class="btn pri" data-start0="${id}">다시 출동해 보기</button>`}<button class="btn dark" data-x="1">닫기</button>`, x=>{ if (x.closest('[data-start0]')) { closeSheet(); brief(id); } }); if (tab==='cases') renderHome(true); }
-const mailAll=()=>{ const L=(Profile.v2.mail||[]).filter(m=>m.r&&MAIL[m.id]); return L.length?`<div class="sec"><h2>받은 소식</h2><b>${L.length}통</b></div><div class="list">${L.slice(0,8).map(m=>{ const c=CASES.find(x=>x.id===m.id); return `<button data-pl="mail:${m.id}"><span class="av" style="width:44px;height:44px">${caseFace(c)}</span><span style="flex:1;text-align:left"><b style="font-weight:800">${MAIL[m.id][0]}</b><br><span class="mut sm">${c.title}</span></span>${ic('next',18)}</button>`; }).join('')}</div>`:''; };
+// 잃은 환자의 가족이 보내는 소식. m.x : 1 최선을 다했지만 잃음, 2 막을 수 있었던 죽음
+const famOf=id=>MAIL[id][0].includes('님')?MAIL[id][0].split(' 님')[0]+' 님의 가족':MAIL[id][0].includes('아이')?'아이의 가족':'환자의 가족';
+const LOST_L={ 1:'어제 병원에서 떠나셨습니다. 쓰러진 뒤부터 병원에 도착할 때까지 쉬지 않고 애써 주셨다고 들었습니다. 마지막까지 곁에 있어 주셔서 고맙습니다.', 2:'어제 떠나셨습니다. 아직 믿기지 않습니다. 그때 무슨 일이 있었는지, 조금 더 빨리 할 수 있는 일이 있었는지 자꾸 생각하게 됩니다.' };
+const mailWho=m=>m.x?famOf(m.id):MAIL[m.id][0];
+function mailPush(id, grade, lost, p){ const v=Profile.v2; if (!MAIL[id]) return; v.mail=(Array.isArray(v.mail)?v.mail:[]).filter(m=>m.id!==id||m.r&&m.d>dayNo()-7); if (v.mail.some(m=>m.id===id)) return; v.mail.unshift({ id, g:!lost&&/^[SAB]$/.test(grade)&&!(p&&p.out&&p.out.k==='crit')?1:0, x:lost?(/^[SAB]$/.test(grade)?1:2):0, d:dayNo(), r:0 }); v.mail=v.mail.slice(0,30); }
+function mailCard(){ const L=mailNew(); if (!L.length) return ''; const c=CASES.find(x=>x.id===L[0].id); return `<button class="mailc" data-pl="mail:${c.id}"><span class="av">${caseFace(c)}</span><span><b>병원에서 소식이 왔습니다</b><small>${mailWho(L[0])}${L.length>1?` 외 ${L.length-1}통`:''}</small></span><em>${L.length}</em></button>`; }
+function mailSheet(id){ const v=Profile.v2, m=(v.mail||[]).find(x=>x.id===id&&x.d<dayNo()), c=CASES.find(x=>x.id===id), M=MAIL[id]; if (!m||!c||!M) return; const first=!m.r; m.r=1; if (first) { Profile.coins+=m.x?0:20; mark('mail',1); saveProfile(); }
+  openSheet('환자 소식', `<div class="letter ${m.g?'':'sad'}"><div class="lh"><span class="av">${caseFace(c)}</span><span><b>${mailWho(m)}</b><small>${c.title}</small></span></div><p>${m.x?LOST_L[m.x]||LOST_L[1]:M[m.g?1:2]}</p></div><div class="tipx"><b>기억할 점</b><p>${M[3]}</p></div>${first&&!m.x?'<p class="gain"><span class="coin">+20 코인</span></p>':''}${m.g?'':`<button class="btn pri" data-start0="${id}">다시 출동해 보기</button>`}<button class="btn dark" data-x="1">닫기</button>`, x=>{ if (x.closest('[data-start0]')) { closeSheet(); brief(id); } }); if (tab==='cases') renderHome(true); }
+const mailAll=()=>{ const L=(Profile.v2.mail||[]).filter(m=>m.r&&MAIL[m.id]); return L.length?`<div class="sec"><h2>받은 소식</h2><b>${L.length}통</b></div><div class="list">${L.slice(0,8).map(m=>{ const c=CASES.find(x=>x.id===m.id); return `<button data-pl="mail:${m.id}"><span class="av" style="width:44px;height:44px">${caseFace(c)}</span><span style="flex:1;text-align:left"><b style="font-weight:800">${mailWho(m)}</b><br><span class="mut sm">${c.title}</span></span>${ic('next',18)}</button>`; }).join('')}</div>`:''; };
 
 /* --- 물리치료 재진 : 치료한 환자가 두 번 다시 온다 --- */
 const FU={
@@ -3362,6 +3454,18 @@ function skillPage(){
 Object.assign(STUDY, { skill:() => skillPage(), dcalc:() => calcPage(), up:v => { const [id,d] = v.split('/'); goUp(id, d); } });
 function goUp(id, d){ PL.k = ''; Profile.settings.diff = d; saveProfile(); tab = 'cases'; renderHome(); brief(id); }
 
+/* --- 환자에게 일어난 일 : 인계한 뒤 살았는지, 왜 그렇게 되었는지 --- */
+const OUTN = { live:'살아서 치료 중', crit:'위중한 상태', dead:'사망' };
+function outHtml(R){
+  const L = S.pts.filter(p => p.out && !p.hidden); if (!L.length) return '';
+  const one = p => { const a = p.ar || p.arHist, d = p.out.k === 'dead', w = d && preventable(p) ? whyLost(p) : null, row = (k,v) => `<li><span>${k}</span><b>${v}</b></li>`;
+    const tl = a ? `<ul class="arl">${p.def.arrest ? '' : row('심정지', mmss(a.t0))}${a.seenAt !== undefined ? row('심정지 확인', mmss(a.seenAt)) : row('심정지 확인', '하지 못함')}${row('가슴압박 시작', a.cprAt ? mmss(a.cprAt) : '없음')}${a.shocks ? row('첫 제세동', `${mmss(a.shockAt)} · 모두 ${a.shocks}회`) : a.r0 === 'VF' ? row('제세동', '없음') : ''}${a.epi.length ? row('에피네프린', a.epi.length + '회') : ''}${p.arHist ? row('맥박 회복', mmss(p.roscAt) + (p.ar ? ' 뒤 다시 멈춤' : a.again ? ' (다시 멈춘 뒤)' : '')) : ''}${row('압박이 없거나 약했던 시간', mmss(a.noflow))}</ul>` : '';
+    const well = R.pct >= 75 && !S.errs.some(e => e.sev === 'crit');
+    const note = !d ? '' : w ? `<p>${w[0]} ${w[1]}</p>` : well && a ? '<p><b>처치가 잘못되어 잃은 것은 아닙니다.</b> 병원 밖에서 심장이 멈춘 사람 가운데 살아서 퇴원하는 사람은 100명 중 9~10명입니다. 잘해도 잃는 환자가 있습니다.</p>' : well && (p.lossNow||0) > .2 ? '<p><b>몸속에서 나는 피는 현장에서 멈출 수 없습니다.</b> 구급대가 할 수 있는 일은 현장 시간을 줄이고 수술할 수 있는 병원으로 곧장 가는 것입니다. 잘해도 잃는 환자가 있습니다.</p>' : a ? '<p>심장이 멈춘 뒤에는 압박과 제세동이 빠를수록, 끊기지 않을수록 살아날 가능성이 커집니다. 아래 놓친 것부터 확인하세요.</p>' : '<p>인계할 때 이미 위험한 상태였습니다. 아래 놓친 것부터 확인하세요.</p>';
+    return `<div class="outp ${p.out.k}"><p class="oh"><b>${esc(p.name)}</b><em>${OUTN[p.out.k]}</em></p><p>${esc(p.out.t)}</p>${tl}${note}</div>`; };
+  return `<section class="outc"><h2>환자에게 일어난 일</h2>${L.map(one).join('')}<p class="mut sm">병원에서의 결과는 인계할 때 상태로 계산한 교육용 결과입니다. 실제 환자의 예후를 예측하지 않습니다.</p></section>`;
+}
+
 /* ===== 앱처럼 설치, 오프라인, 오류 복구 ===== */
 const Pwa={ ev:null, on:false,
   alone:()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,
@@ -3415,13 +3519,13 @@ const HOWTO=[
   ['처치하기','버튼을 누르면 그만큼 시간이 흐릅니다. 동료에게 맡기면 여러 일을 함께 할 수 있습니다. 약은 용량을 직접 적어야 들어갑니다.'],
   ['다시 보기','처치가 들었는지 다시 재고 "이전과 비교"로 확인합니다. 산소를 줘도 기도가 막혀 있거나 숨을 쉬지 못하면 산소포화도가 오르지 않습니다.'],
   ['이송하기','환자에게 맞는 병원을 고르고, 필요하면 의료지도를 받고, 병원에 미리 알립니다. 가는 길에도 상태가 바뀝니다.'],
-  ['인계하기','무슨 일이 있었고, 무엇을 찾았고, 어떻게 했는지 전합니다. 결과 화면에서 잘한 점, 놓친 점, 환자에게 준 영향을 볼 수 있습니다.']];
+  ['인계하기','무슨 일이 있었고, 무엇을 찾았고, 어떻게 했는지 전합니다. 결과 화면에서 환자가 살았는지, 잘한 점과 놓친 점은 무엇인지 볼 수 있습니다. 환자는 사망할 수 있고, 잘해도 잃는 환자가 있습니다.']];
 function howSheet(){ const pt=dept()==='pt', L=pt?[['환자 고르기','의뢰서를 읽고 치료실로 들어갑니다. 의뢰서의 진단이 늘 맞는 것은 아닙니다.'],['묻고 검사하기','질문과 검사는 횟수가 정해져 있습니다. 진단을 가르는 것부터 고르세요.'],['판단하고 치료하기','진단, 목표, 치료를 고릅니다. 하면 안 되는 치료를 골라도 막지 않고 결과로 보여 줍니다.'],['돌아보기','결과 화면에서 이유를 읽고, 며칠 뒤 재진 환자로 다시 만납니다.']]:HOWTO;
   openSheet('사용 방법',`<ol class="insw">${L.map(([h,t],i)=>`<li><b class="n">${i+1}</b><span><b>${h}</b><br>${t}</span></li>`).join('')}</ol>${pt?'':'<p><b>화면 보는 법</b><br>위쪽 모니터를 누르면 크게 볼 수 있고, 시계를 누르면 단계마다 걸린 시간이 나옵니다. 1x에서 10x까지 시간을 빠르게 돌릴 수 있으며, 기록 버튼에서 환자, 재평가, 동료, 계산기를 봅니다.</p>'}<p class="fb i">교육용 모의 훈련입니다. 실제 환자의 진단과 처치를 대신하지 않고, 자격이나 면허, 실력을 인증하지도 않습니다. 실제 업무는 법령과 소속 기관의 지침, 의료지도를 따르세요.</p><button class="btn dark" data-x="1">확인</button>`); }
 
 /* --- 업데이트 기록 --- */
 const LOG=[
-  ['3.0','2026년 12월 25일',['초급 행동 설명, 처치 전후 비교, 큰 환자 모니터, 단계별 시간','약물 계산기, 돌발 상황 10가지, 동료 숙련도, 내 실력 기록','새 사건 5개, 환자 소식, 물리치료 재진','오늘의 추리, 환자 분류, 계산 연습, 문제 만들어 보내기','모의고사, 약점, 핵심 노트, 용어 카드와 사전, 시험일','연속 학습, 할 일, 업적, 상점, 우리 본부','앱으로 설치, 인터넷 없이 훈련, 기록 파일, 즐겨찾기, 제보, 이용약관']],
+  ['3.0','2026년 12월 25일',['심정지 뒤 회복과 사망, 소생술 종료 문의, 인계한 뒤 환자의 결과','초급 행동 설명, 처치 전후 비교, 큰 환자 모니터, 단계별 시간','약물 계산기, 돌발 상황 10가지, 동료 숙련도, 내 실력 기록','새 사건 5개, 환자 소식, 물리치료 재진','오늘의 추리, 환자 분류, 계산 연습, 문제 만들어 보내기','모의고사, 약점, 핵심 노트, 용어 카드와 사전, 시험일','연속 학습, 할 일, 업적, 상점, 우리 본부','앱으로 설치, 인터넷 없이 훈련, 기록 파일, 즐겨찾기, 제보, 이용약관']],
   ['2.2','2026년 12월 25일',['물리치료과 환자 15명과 문제','주간 리그와 친구, 프로필 사진, 쿠폰','새 캐릭터와 나이에 맞는 환자 그림, 시간 1x에서 10x','첫 화면과 설정']],
   ['2.0','2026년 12월 25일',['처음부터 다시 만든 버전','사건 15개, 1급과 2급, 시험 문제, 자동 저장, Google 로그인']]];
 const logSheet=()=>openSheet('업데이트 기록',LOG.map(([v,d,L])=>`<section class="set"><h3>${v} <span class="mut sm">${d}</span></h3><ul class="logu">${L.map(x=>`<li>${x}</li>`).join('')}</ul></section>`).join('')+'<button class="btn dark" data-x="1">확인</button>');
@@ -3557,7 +3661,7 @@ function aboutHTML(){
   <h2>근거 자료</h2><ul>${Object.entries(SRC).map(([k,s])=>`<li>${esc(s)}${SRCURL[k]?` <a href="${SRCURL[k]}" target="_blank" rel="noopener">원문</a>`:''}</li>`).join('')}</ul>
   <li>쇼크방지용 하의는 별표 14에 있어 넣었지만 최근 지침의 적응증과 효과 크기는 검토가 필요합니다.</li><li>TCCC는 미군 전술 환경 지침입니다. 국내 민간 구급대가 그대로 적용하는 기준이 아닙니다. PHTLS는 2차 자료로 확인했고 원서와 대조하지 못했습니다.</li><h2>저장과 개인정보</h2><p>닉네임, 캐릭터, 점수, 훈련 기록, 설정, 시험 풀이, 진행 중인 훈련을 이 기기에 저장합니다. 로그인하면 같은 내용을 계정에도 저장합니다. 로그인하지 않아도 모든 훈련을 할 수 있습니다. 위치는 받지 않습니다. 내 정보 화면에서 언제든 모두 지울 수 있습니다.</p><h2>안내</h2><p>${RECOG}</p></div>`;
 }
-const SRCURL={ KDCA:'https://health.kdca.go.kr/healthinfo/biz/health/ntcnInfo/healthSourc/thtimtCntnts/thtimtCntntsView.do?thtimt_cntnts_sn=122', MSD:'https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/carbon-monoxide-poisoning', FTN:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=73897c38-e4ec-40bc-9f41-3359ee23a5a8', SEP:'https://medicine.arizona.edu/sites/default/files/2026-01/Sepsis_1.5.26.pdf', TCCC:'https://www.naemt.org/docs/default-source/tccc/tccc-guidelines-_-updated-may-2026.pdf', PHTLS:'https://mundeninteractive.com/downloads/Paramedic_Trauma_PHTLS_2025_Study_Guide.pdf', L14:'https://www.law.go.kr/LSW/flDownload.do?bylClsCd=110201&flSeq=167218665', L42:'https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1028194737', K25:'https://www.kdca.go.kr/injury/biz/injury/recsroom/ruleNdManual/ruleNdManualView.do?no=213', AHA:'https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-ACLS-CA-LngDscrp-250725-Ed.pdf?sc_lang=en', JEXT:'https://health.kr/drug/2017121500011', NTG:'https://health.kr/drug/A11ABBBBB1698', NJ:'https://www.nj.gov/health/ems/documents/NEWJERSEYEMSCLINICALPRACTICEPROTOCOLS_GUIDELINES_FINAL8.21.2025v1.pdf' };
+const SRCURL={ OHCA:'https://www.kdca.go.kr/bbs/kdca/42/313670/artclView.do', TOR:'https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Algorithms/Algorithm-ALS-Termination-of-Resusc-250514.pdf?sc_lang=en', KDCA:'https://health.kdca.go.kr/healthinfo/biz/health/ntcnInfo/healthSourc/thtimtCntnts/thtimtCntntsView.do?thtimt_cntnts_sn=122', MSD:'https://www.msdmanuals.com/professional/injuries-poisoning/poisoning/carbon-monoxide-poisoning', FTN:'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=73897c38-e4ec-40bc-9f41-3359ee23a5a8', SEP:'https://medicine.arizona.edu/sites/default/files/2026-01/Sepsis_1.5.26.pdf', TCCC:'https://www.naemt.org/docs/default-source/tccc/tccc-guidelines-_-updated-may-2026.pdf', PHTLS:'https://mundeninteractive.com/downloads/Paramedic_Trauma_PHTLS_2025_Study_Guide.pdf', L14:'https://www.law.go.kr/LSW/flDownload.do?bylClsCd=110201&flSeq=167218665', L42:'https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1028194737', K25:'https://www.kdca.go.kr/injury/biz/injury/recsroom/ruleNdManual/ruleNdManualView.do?no=213', AHA:'https://cpr.heart.org/-/media/CPR-Files/CPR-Guidelines-Files/2025-Accessible/Algorithm-ACLS-CA-LngDscrp-250725-Ed.pdf?sc_lang=en', JEXT:'https://health.kr/drug/2017121500011', NTG:'https://health.kr/drug/A11ABBBBB1698', NJ:'https://www.nj.gov/health/ems/documents/NEWJERSEYEMSCLINICALPRACTICEPROTOCOLS_GUIDELINES_FINAL8.21.2025v1.pdf' };
 
 
 /* --- 국가시험 --- */
@@ -3614,9 +3718,9 @@ function draw(force){
   drawCrew(); drawActs(force); drawBM(p);
 }
 function drawVit(p){
-  const f=k=>{ const x=liveVal(p,k); return x?{ v:x.v, s:x.live?'실시간':mmss(x.t)+' 측정' }:{ v:'--', s:'' }; }, h=f('hr'), o=f('spo2'), r=f('rr'), e=f('etco2'), T=[];
+  const f=k=>{ const x=liveVal(p,k); return x?{ v:x.v, s:x.live?'실시간':mmss(x.t)+(innerWidth<350?'':' 측정') }:{ v:'--', s:'' }; }, h=f('hr'), o=f('spo2'), r=f('rr'), e=f('etco2'), T=[];
   const cell=(c,n,v,s,al,k)=>`<span class="vc ${c}${al?' al':''}${v==='--'?' un':''}"><small>${n}${k?arrowOf(p,k):''}</small><b style="${n==='혈압'?(String(v).length>6?'font-size:20px;letter-spacing:-1px':''):String(v).length>3?'font-size:13px;letter-spacing:-.5px;line-height:1.9':''}">${v}</b><i>${s}</i></span>`;
-  T.push(cell('hr','맥박',h.v,p.ar&&p.mon.ecg?({VF:'VF 의심',ASY:'무수축',PEA:'무맥성'}[p.ar.rhythm]):h.s,h.v!=='--'&&(h.v>130||h.v<45),'hr'),cell('sp','SpO₂',o.v,o.s,typeof o.v==='number'&&o.v<90&&!p.neo,'spo2'),cell('bp','혈압',bpText(p),p.m.sbp?mmss(p.m.sbp.t)+' 측정':'',p.m.sbp&&p.m.sbp.v<90,'sbp'),cell('co','호흡',r.v,'',r.v!=='--'&&(r.v>32||r.v<9)&&!p.neo,'rr'),cell('co','EtCO₂',e.v,''),p.m.glu?cell('gc','혈당',p.m.glu.v<20?'Low':p.m.glu.v,p.m.gcs?'GCS '+p.m.gcs.g:'',p.m.glu.v<60):cell('gc','GCS',p.m.gcs?p.m.gcs.g:'--',p.m.temp?p.m.temp.v+'℃':'',p.m.gcs&&p.m.gcs.g<9)); setH('vit',T.join(''));
+  T.push(cell('hr','맥박',h.v,p.ar&&p.mon.ecg?({VF:'VF 의심',ASY:'무수축',PEA:'무맥성'}[p.ar.rhythm]):h.s,h.v!=='--'&&(h.v>130||h.v<45),'hr'),cell('sp','SpO₂',o.v,o.s,typeof o.v==='number'&&o.v<90&&!p.neo,'spo2'),cell('bp','혈압',bpText(p),p.m.sbp?mmss(p.m.sbp.t)+(innerWidth<350?'':' 측정'):'',p.m.sbp&&p.m.sbp.v<90,'sbp'),cell('co','호흡',r.v,'',r.v!=='--'&&(r.v>32||r.v<9)&&!p.neo,'rr'),cell('co','EtCO₂',e.v,''),p.m.glu?cell('gc','혈당',p.m.glu.v<20?'Low':p.m.glu.v,p.m.gcs?'GCS '+p.m.gcs.g:'',p.m.glu.v<60):cell('gc','GCS',p.m.gcs?p.m.gcs.g:'--',p.m.temp?p.m.temp.v+'℃':'',p.m.gcs&&p.m.gcs.g<9)); setH('vit',T.join(''));
 }
 let meFace='';
 function drawCrew(){ setH('crew', Object.values(S.actors).map(x=>{ const t=x.task, h=x.hold, drv=x.id==='park'&&S.trans; return `<button data-crew="${x.id}" class="${who===x.id?'on':''}" aria-pressed="${who===x.id}"><span class="av">${x.id==='me'?(meFace=meFace||myFace()):crewFace(x.id)}</span><span><b>${x.name}</b><span>${t?ACT[t.id].nm:h?{cpr:'가슴압박 중',bvm:'환기 중'}[h.k]:drv?'운전 중':who===x.id?'행동 선택':'대기'}</span></span>${t?`<u class="pg" style="width:${Math.round(t.t/t.dur*20)*5}%"></u>`:''}</button>`; }).join('')); }
@@ -3642,6 +3746,7 @@ function nextHint(){
   if (p.neo) T.push(['neo_dry','바로 닦고 보온하며 자극하세요.'],['bvm','심박 100회 미만이면 환기하세요.']), p.done.neo_apgar||T.push(['neo_apgar','심박과 호흡을 확인하세요.']), p.orders.cord&&T.push(['cord','두 겸자 사이에서 탯줄을 자르세요.']), T.push(['neo_skin','어머니와 피부를 맞대고 보온하세요.']);
   if (!p.done.avpu) T.push(['avpu','환자 의식을 확인하세요.']);
   if (p.ar&&!p.ar.seen) T.push(['pulsebr','호흡과 맥박을 동시에 확인하세요.']);
+  if (p.ar&&canStop(p)) T.push(['medctl','20분 넘게 무수축입니다. 소생술을 계속할지 의료지도 의사에게 문의하세요.']);
   if (p.ar&&p.ar.seen) { if (!cprActor(p)) T.push(['cpr','가슴압박을 시작하세요.']); T.push(['aed','자동심장충격기를 붙이세요.']); if (p.c.fb>.3) T.push(['sweep','보이는 이물을 제거하세요.']); T.push(['analyze','리듬을 분석하세요.'],['bvm','BVM으로 환기하세요.']); if (g1) { need('iv'); if (!p.dev.iv) T.push(['iv','정맥로를 확보하세요.']); need('epi'); T.push(['epi','에피네프린을 투여하세요.']); need('adv'); if (!p.dev.ett) T.push(['sga','전문기도기를 삽입하세요.']); } }
   if (p.c.seiz&&!(p.szSafe>S.t-120)) T.push(['safe_sz','경련 중 머리를 보호하고 옆으로 눕히세요.']);
   if (S.sc.trauma&&!p.done.bleed) T.push(['bleed','대량출혈부터 확인하세요.']); if (p.find.bleed&&p.def.limbBleed) T.push(['tq','지혈대를 적용하세요.']); if (p.dev.tq&&p.def.tq2&&p.c.bleedExt>5) T.push(['tq2','피가 계속 납니다. 두 번째 지혈대를 나란히 감으세요.']); if (S.sc.id==='EF-15'&&p.done.circ&&!p.find.pelvis) T.push(['exam','골반을 한 번만 부드럽게 확인하세요.','pelvis']); if (p.find.pelvis) T.push(['binder','골반 고정대를 대전자 높이에 감으세요.']); if (S.sc.tac&&p.dev.tq2&&p.dev.seal&&!p.done.tqcheck) T.push(['tqcheck','지혈을 다시 확인하고 시각을 적으세요.']);
@@ -3695,7 +3800,8 @@ const ASK={
   ecg12:(a,p,go)=>{ const t=p.def.ecg12?(p.def.ecgKey==='inf'?0:p.def.ecgKey==='nl'?2:1):2; quiz('12유도 심전도 판독',[{ pre:`<div class="scroll" tabindex="0">${ecg12SVG(p)}</div>`, q:'가장 맞는 소견은 무엇인가요?', o:[['II, III, aVF의 ST 분절 상승(하벽)',t===0?1:0,'II, III, aVF에서 기준선 대비 ST 분절을 다시 보세요.'],['V1~V4의 ST 분절 상승(전벽)',t===1?1:0,'V1~V4에서 ST 분절을 다시 보세요.'],['뚜렷한 ST 분절 변화 없음',t===2?1:0,'여러 유도에서 기준선보다 올라간 ST 분절이 있습니다.']] }],r=>go({ v:!r })); },
   clear:(a,p,go)=>openSheet('리듬 분석', `<div class="fb i"><b>"분석 중입니다. 환자에게서 떨어지세요."</b></div><p>환자에게 닿은 사람이 없는지, 산소가 가까이 흐르지 않는지 눈으로 확인하세요.</p><button class="btn pri" data-ok="1">모두 물러나세요!</button>`, e=>{ if (e.closest('[data-ok]')) go(); }),
   cpr:(a,p,go)=>{ let T=[]; openSheet('가슴압박', `<p>빨간 판을 분당 100~120회 속도로 15번 누르세요. 평균 속도가 압박의 질에 반영됩니다.</p><button class="tap" id="tap">여기를 누르세요</button><p id="cr" class="fb i">0 / 15</p><button class="btn" data-de="1">동료에게 압박 맡기기</button>`, e=>{ if (e.closest('[data-de]')) { closeSheet(); delegate('cpr'); return; } if (!e.closest('#tap')) return; T.push(performance.now()); Snd.tone(300,.05,.05); const n=T.length, r=n>2?Math.round(60000*(n-1)/(T[n-1]-T[0])):0; $('cr').textContent=`${n} / 15${r?` · 분당 ${r}회 ${r<100?'(조금 빠르게)':r>120?'(조금 느리게)':'(좋습니다)'}`:''}`; if (n>=15) go({ q:r>=100&&r<=120?1:r>=90&&r<=135?.88:.7, rate:r }); }); },
-  medctl:(a,p,go)=>{ const ks=Object.keys(ORDERS).filter(k=>k==='cord'?p.def.preg:k==='epi'||k==='adv'?p.ar||p.arHist:k==='vent'?p.dev.sga||p.dev.ett:true), sel=new Set(); const rep=[`${p.age}세 ${p.sex==='M'?'남성':'여성'}`,p.ar?'심정지, 소생술 중':'의식 '+avpu(p),p.m.sbp&&'혈압 '+bpText(p),p.m.spo2&&`SpO₂ ${Math.round(p.v.spo2)}%`,p.m.hr&&'맥박 '+p.m.hr.v,p.m.glu&&'혈당 '+p.m.glu.v,p.find.wheeze&&'천명음',p.find.hives&&'전신 두드러기',p.find.stridor&&'협착음',p.find.ecg12&&'12유도 전송함',p.known.allergy&&'알레르기 확인함',p.known.pde5&&'발기부전 치료제 복용 여부 확인함'].filter(Boolean).join(', ');
+  medctl:(a,p,go)=>{ const ks=Object.keys(ORDERS).filter(k=>k==='stop'?p.ar&&p.ar.seen:k==='cord'?p.def.preg:k==='epi'||k==='adv'?p.ar||p.arHist:k==='vent'?p.dev.sga||p.dev.ett:!(p.ar&&(k==='ntg'||k==='neb'))).sort((x,y)=>(y==='stop')-(x==='stop')), sel=new Set(); const rep=[`${p.age}세 ${p.sex==='M'?'남성':'여성'}`,p.ar?(p.ar.seen?`심정지, 소생술 ${Math.max(1,Math.round((S.t-(p.ar.seen2||p.ar.seenAt))/60))}분째`+(p.ar.rhythm==='ASY'&&(p.mon.ecg||p.dev.aed)?', 무수축':'')+(p.ar.shocks?`, 제세동 ${p.ar.shocks}회`:''):'심정지'):'의식 '+avpu(p),p.m.sbp&&'혈압 '+bpText(p),p.m.spo2&&`SpO₂ ${Math.round(p.v.spo2)}%`,p.m.hr&&'맥박 '+p.m.hr.v,p.m.glu&&'혈당 '+p.m.glu.v,p.find.wheeze&&'천명음',p.find.hives&&'전신 두드러기',p.find.stridor&&'협착음',p.find.ecg12&&'12유도 전송함',p.known.allergy&&'알레르기 확인함',p.known.pde5&&'발기부전 치료제 복용 여부 확인함'].filter(Boolean).join(', ');
+    if (S.grade===2&&p.ar&&p.ar.seen) { const [o2,say2]=ORDERS.stop.f(p); openSheet('의료지도',`<div class="fb i">의사: "${say2}"</div><button class="btn pri" data-ok="1">지시대로 하겠습니다</button>`, e=>{ if (e.closest('[data-ok]')) go({ res:[{ k:'stop', ok:!!o2, say:say2 }] }); }); return; }
     if (S.grade===2) { openSheet('의료지도', `<div class="fb i">의사: "2급 응급구조사시군요. 기도, 산소, 자세, 지혈 같은 기본 처치를 유지하면서 지체하지 말고 이송하세요. 환자 본인 약이 있으면 금기를 확인하고 도와주세요."</div><button class="btn pri" data-ok="1">알겠습니다</button>`, e=>{ if (e.closest('[data-ok]')) go({ res:[] }); }); return; }
     openSheet('의료지도 요청', `<p class="mut sm">지금까지 확인한 정보로 자동 보고합니다. 빠진 정보가 있으면 의사가 되묻습니다.</p><div class="chat" style="height:auto"><div class="me">${esc(rep)}입니다.</div></div><p class="sq">어떤 처치의 지시를 요청할까요?</p><div class="qs">${ks.map(k=>`<button data-o="${k}">${ORDERS[k].n}${p.orders[k]?' (지시받음)':''}</button>`).join('')}</div><button class="btn pri" data-ok="1" disabled id="mk">보고하고 요청하기</button>`, e=>{ const b=e.closest('[data-o]'); if (b) { const k=b.dataset.o; sel.has(k)?sel.delete(k):sel.add(k); b.style.cssText=sel.has(k)?'background:#161c2d;color:#fff':''; $('mk').disabled=!sel.size; } if (e.closest('[data-ok]')) { const R=[...sel].map(k=>{ const [ok,say]=ORDERS[k].f(p); return { k, ok:!!ok, say }; }); openSheet('의사 답변', `<div class="chat" style="height:auto">${R.map(x=>`<div><small>${ORDERS[x.k].n} · ${x.ok?'지시':'보류'}</small>${x.say}</div>`).join('')}</div><button class="btn pri" data-ok="1">지시 내용 복창하고 끊기</button>`, f=>{ if (f.closest('[data-ok]')) go({ res:R }); }); } }); },
   hosp:(a,p,go)=>openSheet('병원 선정', `<p class="mut sm">병원 이름, 역량, 이동시간은 교육용 가상 정보입니다.</p>${S.sc.hosp.map((h,i)=>`<button class="opt" data-v="${i}">${h.n} <span style="float:right">${h.eta}분</span><small>${h.tags.join(' · ')}</small></button>`).join('')}`, e=>{ const b=e.closest('[data-v]'); if (b) go({ i:+b.dataset.v }); }),
@@ -3727,11 +3833,11 @@ function chartSheet(){
 function menuSheet(back){ openSheet(back?'이어서 시작':'일시정지', `${back?`<p style="font-weight:700">${S.sc.title}, ${mmss(S.t)}에서 멈춰 있습니다.</p>`:''}<button class="btn pri" data-x="1">${ic('play',24)}계속하기</button><button class="btn" data-snd="1">설정</button><button class="btn" data-out="1">저장하고 나가기</button><button class="btn" style="color:var(--bad)" data-quit="1">이 출동 포기하기</button><p class="mut sm">포기하면 진행이 지워지고 점수는 없습니다. 재현 번호 ${S.seed}</p>`, e=>{ if (e.closest('[data-snd]')) return settingsSheet(back); const q=e.closest('[data-quit]'), o=e.closest('[data-out]'); if (q||o) { if (o) saveRun(true); else clearRun(); cancelAnimationFrame(raf); closeSheet(); S=null; popQ=[]; popOn=false; tab='cases'; renderHome(); } }); S.paused=false; }
 
 /* --- 임무 실패 --- */
-function logRun(o){ const was=Profile.completedCases[S.sc.id], fail=Profile.historyLogs.some(h=>h.title===S.sc.title&&h.grade==='F'); if (o.grade!=='F'&&fail) FLAG().again=1; void was; mark(o.grade==='F'&&!o.xp?'try':'case',1); if (o.xp) DLOG().x=(DLOG().x||0)+o.xp; mailPush(S.sc.id,o.grade); Profile.historyLogs.unshift({ time:mmss(S.t), date:new Date().toLocaleDateString('ko-KR'), at:Date.now(), title:S.sc.title, mode:`${S.grade}급 ${S.D.label}`, seed:S.seed, ...o }); Profile.historyLogs=Profile.historyLogs.slice(0,100); }
+function logRun(o){ const was=Profile.completedCases[S.sc.id], fail=Profile.historyLogs.some(h=>h.title===S.sc.title&&h.grade==='F'); if (o.grade!=='F'&&fail) FLAG().again=1; void was; mark(o.grade==='F'&&!o.xp?'try':'case',1); if (o.xp) DLOG().x=(DLOG().x||0)+o.xp; mailPush(S.sc.id,o.grade,o.lost,S.pts[S.sc.focus||0]); Profile.historyLogs.unshift({ time:mmss(S.t), date:new Date().toLocaleDateString('ko-KR'), at:Date.now(), title:S.sc.title, mode:`${S.grade}급 ${S.D.label}`, seed:S.seed, ...o }); Profile.historyLogs=Profile.historyLogs.slice(0,100); }
 function resetOv(){ popQ=[]; popOn=false; sheetOn=false; $('ov').classList.add('hide'); $('ov').innerHTML=''; $('toast').innerHTML=''; }
 function failScreen(f){
-  if (!S) return; cancelAnimationFrame(raf); clearRun(); const c=S.sc; if (!Profile.completedCases[c.id]) Profile.completedCases[c.id]='F'; commitRun(null); logRun({ grade:'F', xp:0, end:f.title }); saveProfile(); resetOv(); Snd.play('alarm'); buzz([200,80,300]);
-  const E=S.errs.filter(e=>e.sev!=='tech'&&!e.text.startsWith('현장 안전')); $('fail').innerHTML=`<div class="art">${failSVG(f.kind)}<h1>임무 실패</h1></div><main><h2>${esc(f.title)}</h2><p>${esc(f.text)}</p><div class="tip"><b>왜 이렇게 됐을까</b>${esc(f.why||'')}</div><div class="tip" style="background:var(--yel)"><b>다음에는</b>${esc(f.tip||'')}</div><button class="btn pri" data-again2="${c.id}">바로 다시 출동</button><button class="btn" style="color:var(--ink)" data-home="1">홈으로</button><button class="lk wh" data-fb="${c.id}">이 사건 내용 제보하기</button>${E.length?`<details style="margin-top:18px"><summary style="font-weight:800;min-height:44px">그 밖의 판단 ${E.length}건</summary>${E.map(e=>`<p style="font-size:16px"><b>${mmss(e.t)} ${esc(e.text)}</b><br>${esc(e.why)}</p>`).join('')}</details>`:''}<p style="font-size:14px;font-weight:500;color:#c3c7cf;margin-top:16px">${mmss(f.t)} 경과. 실패에는 경험치가 없습니다.</p></main>`; show('fail'); $('fail').scrollTop=0; S=null;
+  if (!S) return; cancelAnimationFrame(raf); clearRun(); const c=S.sc; if (!Profile.completedCases[c.id]) Profile.completedCases[c.id]='F'; commitRun(null); logRun({ grade:'F', xp:0, end:f.title, lost:f.kind==='dead'&&!!lostOne(S) }); saveProfile(); resetOv(); Snd.play('alarm'); buzz([200,80,300]);
+  const E=S.errs.filter(e=>e.sev!=='tech'&&!e.text.startsWith('현장 안전')); $('fail').innerHTML=`<div class="art">${failSVG(f.kind)}<h1>${lostOne(S)?'환자 사망':'임무 실패'}</h1></div><main><h2>${esc(f.title)}</h2><p>${esc(f.text)}</p><div class="tip"><b>왜 이렇게 됐을까</b>${esc(f.why||'')}</div><div class="tip" style="background:var(--yel)"><b>다음에는</b>${esc(f.tip||'')}</div><button class="btn pri" data-again2="${c.id}">바로 다시 출동</button><button class="btn" style="color:var(--ink)" data-home="1">홈으로</button><button class="lk wh" data-fb="${c.id}">이 사건 내용 제보하기</button>${E.length?`<details style="margin-top:18px"><summary style="font-weight:800;min-height:44px">그 밖의 판단 ${E.length}건</summary>${E.map(e=>`<p style="font-size:16px"><b>${mmss(e.t)} ${esc(e.text)}</b><br>${esc(e.why)}</p>`).join('')}</details>`:''}<p style="font-size:14px;font-weight:500;color:#c3c7cf;margin-top:16px">${mmss(f.t)} 경과. 실패에는 경험치가 없습니다.</p></main>`; show('fail'); $('fail').scrollTop=0; S=null;
 }
 /* --- 디브리핑 --- */
 function chart(p, key, nm, unit, lo, hi){
@@ -3741,12 +3847,12 @@ function chart(p, key, nm, unit, lo, hi){
 function endSim(){
   cancelAnimationFrame(raf); if (!S) return; clearRun(); const R=scoreSim(S), c=S.sc, rb=rankInfo().i, xp=Math.round(R.pct/100*c.xp); Profile.xp+=xp; const ra=rankInfo().i, coins=20+Math.max(0,ra-rb)*100; Profile.coins+=coins;
   const ord='SABCF', old=Profile.completedCases[c.id]; if (!old||ord.indexOf(R.g)<ord.indexOf(old)) Profile.completedCases[c.id]=R.g;
-  const PV=commitRun(R); logRun({ grade:R.g, xp, end:'임무 완료' }); const lgS=[c.id,R.pct,S.diff]; saveProfile();
+  const PV=commitRun(R); logRun({ grade:R.g, xp, end:R.lost?'환자 사망':'임무 완료', lost:!!R.lost }); const lgS=[c.id,R.pct,S.diff]; saveProfile();
   resetOv();
   const f=S.pts[c.focus||0], good=R.items.filter(x=>x.ok), miss=R.items.filter(x=>!x.ok).sort((a,b)=>b.w-a.w), E=S.errs.filter(e=>e.sev!=='tech'), Tn=S.errs.filter(e=>e.sev==='tech');
-  $('deb').innerHTML=`<div class="hd"><div class="gr" aria-label="등급 ${R.g}">${R.g}</div><h1>${c.title}</h1><p>${R.pct}점 · +${xp} XP · 코인 +${coins}</p><p>현장 ${S.depT?mmss(S.depT):'-'} · 전체 ${mmss(S.t)}</p><p class="lgadd" id="lgd"></p><p style="background:#fff;color:var(--ink);border-radius:16px;padding:10px 14px;margin-top:14px">${S.pts.filter(p=>!p.hidden).map((p,i)=>`${esc(p.name)}: ${R.st[i]||''}`).join('<br>')}${S.flags.badHosp?'<br><b style="color:var(--bad)">치료할 수 없는 병원이라 재이송을 기다립니다</b>':''}${ra>rb?`<br><b>진급: ${rankInfo().cur.title}</b>`:''}</p></div><main>
+  $('deb').innerHTML=`<div class="hd"><div class="gr" aria-label="등급 ${R.g}">${R.g}</div><h1>${c.title}</h1><p>${R.lost?'처치 점수 ':''}${R.pct}점 · +${xp} XP · 코인 +${coins}</p><p>현장 ${S.depT?mmss(S.depT):'-'} · 전체 ${mmss(S.t)}</p><p class="lgadd" id="lgd"></p><p style="background:#fff;color:var(--ink);border-radius:16px;padding:10px 14px;margin-top:14px">${S.pts.filter(p=>!p.hidden).map((p,i)=>`${esc(p.name)}: ${R.st[i]||''}`).join('<br>')}${S.flags.badHosp?'<br><b style="color:var(--bad)">치료할 수 없는 병원이라 재이송을 기다립니다</b>':''}${ra>rb?`<br><b>진급: ${rankInfo().cur.title}</b>`:''}</p></div><main>
   <section><h2>이번 사례의 핵심</h2><p>${c.teach}</p><p style="margin-top:8px"><b>학습목표</b> ${c.goal}</p>${c.teach&&f.arHist?'<p style="margin-top:8px">심정지에서 맥박이 돌아온 환자입니다. 회복 직후의 환기와 혈압 유지가 다음 과제입니다.</p>':''}</section>
-  ${debSurge()}${debTime(PV)}
+  ${outHtml(R)}${debSurge()}${debTime(PV)}
   <section><h2>영역별 점수</h2><div class="bars">${Object.entries(R.dom).map(([k,[a,b]])=>`<div><span>${k}</span><i><u style="width:${a/b*100}%"></u></i><span>${Math.round(a/b*100)}%</span></div>`).join('')}</div>${R.pen?`<p class="mut sm" style="margin-top:8px">안전·판단·술기 오류로 ${Math.min(45,R.pen)}점을 뺐습니다.${R.crit?' 환자 안전 오류가 있으면 최고 등급이 제한됩니다.':''}</p>`:''}</section>
   ${E.length?`<section><h2>환자에게 위험했던 판단</h2>${E.map(e=>`<div class="it"><span class="x">!</span><span><b>${mmss(e.t)} ${esc(e.text)}</b><small>${esc(e.why)}</small>${impactOf(e,S.pts)?`<small class="imp">${impactOf(e,S.pts)}</small>`:''}</span></div>`).join('')}</section>`:''}
   ${miss.length?`<section><h2>놓친 것</h2>${miss.map(x=>`<div class="it"><span class="x">✕</span><span><b>${x.t}</b><small>${x.why}</small></span></div>`).join('')}</section>`:''}
@@ -3759,7 +3865,7 @@ function endSim(){
   <section><h2>다음 훈련 목표</h2><p>${miss.length?`다음에는 "${miss[0].t}"을(를) 먼저 달성해 보세요.`:S.diff!=='hard'?'난이도를 한 단계 올려 힌트 없이 같은 사례를 해 보세요.':S.grade===1?'2급으로 바꿔 약물 없이 같은 환자를 어떻게 지킬지 연습해 보세요.':'다른 분류의 사례로 넘어가세요.'}</p></section>
   <section><details><summary style="cursor:pointer;font-weight:600;padding:8px 0">전체 시간 기록 ${S.log.length}건</summary><div class="tl" >${S.log.map(l=>`<div class="${l.k}"><time>${mmss(l.t)}</time><span>${l.p>=0&&S.pts.length>1?`[${esc(S.pts[l.p].name)}] `:''}${esc(l.text)}</span></div>`).join('')}</div></details><p class="mut sm" style="margin-top:8px">근거: ${c.refs.map(r=>SRCURL[r]?`<a href="${SRCURL[r]}" target="_blank" rel="noopener">${SRC[r]}</a>`:SRC[r]).join(' / ')}</p><p class="mut sm">${RECOG}</p></section>
   <div class="ad-slot" data-ad="debrief" hidden></div>${debUp(c.id,R.pct)}<button class="btn pri" data-again="${c.id}">다시 출동</button><button class="btn" data-pl="skill">내 실력 보기</button><button class="btn dark" data-home="1">홈으로</button><button class="lk" data-fb="${c.id}">이 사건 내용 제보하기</button></main>`;
-  $('deb').className='g'+R.g; show('deb'); $('deb').scrollTop=0; Lg.add(...lgS); Snd.play(R.pct>=60?'good':'alert'); endSim.pts=S.pts; S=null;
+  $('deb').className='g'+R.g+(R.lost?' lost':''); show('deb'); $('deb').scrollTop=0; Lg.add(...lgS); Snd.play(R.lost?'alert':R.pct>=60?'good':'alert'); endSim.pts=S.pts; S=null;
 }
 function chartMove(e){ const v=e.target.closest&&e.target.closest('[data-ch]'); if (!v||!endSim.pts) return; const [i,k]=v.dataset.ch.split(','), T=endSim.pts[i].trend, r=v.getBoundingClientRect(), q=clamp(((e.clientX-r.left)/r.width*300-30)/262,0,1), d=T[Math.round(q*(T.length-1))]; v.querySelector('.cur').setAttribute('d',`M${30+q*262} 8V120`); v.parentNode.querySelector('output').textContent=`${mmss(d.t)} ${Math.round(d[k])}`; }
 
