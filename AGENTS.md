@@ -49,6 +49,11 @@ Common findings:
 ## Simulator page
 
 The simulator is one self-contained vanilla HTML/JS page, `public/emtforge.html`
-(imported from the user's original file), shown full-screen in an iframe by
-`src/routes/index.tsx`. Change game features in that file, not in React:
-rewriting it in React was out of scope for the import.
+(imported from the user's original file). `src/routes/index.tsx` redirects `/`
+to it instead of framing it: a sandboxed iframe cannot keep the saved profile,
+and a framed page gets no device safe areas. Change game features in that file,
+not in React: rewriting it in React was out of scope for the import.
+
+Its layout for every screen size lives in the media queries of its `<style>`
+block, keyed on element ids: Tailwind's CDN build drops `min-[..]`/`max-[..]`
+variants once a raw custom screen is configured.
