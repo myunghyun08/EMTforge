@@ -1,6 +1,6 @@
 // EMTforge 오프라인 저장. 화면 파일은 항상 인터넷에서 먼저 받고, 연결이 없거나 4초 안에 답이 없을 때만 저장해 둔 것을 쓴다.
 // 로그인 서버(Supabase)로 가는 요청은 건드리지 않는다.
-const CACHE = "emtforge-v3";
+const CACHE = "emtforge-v31";
 const PAGES = ["emtforge.html", "emtforge-config.js", "emtforge.webmanifest", "emtforge-192.png", "privacy.html", "terms.html"];
 const CDN = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
 

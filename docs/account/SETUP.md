@@ -6,7 +6,7 @@
 
 프로젝트(EMTforge, 호주 시드니)가 있고, [schema.sql](schema.sql)의 표와 접근 규칙이 적용된 것을 2026-12-24에 확인했습니다. 남은 것은 Authentication의 URL Configuration에서 Site URL과 Redirect URLs에 게임 주소를 넣는 일입니다.
 
-`https://myunghyun08.github.io/pulse-skill-up/public/emtforge.html`
+`https://myunghyun08.github.io/EMTforge/public/emtforge.html`
 
 기존 Lovable 연결 파일은 이 로그인과 관계가 없습니다.
 

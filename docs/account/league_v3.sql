@@ -1,4 +1,4 @@
--- EMTforge 3.0 : 새 사건 EF-16 ~ EF-20 을 리그 점수에 넣는다
+-- EMTforge 3.0 : 새 사건 EF-16 ~ EF-32 을 리그 점수에 넣는다
 -- 표와 권한은 그대로 두고 league_score 함수의 사건 번호 범위만 넓힌다. league.sql 을 먼저 실행한 프로젝트에서 한 번 실행한다.
 -- 되돌리기 : league.sql 에 있는 league_score 함수를 다시 실행한다.
 begin;
@@ -17,7 +17,7 @@ declare
   g integer;
 begin
   if me is null then raise exception 'not signed in'; end if;
-  if p_case is null or p_case !~ '^(EF-(0[1-9]|1[0-9]|20)|PT-(ankle|lbp|cauda|impinge|frozen|acl|koa|pfps|neck|stroke|copd|cardiac|fall|sci|cp))$'
+  if p_case is null or p_case !~ '^(EF-(0[1-9]|1[0-9]|2[0-9]|3[0-2])|PT-(ankle|lbp|cauda|impinge|frozen|acl|koa|pfps|neck|stroke|copd|cardiac|fall|sci|cp))$'
     or p_score is null or p_score not between 0 and 100 or p_diff is null or p_diff not in ('easy', 'normal', 'hard') then
     raise exception 'bad score';
   end if;

@@ -136,7 +136,7 @@ UI 렌더링 함수에서 환자 상태를 직접 변경하지 않는다. 행동
 
 ### GitHub·코드 변경 규칙
 
-- `myunghyun08/pulse-skill-up`의 `main`을 기준으로 하고 수정 전 최신 파일과 커밋을 확인한다.
+- `myunghyun08/EMTforge`의 `main`을 기준으로 하고 수정 전 최신 파일과 커밋을 확인한다.
 - 공개된 Git 이력을 force push·rebase·amend·squash로 다시 쓰지 않는다.
 - 가능하면 기능별 브랜치와 Pull Request를 사용한다. 직접 커밋할 때도 변경 목적을 하나로 제한한다.
 - 요청 범위만 최소 수정하고, 관련 없는 리팩터링을 섞지 않는다.
