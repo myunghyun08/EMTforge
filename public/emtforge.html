@@ -437,6 +437,44 @@ body.calm .cl *,body.calm .cl *::before{animation:none!important}
 #deb td:nth-child(2):not(:last-child){white-space:nowrap}
 
 @media(min-width:900px){.hgrid:has(.hero .pxi){grid-template-columns:1.5fr 1fr}.hgrid .hero:has(.pxi){flex-direction:row;align-items:stretch}.hgrid .hero:has(.pxi) .bgw{flex:0 0 50%;height:auto;aspect-ratio:197/236;align-self:center}.hgrid .hero:has(.pxi) .cp{flex:1 1 50%;align-self:center;padding:20px}.hgrid .hero:has(.pxi) .cp .tagx{position:static;display:inline-block;margin-bottom:10px}.hgrid .hero:has(.pxi) h1{padding-right:0}}
+
+/* --- 세로 휴대전화 : 그림 위에 아무것도 얹지 않고 차례로 쌓는다 --- */
+.pic0{position:absolute;inset:0}.pst,.spk{display:none}.feed{display:contents}
+#sim.ph .stage{display:flex;flex-direction:column;flex:1 1 0!important;min-height:0!important;background:#0c0f18}
+#sim.ph .pic0{position:relative;inset:auto;flex:1 1 0;min-height:0;order:5;overflow:hidden}
+#sim.ph .face,#sim.ph .lvl,#sim.ph .bub,#sim.ph .fch,#sim.ph .badge,#sim.ph .wv{display:none}
+#sim.ph .top{position:relative;order:1;flex:none;padding:calc(5px + var(--sat)) 8px 5px;gap:6px}
+#sim.ph .rb,#sim.ph .bh,#sim.ph .now{min-height:44px;height:44px;box-shadow:none}#sim.ph .top .rb{width:44px;background:#232a3d;color:#fff}
+#sim.ph .now{background:none;padding:0 4px;gap:9px;min-width:0}#sim.ph .now b{font-size:24px}#sim.ph .now span{font-size:13px;line-height:1.2;color:#d5daea;max-height:32px;overflow:hidden}
+#sim.ph .bh{padding:0 10px;font-size:15px;gap:4px}#sim.ph .bh small{font-size:12px;padding:1px 6px}
+#sim.ph .spd{position:static;flex:none;padding:0;background:#232a3d;border-radius:14px;box-shadow:none;flex-direction:row}#sim.ph .spd button{min-width:46px;min-height:44px;font-size:16px;border-radius:14px}#sim.ph .spd button.on:only-child{background:none;color:var(--yel)}#sim.ph.spo .now{display:none}#sim.ph.spo .spd{flex:1;justify-content:space-around}
+#sim.ph .mon{position:relative;order:2;flex:none;left:0;right:0;top:0;width:100%;height:46px;border-radius:0;box-shadow:none;background:#05070b}
+#sim.ph #vit{grid-template-columns:repeat(6,auto);justify-content:space-between;padding:0 12px;gap:4px}#sim.ph #vit i{display:none}#sim.ph #vit small{font-size:12px;line-height:1.2;white-space:nowrap}
+#sim.ph #vit b,#sim.ph #vit .bp b,#sim.ph #vit .co b,#sim.ph #vit .gc b{font-size:21px!important;line-height:1.1!important;letter-spacing:-.3px!important}#sim.ph #vit .un b,#sim.ph #vit .un b.k{font-size:0!important;opacity:.6}#sim.ph #vit .un b::after{content:"–";font-size:19px;line-height:23px}#sim.ph #vit b.k{font-size:15px!important;line-height:1.5!important}#sim.ph #vit .al{padding:2px 6px;margin:0 -4px;border-radius:9px}
+#sim.ph .arb{position:relative;order:3;flex:none;left:0;right:0;top:0;border-radius:0;box-shadow:none}#sim.ph .arb .r1{padding:5px 12px;font-size:14px}#sim.ph .arb .r1 b{font-size:16px}#sim.ph .arb .r2{display:flex;padding:3px 12px 4px;font-size:12px}
+#sim.ph .who{position:relative;order:4;flex:none;left:0;right:0;top:0;display:block}#sim.ph .ptabs{margin:0;padding:0 8px 5px;flex-wrap:nowrap;overflow-x:auto;background:#05070b;scrollbar-width:none}#sim.ph .ptabs:empty{display:none}#sim.ph .ptabs button{min-height:40px;flex:1 0 auto;justify-content:center;background:#232a3d;color:#d5daea}#sim.ph .ptabs button.on{background:#fff;color:var(--ink)}
+#sim.ph .pst{order:6;flex:none;display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;overflow-x:auto;scrollbar-width:none;background:#0c0f18}#sim.ph .pst>*{flex:none;font-size:13px;font-weight:700;line-height:1.2;border-radius:8px;padding:3px 8px;background:#232a3d;color:#eef1f8;display:inline-flex;align-items:center;gap:4px;min-height:22px}#sim.ph .pst .fc{background:#3b2f12;color:#ffdc85}#sim.ph .pst .fc.good{background:#12382a;color:#9fe6c2}#sim.ph .pst .lvb{background:#fff;color:var(--ink);font-weight:800}#sim.ph .pst .lvb.V{background:var(--yel)}#sim.ph .pst .lvb.P{background:#f08a24}#sim.ph .pst .lvb.U,#sim.ph .pst .lvb.X{background:var(--bad);color:#fff}#sim.ph .pst .jmp{background:var(--yel);color:var(--ink);min-height:28px}
+#sim.ph .dock{flex:none!important;border-radius:0;margin:0;overflow:hidden}
+#sim.ph .feed{display:flex;flex-direction:column;justify-content:center;gap:4px;height:90px;flex:none;padding:6px 14px;background:#fff;position:relative;overflow:hidden;cursor:pointer;border-bottom:1.5px solid var(--line)}
+#sim.ph .spk{display:block}#sim.ph .spk:empty{display:none}.spy{margin:0;font-size:15px;line-height:1.3;font-weight:800;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.spy b{display:inline-block;font-size:12px;font-weight:800;background:var(--soft);color:var(--pri2);border-radius:7px;padding:1px 7px;margin-right:6px;vertical-align:1px}.spy.nv{font-weight:600;color:#434c60}
+#sim.ph .res{padding:0;max-height:none;font-size:14px;line-height:1.35;overflow:hidden;font-weight:500;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4}#sim.ph .fd2 .res{-webkit-line-clamp:2}#sim.ph .res .n{display:inline;font-size:14px;margin-left:5px}#sim.ph .res .w{display:inline}#sim.ph .res.bad{background:none;color:var(--bad)}
+#sim.ph .feed.fdm::after{content:"더 보기";position:absolute;right:0;bottom:0;padding:2px 12px 5px 26px;font-size:13px;font-weight:800;color:var(--pri2);background:linear-gradient(90deg,#fff0,#fff 22px)}
+#sim.ph.asking .feed{display:none}#sim.ph.asking .ask{height:90px;padding:5px 12px;grid-template-columns:32px 1fr;gap:2px 9px;align-content:center;overflow:hidden}#sim.ph .ask .av{width:32px;height:32px}#sim.ph .ask p{font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#sim.ph .ask p small{display:none}#sim.ph .ask p b{font-size:15px;display:inline}#sim.ph .akb{margin-top:2px}#sim.ph .akb button{min-height:42px}
+#sim.ph .toast{left:0;right:0;top:0;bottom:0;width:auto;display:block;z-index:3}#sim.ph .toast div{height:100%;max-width:none;border-radius:0;box-shadow:none;padding:9px 14px;font-size:14px;line-height:1.35;overflow:hidden;animation:none}#sim.ph .toast b{display:block;font-size:16px;margin:0}#sim.ph .toast .crew{background:#eaf1ff}
+#sim.ph .crew{display:flex;align-items:center;gap:6px;padding:7px 10px 5px}#sim.ph .crew .phh{flex:1 1 0;min-width:0;min-height:44px;background:none;box-shadow:none;padding:0 2px;display:flex;align-items:center;gap:5px;overflow:hidden}#sim.ph .phh>span{min-width:0}#sim.ph .phh b{font-size:17px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sim.ph .phh small{display:block;font-size:12px;font-weight:700;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sim.ph .crew .phh.bk{background:#fff;border-radius:14px;padding:0 8px 0 4px;box-shadow:inset 0 0 0 1.5px var(--line)}#sim.ph .crew .phh.go{background:var(--ink);border-radius:14px;padding:0 12px;color:#fff}#sim.ph .phh.go b{font-size:15px}#sim.ph .phh.go small{color:#c9d1e6}
+#sim.ph .crew [data-crew]{flex:none;min-height:44px;padding:4px 9px 4px 5px;gap:5px;border-radius:14px}#sim.ph .crew [data-crew] .av{display:block;width:30px;height:30px;border-width:0}#sim.ph .crew [data-crew] b{font-size:14px}#sim.ph .crew [data-crew] span span{display:none}#sim.ph .crew [data-crew].on{box-shadow:inset 0 0 0 2.5px var(--blue)}#sim.ph .crew .pg{height:5px}
+#sim.ph .cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:2px 10px 9px;overflow:visible}#sim.ph .cats button{flex-direction:column;justify-content:center;gap:3px;min-height:56px;padding:3px 0;font-size:13px;font-weight:800;border-radius:15px;background:#fff;color:var(--ink);letter-spacing:-.4px;white-space:nowrap;box-shadow:0 2px 0 var(--edge)}#sim.ph .cats button svg{width:24px;height:24px;color:var(--c)}#sim.ph .cats button.new{box-shadow:inset 0 0 0 2.5px var(--yel)}#sim.ph .cats button.new::after{background:var(--yel);border-color:#fff}
+#sim.ph .acts,#sim.ph .tools{display:none}#sim.ph .cats{padding-bottom:calc(10px + var(--sab))}#sim.ph .cats:has(button:nth-child(11)){grid-template-columns:repeat(6,minmax(0,1fr))}#sim.ph .cats:has(button:nth-child(11)) button{font-size:12px}#sim.ph .cats em{position:absolute;right:5px;top:3px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--yel);font-style:normal;font-weight:900;font-size:12px;line-height:20px;text-align:center}.tn{font-style:normal;font-weight:900;font-size:13px;min-width:24px;text-align:center;line-height:24px;border-radius:99px;background:var(--yel)}
+#sim.ph.mo .stage{flex:none!important}#sim.ph.mo .pic0{flex:none;height:clamp(120px,21vh,230px)}#sim.ph.mo .dock{flex:1 1 0!important}#sim.ph.mo .cats,#sim.ph.mo .tools{display:none}
+#sim.ph.mo .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:5px 10px calc(16px + var(--sab))}#sim.ph.mo .acts.ez{grid-template-columns:minmax(0,1fr);gap:7px}
+#sim.ph .acts:not(.ez) .t{flex-direction:row;justify-content:flex-start;text-align:left;min-height:58px;padding:7px 32px 7px 8px;gap:8px;border-radius:16px}#sim.ph .acts .t .i{width:38px;height:38px;border-radius:13px;flex:none}#sim.ph .acts .t .i svg{width:23px;height:23px}#sim.ph .acts:not(.ez) .t b{font-size:14px;line-height:1.2}#sim.ph .acts:not(.ez) .inf{top:0;bottom:0;height:100%;width:34px}#sim.ph .ez .t{min-height:58px;padding:7px 48px 7px 10px}#sim.ph .acts .a.done .i::after{width:19px;height:19px;font-size:11px;line-height:15px;right:-6px}
+#sim.ph .bmon{position:fixed;inset:0;z-index:30;padding-top:calc(10px + var(--sat))}#sim.ph .bmr>div{display:grid!important}#sim.ph .bmr button{white-space:nowrap;padding:0 10px}
+#sim.ph.mo:not(.asking) .feed{height:48px;padding:4px 14px}#sim.ph.mo .fd2 .res{display:none}#sim.ph.mo .res{-webkit-line-clamp:2;font-size:13px}#sim.ph.mo .spy{font-size:14px}#sim.ph.mo .toast div{padding:5px 14px;font-size:13px;line-height:1.3}#sim.ph.mo .toast b{display:inline;font-size:14px;margin-right:6px}
+#sim.ph.spo .bh{display:none}
+@media(max-width:350px){#sim.ph .now span{display:none}#sim.ph .phh b{font-size:15px}#sim.ph #vit{padding:0 8px}}
+@media(max-height:560px){#sim.ph .cats button{min-height:45px;font-size:12px;gap:0}#sim.ph .cats button svg{width:20px;height:20px}#sim.ph .cats{gap:5px;padding-bottom:7px}#sim.ph .crew{padding:4px 10px 3px}#sim.ph .feed{height:76px;padding:4px 12px}#sim.ph .spy{-webkit-line-clamp:1;font-size:14px}#sim.ph .res{font-size:13px}#sim.ph.asking .ask{height:84px}#sim.ph .pst{height:26px}#sim.ph .arb .r2{display:none}#sim.ph.mo .pic0{height:96px}}
+@media(max-height:700px) and (max-width:599px){#ov .case .pic:has(.pxi){aspect-ratio:auto;height:172px}#ov .case .pic .pxi{object-fit:cover;object-position:50% 90%}}
+#sim.ph.mo .arb .r2{display:none}
 </style>
 </head>
 <body>
@@ -444,12 +482,12 @@ body.calm .cl *,body.calm .cl *::before{animation:none!important}
 <div id="home"><main id="hm"></main><nav id="nav" aria-label="메뉴"></nav></div>
 <div id="quiz" class="hide"></div>
 <div id="sim" class="hide">
-  <div class="stage" id="stage"><div id="env"></div><div class="body" id="body"></div><div id="wfx" class="wfx" aria-hidden="true"></div><div id="bmon" class="bmon hide"></div>
+  <div class="stage" id="stage"><div id="pic" class="pic0"><div id="env"></div><div class="body" id="body"></div><div id="wfx" class="wfx" aria-hidden="true"></div></div><div id="bmon" class="bmon hide"></div>
     <div class="top"><button id="bmenu" class="rb" aria-label="일시정지"></button><button class="now" id="now" aria-label="단계별 시간 보기"><b id="clk">00:00</b><span id="ph"></span></button><button id="bhint" class="bh" aria-label="힌트 보기"></button></div>
     <button class="mon" id="mon" aria-label="환자 모니터 크게 보기"><span class="wv"><canvas id="ecg" role="img" aria-label="모니터 파형"></canvas></span><span class="vit" id="vit"></span></button><div id="arb" class="arb" aria-live="polite"></div>
     <div class="who"><div class="fch" id="fch" aria-live="polite"></div><div class="face" id="face"></div><div class="wt"><div class="ptabs" id="pt"></div><div class="lvl" id="lvl"></div><div class="bub hide" id="bub" aria-live="polite"></div></div></div>
-    <div class="badge" id="bdg"></div><div id="bff" class="spd" role="group" aria-label="시간 배속"></div><div id="toast" class="toast" role="status"></div></div>
-  <div class="dock"><div class="ask" id="ask" role="status" aria-live="polite"></div><div class="res" id="res" aria-live="polite"></div><div class="crew" id="crew"></div><div class="cats" id="cats"></div><div class="acts" id="acts"></div><nav class="tools" id="tools" aria-label="기록장"></nav></div>
+    <div class="pst" id="stp"></div><div class="badge" id="bdg"></div><div id="bff" class="spd" role="group" aria-label="시간 배속"></div><div id="toast" class="toast" role="status"></div></div>
+  <div class="dock"><div class="ask" id="ask" role="status" aria-live="polite"></div><div class="feed" id="feed"><div class="spk" id="spk" aria-live="polite"></div><div class="res" id="res" aria-live="polite"></div></div><div class="crew" id="crew"></div><div class="cats" id="cats"></div><div class="acts" id="acts"></div><nav class="tools" id="tools" aria-label="기록장"></nav></div>
 </div>
 <div id="call" class="cl hide" role="region" aria-label="신고 전화와 출동"></div>
 <div id="er" class="er hide" role="region" aria-label="소생실"></div>
@@ -3864,7 +3902,7 @@ function pxScene(c, v, p, t){
   c.translate(ox, oy); if (site) { C.props.forEach(q => { if (!/blood/.test(q[0]) || !p.dev.clean) pxProp(c, q[0], q[1], q[2]); }); }
   const shut = shutNow(); if (shut) { pxProp(c, 'door_closed', 0, 0); c.translate(-ox, -oy); return; }
   const Q = S.pts.filter(q => !q.hidden && !q.gone && !q.neo && q !== p && C.pt[q.i] && !!q.loaded === !!p.loaded), crew = p.neo ? [] : pxCrew(p, pxPose(p)), busy = crew.length;
-  if (site && !p.neo) C.people.forEach(q => { const im = pxImg('pp/' + q[0]); if (im) { pxShade(c, q[1] + 12, q[2] + im.height - 14, 52, 12, .3); c.drawImage(im, q[1], q[2]); } });
+  if (site && !p.neo) C.people.forEach(q => { const im = pxImg('pp/' + q[0]); let dy = q[2]; if (im && phNow()) { dy = Math.max(dy, Math.min(v.top + 3, v.pose === 'lie' ? v.at[1] + 18 - im.height : 999)); if (dy < v.top - 5) return; } if (im) { pxShade(c, q[1] + 12, dy + im.height - 14, 52, 12, .3); c.drawImage(im, q[1], dy); } });
   if (site && busy && !p.neo) pxProp(c, 'bag', pxPose(p) === 'lie' ? 0 : C.pt[p.i].sit[0] > 80 ? 4 : 140, pxPose(p) === 'lie' ? 130 : 206);
   const one = (q, main) => { const A = C.pt[q.i], pose = pxPose(q); let [x, y] = site ? A[pose] : pose === 'lie' ? [22,170] : [60,112]; if (!main && pose === 'lie' && pxPose(p) === 'lie') y -= 66; const st = pxState(q), W = pxWears(q, pose), h = pxBody(q, A, `${id}_${q.i+1}`, st, pose, W); if (!h) return;
     if (pose === 'lie') pxShade(c, x + 2, y + (A.kid ? 26 : 32), 156, 40, .32); else pxShade(c, x + 4, y + 96, 68, 18, .32);
@@ -3887,13 +3925,13 @@ function pxRide(c, v, t){                          // 창밖으로 지나가는 
 /* --- 화면에 붙이기 --- */
 let pxV = null, pxT0 = 0, pxLast = 0;
 function pxView(p){                                // 칸 크기와 보여 줄 줄을 정한다. 환자가 늘 아래쪽에 들어온다
-  const st = $('stage'), w = st.clientWidth, h = st.clientHeight, side = getComputedStyle(st.parentNode).flexDirection === 'row', vis = h - (side ? 0 : 16), dpr = window.devicePixelRatio || 1; if (!w || !h) return null;
-  const s = Math.max(1, Math.floor(Math.min(w/188, vis/(vis < 330 ? 164 : 196))*dpr*2)/(dpr*2)), W = Math.ceil(w/s), H = Math.ceil(vis/s), C = pxCase(S.sc.id), pose = p.neo ? 'lie' : pxPose(p), foot = pose === 'lie' || p.loaded ? PXH : Math.min(PXH, C.pt[p.i].sit[1] + 115), at = p.loaded ? pose === 'lie' ? [22,170] : [60,112] : p.neo ? [0,150] : C.pt[p.i][pose];
+  const ph = phNow(), st = ph ? $('pic') : $('stage'), w = st.clientWidth, h = st.clientHeight, side = ph || getComputedStyle(st.parentNode).flexDirection === 'row', vis = h - (side ? 0 : 16), dpr = window.devicePixelRatio || 1; if (!w || !h) return null;
+  const pose = p.neo ? 'lie' : pxPose(p), s = Math.max(1, Math.floor(Math.min(w/188, vis/(ph ? pose === 'sit' ? 140 : 148 : vis < 330 ? 164 : 196))*dpr*2)/(dpr*2)), W = Math.ceil(w/s), H = Math.ceil(vis/s), C = pxCase(S.sc.id), foot = pose === 'lie' || p.loaded ? PXH : Math.min(PXH, C.pt[p.i].sit[1] + 115), at = p.loaded ? pose === 'lie' ? [22,170] : [60,112] : p.neo ? [0,150] : C.pt[p.i][pose];
   return { s, W, H, w, h, ox:Math.max(0, Math.floor((W - PXW)/2)), top:foot - H, pose, at, kid:!p.neo && C.pt[p.i].kid };
 }
 const PXHOT = { lie:[['head',121,8,37,56],['neck',111,22,10,28],['chest',92,17,19,38],['abd',74,17,18,38],['pelvis',60,17,14,38],['armR',50,0,60,17],['armL',50,55,60,17],['legR',2,14,58,22],['legL',2,36,58,24]], kid:[['head',118,12,40,50],['chest',104,24,14,26],['abd',92,24,12,26],['pelvis',84,24,8,26],['armR',82,10,36,14],['armL',82,50,36,14],['legR',62,22,22,15],['legL',62,37,22,15]], sit:[['head',18,0,40,40],['neck',30,40,16,6],['chest',22,46,32,16],['abd',22,62,32,14],['armR',4,46,18,38],['armL',54,46,18,38],['legR',12,80,26,32],['legL',38,80,26,32]] };
 function pxHots(v, p){ if (p.neo || shutNow()) return ''; const [x, y] = v.at, X = v.ox + x, Y = y - v.top, L = PXHOT[v.pose === 'sit' ? 'sit' : v.kid ? 'kid' : 'lie']; return `<svg viewBox="0 0 ${v.w/v.s} ${v.H}" preserveAspectRatio="xMinYMin meet" style="width:${v.w}px;height:${v.H*v.s}px" role="group" aria-label="환자 전신. 부위를 누르면 검진합니다.">${L.map(([r,a,b,w,h]) => `<rect class="hot" data-r="${r}" x="${X+a}" y="${Y+b}" width="${w}" height="${h}" rx="3" tabindex="0" role="button" aria-label="${EXAM_NAME[r]} 검진"/>`).join('')}</svg>`; }
-function pxBub(v, p){                                 // 말풍선을 환자 머리 옆에 둔다
+function pxBub(v, p){ if (phNow()) return;                                 // 말풍선을 환자 머리 옆에 둔다
   const b = $('bub'), o = b.offsetParent || $('stage'), X = (v.ox + v.at[0])*v.s, Y = (v.at[1] - v.top)*v.s, st = b.style; st.left = st.right = st.top = st.bottom = 'auto'; const L = o.offsetLeft === undefined || o === $('stage') ? 0 : o.offsetLeft, T = o === $('stage') ? 0 : o.offsetTop;
   if (p.ar && p.ar.seen && v.w < 600) { st.left = `${12 - L}px`; st.bottom = `${(o === $('stage') ? v.h : T + o.offsetHeight) - v.h + 54}px`; st.maxWidth = '230px'; b.dataset.d = ''; }
   else if (v.pose === 'lie') { const hx = Math.min(v.w - (v.w < 600 ? 56 : 12), X + 158*v.s); st.right = `${o === $('stage') ? v.w - hx : L + o.offsetWidth - hx}px`; st.bottom = `${(o === $('stage') ? v.h : T + o.offsetHeight) - (Y + 8*v.s) + 6}px`; st.maxWidth = `${Math.min(330, hx - 90)}px`; b.dataset.d = 'dn'; }
@@ -4452,7 +4490,7 @@ async function lgClick(k, b){
   const id=k.startsWith('rm:')?k.slice(3):''; if (id||k==='leave') { const f=id&&Lg.d.friends.find(x=>x.id===id); openSheet(id?'친구를 끊을까요?':'리그에서 나갈까요?', `<p>${id?`${esc(f?f.nick:'친구')}님과 서로의 점수와 사진이 보이지 않게 됩니다.`:'등급, 이번 주 점수, 친구 목록이 서버에서 지워집니다. 훈련 기록과 코인은 그대로입니다.'}</p><div id="lm" role="alert"></div><button class="btn pri" data-yes="1">${id?'친구 끊기':'리그 나가기'}</button><button class="btn" data-x="1">취소</button>`, async x=>{ const y=x.closest('[data-yes]'); if (!y) return; y.disabled=true; try { await (id?Lg.rpc('friend_remove',{ p_id:id }):Lg.rpc('league_leave')); if (!id) { Lg.clear(); lsDel(LG.me+'_sig'); } closeSheet(); await Lg.load(); } catch (e) { y.disabled=false; $('lm').innerHTML=`<p class="fb">${off}</p>`; } }); }
 }
 /* --- 새 소식 : 이미 쓰던 사람에게 한 번 --- */
-const NEWS='3.2', newsCard=()=>Profile.v2.news===NEWS||!usedBefore()?'':`<div class="note"><b class="h">새로 생겼습니다</b>기계 음성을 없애고, 환자와 보호자, 동료의 말을 상황에 맞게 크게 늘렸습니다. 이제 신고 전화부터 받고 출동합니다. 해양경찰, 산업체 의무실, 특수구급대 사건이 들어와 모두 32개입니다. 병원이 거절하면 다시 골라 출발하고, 힌트는 지금 환자 상태를 읽어 줍니다. 응급구조 사건 그림도 모두 새로 그렸습니다.${Acc.sb?' 저장하는 항목이 늘어 <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a>이 바뀌었고 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>이 생겼습니다.':''}<div class="rw"><button class="btn pri" data-news="1">확인</button></div></div>`;
+const NEWS='3.3', newsCard=()=>Profile.v2.news===NEWS||!usedBefore()?'':`<div class="note"><b class="h">새로 생겼습니다</b>휴대전화 화면을 새로 짰습니다. 그림을 가리는 것이 없고, 행동 메뉴가 한눈에 보입니다. 기계 음성은 없애고, 환자와 보호자, 동료의 말을 상황에 맞게 크게 늘렸습니다. 이제 신고 전화부터 받고 출동합니다. 해양경찰, 산업체 의무실, 특수구급대 사건이 들어와 모두 32개입니다. 병원이 거절하면 다시 골라 출발하고, 힌트는 지금 환자 상태를 읽어 줍니다. 응급구조 사건 그림도 모두 새로 그렸습니다.${Acc.sb?' 저장하는 항목이 늘어 <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a>이 바뀌었고 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>이 생겼습니다.':''}<div class="rw"><button class="btn pri" data-news="1">확인</button></div></div>`;
 
 /* =====================================================================
    12-5. 단서 추리 자료 : 모두 새로 쓴 가상 환자. 교과서적 전형 증상으로 구성했고 전문가 감수 전이다
@@ -5553,6 +5591,44 @@ function erClick(e){
   if (at('ew')) { const r = erGive(E, at('ew')); if (r.ok) Snd.play('ok'); else { buzz(r.bad ? [80,40,80] : 40); if (!r.bad) { E.sayBy = ''; E.say = r.t; } } return erDraw(); }
 }
 
+/* =====================================================================
+   15f. 세로 휴대전화 화면
+   그림 위에 아무것도 얹지 않는다. 위에서부터 시간, 잰 값, 그림, 환자 상태 한 줄, 말과 결과, 행동 메뉴 순서로 쌓는다
+   행동은 갈래를 먼저 고르면 그림이 줄고 목록이 넓게 열린다. 환자 상태는 읽기만 한다
+   ===================================================================== */
+const phNow = () => innerWidth < 600 && innerHeight > innerWidth;
+let phMenu = false, phSpd = false;
+const phOpen = on => { phMenu = on; phSpd = false; $('acts').scrollTop = 0; };
+// 말한 사람과 내용. 옆 사람의 말에는 이름이 앞에 붙어 있다
+function phSay(p){
+  const q = p.say; if (!q || S.t - q.t >= (S.actors.me.task ? 60 : 30)) return ''; let t = q.text, w = p.neo ? '아기' : '환자';
+  if (q.by) { w = q.by; t = t.slice(q.by.length).replace(/^\s*[:·]\s*/, ''); } return `<p class="spy${q.nv ? ' nv' : ''}"><b>${esc(w)}</b>${q.nv ? esc(t) : `“${esc(t)}”`}</p>`;
+}
+function phDraw(p, res){                         // draw() 가 끝에 부른다
+  const on = phNow(), s = $('sim'); if (s.classList.contains('ph') !== on) { s.classList.toggle('ph', on); $(on ? 'feed' : 'stage').appendChild($('toast')); if (on) $('bhint').before($('bff')); else $('toast').before($('bff')); sig.pxh = sig.crew = sig.bff = null; }
+  s.classList.toggle('mo', on && phMenu); s.classList.toggle('spo', on && phSpd); if (!on) return;
+  setH('stp', `${$('bdg').innerHTML.includes('lvb') || p.neo ? '' : `<span class="lvb">${$('lvl').textContent}</span>`}${$('bdg').innerHTML.replace(/(<span class="lvb[^]*?<\/span>)?([^]*)/, (m, a, b) => (a||'') + siteChips(p) + b)}`);
+  setH('spk', phSay(p)); const f = $('feed'), k = sig.spk + '|' + sig.res; if (sig.fed !== k + f.clientHeight) { sig.fed = k + f.clientHeight; f.classList.toggle('fd2', !!sig.spk); const r = $('res'), y = $('spk').firstChild; f.classList.toggle('fdm', r.scrollHeight > r.clientHeight + 3 || !!y && y.scrollHeight > y.clientHeight + 3); }
+}
+function phHead(){                               // 행동 메뉴의 머리 : 누가 하는지, 무엇을 하는 중인지
+  if (!phNow()) return ''; const x = S.actors[who], t = x.task, h = x.hold, nm = who === 'me' ? '' : x.name;
+  if (phMenu) return `<button class="phh bk" data-mo="0">${ic('back', 24)}<span><b>${CATS.find(c => c[0] === cat)[1]}</b>${nm ? `<small>${nm}에게 맡기기</small>` : ''}</span></button>`;
+  if (t) return `<button class="phh go" data-cancel="1"><span><b>${ACT[t.id].nm.replace(/ \(.*\)/, '')}</b><small>${nm ? nm + '이 ' : ''}하는 중 · 눌러서 중단</small></span></button>`;
+  if (h && h.k === 'bvm') return `<button class="phh go" data-rel="1"><span><b>환기</b><small>${nm ? nm + '이 ' : ''}하는 중 · 눌러서 멈추기</small></span></button>`;
+  if (h && h.k === 'cpr') return who === 'me' ? '<button class="phh go" data-act="cpr_stop"><span><b>가슴압박</b><small>하는 중 · 눌러서 교대</small></span></button>' : `<div class="phh"><span><b>가슴압박</b><small>${nm}이 하는 중</small></span></div>`;
+  return `<div class="phh"><span><b>${nm ? `${nm}에게 맡기기` : '무엇을 할까요?'}</b></span></div>`;
+}
+const phShort = x => phNow() && x.id !== 'me' ? x.name.split(' ')[0] : x.name;
+function phTool(p){                              // 기록장 다섯 칸은 메뉴 한 칸에 모은다
+  if (!phNow()) return ''; const n = TOOL.reduce((a, [k]) => a + newsOf(k, p), 0); return `<button data-tls="1" style="--c:#3a4358" aria-label="기록장${n ? `, 새 소식 ${n}개` : ''}">${ic('chart', 20)}기록장${n ? `<em>${n > 9 ? '9+' : n}</em>` : ''}</button>`;
+}
+const TOOLD = { pt:'잰 값, 들은 말, 한 처치', cmp:'처치 전과 지금을 견주기', time:'다시 볼 때와 걸린 시간', crew:'두 대원이 한 일과 보고', calc:'용량과 주입 속도 계산' };
+function toolSheet(){ const p = P(); openSheet('기록장', TOOL.map(([k,n,i]) => { const c = newsOf(k, p); return `<button class="hac" data-tk="${k}"><span class="i" style="--c:#3a4358">${ic(i, 24)}</span><span><b>${n}</b><small>${TOOLD[k]}</small></span>${c ? `<em class="tn">${c}</em>` : ''}${ic('next', 20)}</button>`; }).join(''), e => { const b = e.closest('[data-tk]'); if (b) { closeSheet(); noteSheet(b.dataset.tk); } }); }
+function feedSheet(){                            // 말과 결과를 줄이지 않고 다시 보기
+  const p = P(), l = p.last, L = S.log.filter(x => x.p === p.i && ['say','nv','crew','evt'].includes(x.k)).slice(-8).reverse();
+  openSheet('방금 있었던 일', `${l ? `<div class="hnt"><small>${l.by && l.by !== '나' ? l.by : '내가 한 일'}</small><h3>${esc(l.nm)}</h3><p style="margin-top:6px">${esc(l.msg)}</p>${l.side ? `<p style="color:var(--bad);font-weight:700">${esc(l.side)}</p>` : ''}${l.next && S.D.hints ? `<p style="color:var(--pri2);font-weight:700">다음: ${esc(l.next)}</p>` : ''}</div>` : ''}${L.length ? `<h3 class="rh">오간 말과 소식</h3>${L.map(x => `<div class="rl"><span>${esc(x.text)}</span><time>${mmss(x.t)}</time></div>`).join('')}` : ''}`);
+}
+
 /* ===== 앱처럼 설치, 오프라인, 오류 복구 ===== */
 const Pwa={ ev:null, on:false,
   alone:()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,
@@ -5613,7 +5689,8 @@ function howSheet(){ const pt=dept()==='pt', L=pt?[['환자 고르기','의뢰�
 
 /* --- 업데이트 기록 --- */
 const LOG=[
-  ['3.2','2026년 12월 25일',['기계 음성을 없앰','환자, 보호자, 동료, 신고자, 병원의 대사를 상태와 사건에 맞게 늘림','한 출동에서 같은 말을 되풀이하지 않음','다시 물으면 다르게 대답']],
+  ['3.3','2026년 12월 26일',['세로 휴대전화의 출동 화면을 새로 짬','그림을 가리던 시간, 수치, 말풍선, 배속을 그림 밖으로 옮김','행동 메뉴를 한눈에 보이는 큰 단추로 바꿈','기록지, 재평가, 시간, 동료, 계산기를 기록장에 모음']],
+ ['3.2','2026년 12월 25일',['기계 음성을 없앰','환자, 보호자, 동료, 신고자, 병원의 대사를 상태와 사건에 맞게 늘림','한 출동에서 같은 말을 되풀이하지 않음','다시 물으면 다르게 대답']],
   ['3.1','2026년 12월 25일',['신고 전화부터 시작해 묻고 알려 주며 도착','해양경찰, 산업체 의무실, 특수구급대 사건 9개와 새 119 사건 3개, 모두 32개','새 도트 그림','환자 상태를 읽어 주는 힌트, 먼저 물어보는 동료, 노란 알림','좁은 계단, 비와 눈, 밤, 잠긴 문, 들것 고르기, 흔들리는 차','병원이 받지 못할 때 다시 고르고 출발, 소생실에서 역할 나누기','의무실 하루 근무']],
   ['3.0','2026년 12월 25일',['심정지 뒤 회복과 사망, 소생술 종료 문의, 인계한 뒤 환자의 결과','초급 행동 설명, 처치 전후 비교, 큰 환자 모니터, 단계별 시간','약물 계산기, 돌발 상황 10가지, 동료 숙련도, 내 실력 기록','새 사건 5개, 환자 소식, 물리치료 재진','오늘의 추리, 환자 분류, 계산 연습, 문제 만들어 보내기','모의고사, 약점, 핵심 노트, 용어 카드와 사전, 시험일','연속 학습, 할 일, 업적, 상점, 우리 본부','앱으로 설치, 인터넷 없이 훈련, 기록 파일, 즐겨찾기, 제보, 이용약관']],
   ['2.2','2026년 12월 25일',['물리치료과 환자 15명과 문제','주간 리그와 친구, 프로필 사진, 쿠폰','새 캐릭터와 나이에 맞는 환자 그림, 시간 1x에서 10x','첫 화면과 설정']],
@@ -5858,10 +5935,10 @@ UI.ask=askPush;
 
 /* --- 시작 · 이어하기 --- */
 function brief(id){  const c=CASES.find(x=>x.id===id), st=Profile.settings, run=readRun(); const tel=CALL[id]; openSheet(tel?'출동 대기':'출동 지령', `<div class="case" style="box-shadow:none"><span class="pic">${pxPic(c.id,1)||envSVG(c.env)}<span class="tagx">${c.time}</span>${pxCase(c.id)?"":`<span class="pf">${caseFace(c)}</span>`}</span><span class="b"><h3>${c.place}</h3><span class="d" style="font-size:18px;font-weight:700;color:var(--ink)">${tel?`${tel.line==='무전'?'무전이':'신고 전화가'} 걸려 왔습니다. 먼저 듣고, 가는 동안 더 물어보세요.`:c.dispatch}</span></span></div><p style="font-weight:700">${st.grade}급 응급구조사 · ${DIFFS[st.diff].label} · 김 대원, 박 대원과 함께</p>${st.diff==='easy'?`<p class="fb i">학습목표: ${c.goal}</p>`:''}${run?`<p class="fb y">하던 출동이 저장되어 있습니다. 새로 출동하면 지워집니다.</p>`:''}${tel?`<button class="btn pri" data-call="${id}">${ic(tel.line==='무전'?'radio':'phone',26)}${tel.line==='무전'?'무전 듣기':'전화 받기'}</button><button class="btn" data-start="${id}">통화 없이 바로 현장으로</button>`:`<button class="btn pri" data-start="${id}">${ic('van',26)}출동!</button>`}${favBtn(id)}`); }
-function enterSim(){ bmOn=false; $('bmon').className='bmon hide'; $('stage').classList.remove('bm'); acc=0; sig={}; hintId=null; who='me'; Wave.x=0; Wave.y=null; $('ecg').width=1; $('toast').innerHTML=''; popQ=[]; $('bmenu').innerHTML=ic('pause'); idleT=0; if (S) S.ask=null; show('sim'); Snd.on(); draw(true); cancelAnimationFrame(raf); lastT=performance.now(); raf=requestAnimationFrame(loop); }
+function enterSim(){ bmOn=false; $('bmon').className='bmon hide'; $('stage').classList.remove('bm'); acc=0; sig={}; hintId=null; who='me'; Wave.x=0; Wave.y=null; $('ecg').width=1; $('toast').innerHTML=''; popQ=[]; $('bmenu').innerHTML=ic('pause'); idleT=0; phOpen(false); if (S) S.ask=null; show('sim'); Snd.on(); draw(true); cancelAnimationFrame(raf); lastT=performance.now(); raf=requestAnimationFrame(loop); }
 function startCase(id, seed, pre){
   if (CQ) callStop(); closeSheet(); clearRun(); const c=CASES.find(x=>x.id===id); startSim(c, Profile.settings.grade, Profile.settings.diff, seed); if (pre) applyPre(pre); cat='scene'; enterSim();
-  if (!Profile.v2.tutorial2) { Profile.v2.tutorial2=true; saveProfile(); openSheet('이렇게 하세요', `<div class="it"><span style="background:var(--red)">1</span><span><b>아이콘을 누르면 바로 실행됩니다</b><small>위험한 선택도 막지 않습니다. 결과는 직접 겪습니다.</small></span></div><div class="it"><span style="background:var(--blue)">2</span><span><b>동료를 먼저 누르고 행동을 고르면 맡길 수 있습니다</b><small>두 사람이 동시에 움직입니다.</small></span></div><div class="it"><span style="background:var(--ok)">3</span><span><b>환자 몸을 누르면 그 부위를 검진합니다</b><small>숫자는 직접 재야 나타납니다.</small></span></div><button class="btn pri" data-x="1">현장으로</button>`); }
+  if (!Profile.v2.tutorial2) { Profile.v2.tutorial2=true; saveProfile(); openSheet('이렇게 하세요', `<div class="it"><span style="background:var(--red)">1</span><span><b>${phNow()?'아래 메뉴에서 갈래를 고르고 행동을 누르세요':'아이콘을 누르면 바로 실행됩니다'}</b><small>위험한 선택도 막지 않습니다. 결과는 직접 겪습니다.</small></span></div><div class="it"><span style="background:var(--blue)">2</span><span><b>동료를 먼저 누르고 행동을 고르면 맡길 수 있습니다</b><small>두 사람이 동시에 움직입니다.</small></span></div><div class="it"><span style="background:var(--ok)">3</span><span><b>환자 몸을 누르면 그 부위를 검진합니다</b><small>숫자는 직접 재야 나타납니다.</small></span></div><button class="btn pri" data-x="1">현장으로</button>`); }
 }
 function resumeRun(){ const s=lsGet(RUN_KEY); let ok=null; try { ok=s&&restoreRun(s); } catch (e) { ok=null; S=null; } if (!ok) { clearRun(); renderHome(); return openSheet('이어할 수 없습니다','<p>저장된 진행이 이 버전과 맞지 않아 불러오지 못했습니다. 점수와 기록은 그대로입니다.</p><button class="btn dark" data-x="1">확인</button>'); } cat=S.arrived||S.trans?'move':S.flags.scene?'primary':'scene'; enterSim(); menuSheet(true); }
 let drawT=0, cloudAt=0;
@@ -5869,10 +5946,10 @@ function loop(t){ if (!S) return; const dt=Math.min(.1,(t-lastT)/1000); lastT=t;
 
 /* --- 그리기 --- */
 function setH(id,h){ if (sig[id]!==h) { sig[id]=h; $(id).innerHTML=h; } }
-function phase(){ if (S.stuck) return '재이송 필요'; if (S.arrived) return '병원 도착'; if (S.trans) return `이송 중 ${mmss(S.eta)}`; const p=P(); if (!S.flags.scene) return S.sc.tac?'교전 중 처치':'현장 도착'; if (!p.done.avpu) return S.sc.tac?'전술 현장 처치':'환자 접촉'; if (p.ar&&p.ar.seen) return `소생술 ${mmss(S.t-p.ar.seenAt)}`; if (!(p.done.circ||p.done.pulsebr||p.neo)) return '1차 평가'; if (S.hosp) return '이송 준비'; return '처치 · 2차 평가'; }
+function phase(){ if (S.stuck) return '재이송 필요'; if (S.arrived) return '병원 도착'; if (S.trans) return `이송 중 ${mmss(S.eta)}`; const p=P(); if (!S.flags.scene) return S.sc.tac?'교전 중 처치':'현장 도착'; if (!p.done.avpu) return S.sc.tac?'전술 현장 처치':'환자 접촉'; if (p.ar&&p.ar.seen) return `소생술 ${mmss(S.t-p.ar.seenAt)}`; if (!(p.done.circ||p.done.pulsebr||p.neo)) return '1차 평가'; if (S.hosp) return '이송 준비'; return phNow()?'처치 중':'처치 · 2차 평가'; }
 function draw(force){
   if (!S||S.over||$('sim').classList.contains('hide')) return; const p=P();
-  if (sheetLive) sheetLive(); $('clk').textContent=mmss(S.t); $('ph').textContent=phase(); { const c=HCOST[S.diff]; setH('bhint',`${ic('hint',22)}<span>힌트</span><small>${c?ic('coin',14)+c:'무료'}</small>`); } setH('bff',SPEEDS.map(x=>`<button data-spd="${x}" class="${speedX()===x?'on':''}" aria-pressed="${speedX()===x}" aria-label="시간 ${x}배속">${x}x</button>`).join('')); drawVit(p);
+  if (sheetLive) sheetLive(); $('clk').textContent=mmss(S.t); $('ph').textContent=phase(); { const c=HCOST[S.diff]; setH('bhint',`${ic('hint',22)}<span>힌트</span><small>${c?ic('coin',14)+c:'무료'}</small>`); } setH('bff',(phNow()&&!phSpd?[speedX()]:SPEEDS).map(x=>`<button data-spd="${x}" class="${speedX()===x?'on':''}" aria-pressed="${speedX()===x}" aria-label="시간 ${x}배속">${x}x</button>`).join('')); drawVit(p);
   const s=[shutNow(),S.cur,skinOf(p),p.posture,avpu(p),Math.round(p.v.gcs/2),Math.round(p.v.rr/4),p.clothed,p.c.seiz,p.ar&&p.ar.rhythm,p.loaded,S.trans,Math.round((p.painNow||0)/2),JSON.stringify(p.dev.o2||0),!!p.dev.bvm,p.c.bleedExt>25,p.c.fb>.9,p.c.secret>.35,p.vasoNow>.2,p.c.edema>.15,p.splinted,p.pressed,p.dev.bag&&Math.round(p.dev.bag.left/40),Object.keys(p.dev).filter(k=>p.dev[k]).join(),Object.keys(p.mon).join(),p.find.abd,p.find.fx,Object.values(S.actors).map(x=>(x.task&&x.task.p===p.i?x.task.id:'')+(x.hold&&x.hold.p===p.i?x.hold.k:'')).join('/'),S.data.born,p.say&&S.t-p.say.t<6].join('|');
   const px=drawPx(p); if (!px&&sig.pt0!==s) { sig.pt0=s; const a=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.r:null; $('body').innerHTML=shutNow()?doorSVG():bodySVG(p); $('face').innerHTML=faceSVG(p); if (a) { const e=$('body').querySelector(`[data-r="${a}"]`); if (e) e.focus({preventScroll:true}); } }
   if (!px) setH('env', envSVG(S.sc.env, p.loaded, 's'));
@@ -5881,22 +5958,22 @@ function draw(force){
   const vis=S.pts.filter(x=>!x.hidden); setH('pt', vis.length>1?vis.map(x=>`<button data-pt="${x.i}" class="${x.i===S.cur?'on':''}">${x.tag?`<span class="tg" style="background:${{'긴급':'#e2331a','응급':'#f0b400','비응급':'#2fa35c','지연':'#000'}[x.tag]}"></span>`:''}${esc(x.name)}${x.gone?' (인계)':x.ar&&x.ar.seen?' 심정지':''}</button>`).join(''):'');
   const D=p.dev, bd=[{sit:'앉은 자세',fowler:'반좌위',legs:'다리 올림',recovery:'회복자세',left:'좌측위'}[p.posture], D.o2&&!D.bvm&&`${{nc:'캐뉼라',mask:'마스크',nrb:'비재호흡'}[D.o2.type]} ${D.o2.flow}L`, D.bvm&&`BVM ${D.bvm.rate}회`, D.sga&&'성문외기도기', D.ett&&'기관내튜브', D.vent&&'인공호흡기', D.iv&&'정맥로', D.bag&&`수액 ${Math.round(D.bag.ml-D.bag.left)}/${D.bag.ml}`, D.tq&&`지혈대 ${mmss(D.tq)}`, D.pack&&'지혈거즈', D.seal&&'흉부 밀봉', D.binder&&'골반 고정', D.collar&&'경추보호대', D.blanket&&'보온'].filter(Boolean); setH('bdg', (px&&(seen||lv||p.neo)?`<span class="lvb ${lv}">${$('lvl').textContent}</span>`:'')+bd.slice(px?-5:-6).map(x=>`<span>${x}</span>`).join(''));
   const l=p.last; $('res').classList.toggle('bad',!!l&&!l.ok); setH('res', l?`${l.nm===ACT.reass.nm&&(p.snaps||[]).length?'<button class="cmpb" data-nb="cmp">이전과 비교</button>':''}${l.by&&l.by!=='나'?`<i class="by">${l.by}</i>`:''}<b>${esc(l.nm)}</b> ${esc(l.msg)}${l.side?` <span class="w">${esc(l.side)}</span>`:''}${l.next&&S.D.hints?`<span class="n">다음: ${esc(l.next)}</span>`:''}`:p.neo?'<b>아기가 태어났습니다.</b> 울음, 호흡, 근긴장을 보세요.':S.flags.scene?`<b>환자에게 도착했습니다.</b> ${p.age}세 ${p.sex==='M'?'남성':'여성'}입니다.`:`<b>${S.sc.place}에 도착했습니다.</b> 무엇부터 하겠습니까?`);
-  drawCrew(); drawActs(force); drawBM(p); drawArb(p); drawTools(p); drawSite(p); drawAsk();
+  drawCrew(); drawActs(force); drawBM(p); drawArb(p); drawTools(p); drawSite(p); drawAsk(); phDraw(p);
 }
 function drawVit(p){
   const sm=innerWidth<350, dead=!!(p.ar&&p.ar.seen), none=k=>({ v:'없음', s:k||'' }), f=k=>{ const x=liveVal(p,k); return x&&x.v!=='--'?{ v:x.v, s:x.live?'실시간':mmss(x.t)+(sm?'':' 측정') }:{ v:'--', s:'' }; }, RH=p.ar&&{VF:'VF 의심',ASY:'무수축',PEA:'무맥성'}[p.ar.rhythm], h=dead?none(p.mon.ecg||p.dev.aed?RH:''):f('hr'), o=f('spo2'), r=dead?(p.dev.bvm?{ v:p.dev.bvm.rate, s:'앰부백' }:p.dev.vent?{ v:'보조', s:'호흡기' }:none()):f('rr'), e=f('etco2'), T=[];
   const cell=(c,n,v,s,al,k)=>{ const t=String(v), u=v==='--'; return `<span class="vc ${c}${al?' al':''}${u?' un':''}"><small>${n}${k?arrowOf(p,k):''}</small><b${u||/[가-힣]/.test(t)&&t.length<4?' class="k"':n==='혈압'?(t.length>6?' style="font-size:20px;letter-spacing:-1px"':''):t.length>3?' style="font-size:13px;letter-spacing:-.5px;line-height:1.9"':''}>${u?'미측정':v}</b><i>${s}</i></span>`; };
   T.push(cell('hr','맥박',h.v,p.ar&&p.mon.ecg&&!dead?RH:h.s,dead||h.v!=='--'&&(h.v>130||h.v<45),'hr'),cell('sp','SpO₂',o.v,o.s,typeof o.v==='number'&&o.v<90&&!p.neo,'spo2'),dead?cell('bp','혈압','없음','',true):cell('bp','혈압',bpText(p),p.m.sbp?mmss(p.m.sbp.t)+(sm?'':' 측정'):'',p.m.sbp&&p.m.sbp.v<90,'sbp'),cell('co','호흡',r.v,dead?r.s:'',dead?!p.dev.bvm&&!p.dev.vent:r.v!=='--'&&(r.v>32||r.v<9)&&!p.neo,'rr'),cell('co','EtCO₂',e.v,''),p.m.glu?cell('gc','혈당',p.m.glu.v<20?'Low':p.m.glu.v,p.m.gcs?'GCS '+p.m.gcs.g:'',p.m.glu.v<60):cell('gc','GCS',p.m.gcs?p.m.gcs.g:'--',p.m.temp?p.m.temp.v+'℃':'',p.m.gcs&&p.m.gcs.g<9));
-  const nm=$('stage').classList.contains('px')&&!dead&&!Object.keys(p.mon).length&&!p.dev.aed&&![h,o,r,e].some(x=>x.v!=='--')&&!p.m.sbp&&!p.m.glu&&!p.m.gcs&&!p.m.temp; if (nm!==$('stage').classList.contains('nomon')) $('stage').classList.toggle('nomon',nm);
+  const nm=!phNow()&&$('stage').classList.contains('px')&&!dead&&!Object.keys(p.mon).length&&!p.dev.aed&&![h,o,r,e].some(x=>x.v!=='--')&&!p.m.sbp&&!p.m.glu&&!p.m.gcs&&!p.m.temp; if (nm!==$('stage').classList.contains('nomon')) $('stage').classList.toggle('nomon',nm);
   setH('vit',nm?`<span class="nmv">${ic('monitor',20)}<b>환자 모니터</b>아직 잰 값이 없습니다</span>`:T.join(''));
 }
 let meFace='';
-function drawCrew(){ setH('crew', Object.values(S.actors).map(x=>{ const t=x.task, h=x.hold, drv=x.id==='park'&&parkDrives(); return `<button data-crew="${x.id}" class="${who===x.id?'on':''}" aria-pressed="${who===x.id}"><span class="av">${x.id==='me'?(meFace=meFace||myFace()):crewFace(x.id)}</span><span><b>${x.name}</b><span>${t?ACT[t.id].nm:h?{cpr:'가슴압박 중',bvm:'환기 중'}[h.k]:drv?'운전 중':who===x.id?'행동 선택':'대기'}</span></span>${t?`<u class="pg" style="width:${Math.round(t.t/t.dur*20)*5}%"></u>`:''}</button>`; }).join('')); }
+function drawCrew(){ setH('crew', phHead()+Object.values(S.actors).map(x=>{ const t=x.task, h=x.hold, drv=x.id==='park'&&parkDrives(); return `<button data-crew="${x.id}" class="${who===x.id?'on':''}" aria-pressed="${who===x.id}"><span class="av">${x.id==='me'?(meFace=meFace||myFace()):crewFace(x.id)}</span><span><b>${phShort(x)}</b><span>${t?ACT[t.id].nm:h?{cpr:'가슴압박 중',bvm:'환기 중'}[h.k]:drv?'운전 중':who===x.id?'행동 선택':'대기'}</span></span>${t?`<u class="pg" style="width:${Math.round(t.t/t.dur*20)*5}%"></u>`:''}</button>`; }).join('')); }
 function visible(a,p){ if (p.neo&&!a.neo) return false; if (a.neoOnly&&!p.neo) return false; if (a.cat==='ob'&&!p.def.preg&&!p.neo) return false; if (a.id==='bvm_stop') return !!p.dev.bvm; if (a.id==='cpr_stop') return !!(S.actors.me.hold); if (['count','handover2'].includes(a.id)) return !!S.sc.multi; if (a.id==='amput') return !!(p.def.amp&&p.find.bleed); if (a.id==='safe_sz') return p.c.seiz||!!p.done.safe_sz; if (a.id==='ntgown') return S.grade===2||!!p.find.ownNtg; if (a.id==='tq2'||a.id==='tqcheck') return !!(p.dev.tq||p.dev.pack||p.done.tq); if (a.id==='burp') return !!p.dev.seal; if (a.id==='patchoff') return !!p.find.patch; if (a.id==='lift') return !!S.trap; if (a.id==='refuse') return !!S.sc.mild; if (a.id==='pump') return !!p.dev.pump; if (a.id==='dope') return !!(p.tubeOut||p.dev.vent&&p.dev.ett); return siteVis(a,p); }
 function drawActs(){
   const p=P(), cs=CATS.filter(([k])=>Object.values(ACT).some(a=>a.cat===k&&visible(a,p))); if (!cs.some(c=>c[0]===cat)) cat=cs[0][0];
   const hint=S.D.guide?nextHint():null, hid=hint?hint[0]:hintId, x=S.actors[who];
-  setH('cats', cs.map(([k,n])=>`<button data-cat="${k}" style="--c:${CCOL[k]}" class="${k===cat?'on':''} ${k!==cat&&hid&&ACT[hid].cat===k?'new':''}" aria-pressed="${k===cat}">${ic(CIC[k],20)}${n}</button>`).join(''));
+  setH('cats', cs.map(([k,n])=>`<button data-cat="${k}" style="--c:${CCOL[k]}" class="${k===cat?'on':''} ${k!==cat&&hid&&ACT[hid].cat===k?'new':''}" aria-pressed="${k===cat}">${ic(CIC[k],20)}${n}</button>`).join('')+phTool(p));
   if (sig.cat!==cat) { sig.cat=cat; const w=$('cats'), o=w.querySelector('.on'); if (o) w.scrollLeft=o.offsetLeft-w.offsetLeft-w.clientWidth/2+o.offsetWidth/2; $('acts').scrollTop=0; }
   const L=Object.values(ACT).filter(a=>a.cat===cat&&visible(a,p)).map(a=>({ a, r:lockReason(a,p,who) })).sort((m,n)=>{ const k=z=>z.a.oos?2:z.r&&z.a.id!=='depart'?1:0; return k(m)-k(n); });
   const ez=guideOn(); $('acts').classList.toggle('ez',ez); $('sim').classList.toggle('ezm',ez); setH('acts', (x.task||x.hold?`<div class="busy"><span>${x.name}: ${x.task?ACT[x.task.id].nm:x.hold.k==='cpr'?'가슴압박':'환기'} 중</span>${x.task?'<button data-cancel="1">중단</button>':x.hold.k==='bvm'?'<button data-rel="1">멈추기</button>':who==='me'?'<button data-act="cpr_stop">교대</button>':''}</div>`:'')+
@@ -5956,7 +6033,7 @@ function doAct(id, actor){
   if (id==='depart'&&S.stuck&&hospIx(S.hosp)===S.stuck.i) { UI.toast('crew','박 대원','여기서는 받을 수 없답니다. 어느 병원으로 갈까요?'); return doAct('hosp','me'); }
   let b=actorBusy(actor,a,p); if (b&&actor==='me'&&a.crew&&!lockReason(a,p,'me')) { const f=['kim','park'].find(k=>!actorBusy(k,a,p)); if (f) { actor=f; b=null; UI.toast('crew',S.actors[f].name,a.nm+' 맡겠습니다.'); } }
   const r=lockReason(a,p,actor)||b; if (r) { Snd.play('bad'); UI.toast('info', a.nm, r); return; }
-  hintId=null; const go=par=>{ closeSheet(); if (!S||S.over) return; const z=begin(id,p.i,par,actor); if (!z.ok&&!z.fail) UI.toast('info',a.nm,z.reason); if (actor!=='me') who='me'; draw(true); };
+  hintId=null; const go=par=>{ closeSheet(); phOpen(false); if (!S||S.over) return; const z=begin(id,p.i,par,actor); if (!z.ok&&!z.fail) UI.toast('info',a.nm,z.reason); if (actor!=='me') who='me'; draw(true); };
   const K=ASK[a.ask]||ASKX[a.ask]; if (!K||a.oos||softOf(a,p,actor).some(x=>['scope','ind','harm','gag'].includes(x.k))||softOf(a,p,actor).some(x=>x.k==='scene')&&!S.flags.scene||(actor!=='me'&&['steps','cpr','lung','clear','ecg12'].includes(a.ask))) return go(actor!=='me'&&a.ask==='ecg12'?{ v:true }:undefined);
   K(a,p,go,actor);
 }
@@ -6054,12 +6131,12 @@ document.addEventListener('click',e=>{
   if (e.target.closest('#gate')) return gateClick(e); if (CQ&&e.target.closest('#call')) return callClick(e); if (ER&&e.target.closest('#er')) return erClick(e); if (!$('play').classList.contains('hide')) return playClick(e);
   if (S&&!$('sim').classList.contains('hide')) {
     idleT=Math.min(idleT,0); if (v('ak')) return askTap(v('ak')); if (g('bmx')) return bmToggle(false); if (v('nb')) return noteSheet(v('nb')); if (g('exp')) { Profile.settings.exp=Profile.settings.exp===false; saveProfile(); $('acts').scrollTop=0; return draw(true); }
-    if (v('info')) return infoSheet(v('info')); if (v('act')) return doAct(v('act'),v('act')==='cpr_stop'?'me':undefined); if (v('cat')) { cat=v('cat'); $('acts').scrollTop=0; return draw(true); }
+    if (v('info')) return infoSheet(v('info')); if (v('act')) return doAct(v('act'),v('act')==='cpr_stop'?'me':undefined); if (g('tls')) return toolSheet(); if (v('mo')) { phOpen(false); return draw(true); } if (v('cat')) { cat=v('cat'); phOpen(true); $('acts').scrollTop=0; return draw(true); }
     if (v('r')) { const p=P(), a=ACT.exam, by=who!=='me'&&!actorBusy(who,a,p)?who:!actorBusy('me',a,p)?'me':null, r=!by?'모두 다른 일을 하고 있습니다.':lockReason(a,p,by); if (r) return UI.toast('info','신체검진',r); begin('exam',p.i,{ r:v('r') },by); who='me'; return draw(true); }
     if (v('crew')) { const k=v('crew'); if (k==='park'&&parkDrives()) return UI.toast('info','박 대원','운전 중입니다.'); if (who===k&&k!=='me') { who='me'; draw(true); return noteSheet('crew'); } who=k; return draw(true); } if (v('pt')) { S.cur=+v('pt'); Wave.x=0; waveCv().width=1; return draw(true); } if (g('cancel')) { cancelTask(who); return draw(true); }
     if (g('rel')) { const x=S.actors[who], q=S.pts[x.hold.p]; q.dev.bvm=null; x.hold=null; log('act','BVM 환기 중단',q); return draw(true); }
-    if (v('spd')) { S.ff=+v('spd'); return draw(true); } if (e.target.closest('#bmenu')) return menuSheet(); if (e.target.closest('#mon')) return bmToggle(true); if (e.target.closest('#now')) return noteSheet('time');
-    if (e.target.closest('#bhint')) return hintTap(); if (g('jump')) { const n=jumpAhead(240); if (n!==null&&S) { S.ff=0; UI.toast('info',`${mmss(n)} 지남`,S.tev||S.eta<=1?'확인할 일이 생겼습니다.':'환자를 다시 살펴볼 때입니다.'); } return draw(true); }
+    if (v('spd')) { if (phNow()&&!phSpd) { phSpd=true; return draw(true); } phSpd=false; S.ff=+v('spd'); return draw(true); } if (phSpd) { phSpd=false; draw(true); } if (e.target.closest('#bmenu')) return menuSheet(); if (e.target.closest('#mon')) return bmToggle(true); if (e.target.closest('#now')) return noteSheet('time');
+    if (phNow()&&e.target.closest('#feed')) return feedSheet(); if (e.target.closest('#bhint')) return hintTap(); if (g('jump')) { const n=jumpAhead(240); if (n!==null&&S) { S.ff=0; UI.toast('info',`${mmss(n)} 지남`,S.tev||S.eta<=1?'확인할 일이 생겼습니다.':'환자를 다시 살펴볼 때입니다.'); } return draw(true); }
     return;
   }
   if (PX&&e.target.closest('#ptx')) { if (v('pk')) return ptPick(+v('pk')); if (g('pn')) return ptNext(); if (g('pref')) return ptChart(); if (g('pout')) return ptOut(); return; }
