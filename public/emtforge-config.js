@@ -7,4 +7,6 @@ window.EMT_ACCOUNT = {
   url: "https://azjqpsuhstcdxxjesvke.supabase.co",
   key: "sb_publishable_viaUCRUdjq0v6D3a177mJQ_uJZ0NOv2",
   ways: ["google"],
+  // 오류 제보를 받을 공개 연락처. 개인정보 처리방침에 적은 주소와 같다. 비우면 내용 복사만 된다
+  help: "hyun23348@gmail.com",
 };

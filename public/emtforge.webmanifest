@@ -1,0 +1,18 @@
+{
+  "id": "emtforge",
+  "name": "EMTforge 응급구조 시뮬레이터",
+  "short_name": "EMTforge",
+  "description": "신고를 받고, 환자를 보고, 살려서 인계하기까지 직접 해 보는 응급구조사 훈련 게임입니다.",
+  "lang": "ko",
+  "start_url": "emtforge.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#f4f6fa",
+  "categories": ["education", "medical", "games"],
+  "icons": [
+    { "src": "emtforge-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "emtforge-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "emtforge-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
