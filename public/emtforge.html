@@ -435,6 +435,8 @@ body.calm .cl *,body.calm .cl *::before{animation:none!important}
 .rfz p{line-height:1.5;margin-bottom:6px}.rfz b{display:block;font-weight:800}.rfz .n b{color:#a35b00}
 @media(max-height:500px){.clp,.clp.sm2{aspect-ratio:auto;max-height:none;height:170px}.clp .pxi,.clp.sm2 .pxi{object-fit:contain;object-position:100% 50%}.clp .clnB{max-width:58%}}
 #deb td:nth-child(2):not(:last-child){white-space:nowrap}
+
+@media(min-width:900px){.hgrid:has(.hero .pxi){grid-template-columns:1.5fr 1fr}.hgrid .hero:has(.pxi){flex-direction:row;align-items:stretch}.hgrid .hero:has(.pxi) .bgw{flex:0 0 50%;height:auto;aspect-ratio:197/236;align-self:center}.hgrid .hero:has(.pxi) .cp{flex:1 1 50%;align-self:center;padding:20px}.hgrid .hero:has(.pxi) .cp .tagx{position:static;display:inline-block;margin-bottom:10px}.hgrid .hero:has(.pxi) h1{padding-right:0}}
 </style>
 </head>
 <body>
@@ -4247,7 +4249,7 @@ async function lgClick(k, b){
   const id=k.startsWith('rm:')?k.slice(3):''; if (id||k==='leave') { const f=id&&Lg.d.friends.find(x=>x.id===id); openSheet(id?'친구를 끊을까요?':'리그에서 나갈까요?', `<p>${id?`${esc(f?f.nick:'친구')}님과 서로의 점수와 사진이 보이지 않게 됩니다.`:'등급, 이번 주 점수, 친구 목록이 서버에서 지워집니다. 훈련 기록과 코인은 그대로입니다.'}</p><div id="lm" role="alert"></div><button class="btn pri" data-yes="1">${id?'친구 끊기':'리그 나가기'}</button><button class="btn" data-x="1">취소</button>`, async x=>{ const y=x.closest('[data-yes]'); if (!y) return; y.disabled=true; try { await (id?Lg.rpc('friend_remove',{ p_id:id }):Lg.rpc('league_leave')); if (!id) { Lg.clear(); lsDel(LG.me+'_sig'); } closeSheet(); await Lg.load(); } catch (e) { y.disabled=false; $('lm').innerHTML=`<p class="fb">${off}</p>`; } }); }
 }
 /* --- 새 소식 : 이미 쓰던 사람에게 한 번 --- */
-const NEWS='3.0', newsCard=()=>Profile.v2.news===NEWS||!usedBefore()?'':`<div class="note"><b class="h">새로 생겼습니다</b>초급에서는 버튼마다 언제 하는 행동인지 알려 줍니다. 처치 전후 비교, 큰 모니터, 약물 계산기, 돌발 상황, 내 실력 기록이 생겼고 새 사건 5개, 오늘의 추리, 환자 분류, 모의고사, 상점도 들어왔습니다.${Acc.sb?' 저장하는 항목이 늘어 <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a>이 바뀌었고 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>이 생겼습니다.':''}<div class="rw"><button class="btn pri" data-news="1">확인</button></div></div>`;
+const NEWS='3.1', newsCard=()=>Profile.v2.news===NEWS||!usedBefore()?'':`<div class="note"><b class="h">새로 생겼습니다</b>이제 신고 전화부터 받고 출동합니다. 해양경찰, 산업체 의무실, 특수구급대 사건이 들어와 모두 32개입니다. 병원이 거절하면 다시 골라 출발하고, 힌트는 지금 환자 상태를 읽어 줍니다. 응급구조 사건 그림도 모두 새로 그렸습니다.${Acc.sb?' 저장하는 항목이 늘어 <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a>이 바뀌었고 <a href="terms.html" target="_blank" rel="noopener">이용약관</a>이 생겼습니다.':''}<div class="rw"><button class="btn pri" data-news="1">확인</button></div></div>`;
 
 /* =====================================================================
    12-5. 단서 추리 자료 : 모두 새로 쓴 가상 환자. 교과서적 전형 증상으로 구성했고 전문가 감수 전이다
@@ -5587,7 +5589,7 @@ function renderHome(quiet){
   if (tab==='cases'&&pt) m.innerHTML=meBar+depBar+newsCard()+ptHome(); else if (tab==='cases') {
     if (filter===FAV&&!favIn(CASES)) filter='전체'; const run=readRun(), rc=run&&CASES.find(c=>c.id===run.id), cats=['전체',...(favIn(CASES)?[FAV]:[]),...new Set(CASES.filter(c=>!unitF||unitOf(c)===unitF).map(c=>c.cat))], undone=CASES.filter(c=>!Profile.completedCases[c.id]||Profile.completedCases[c.id]==='F'), d=new Date(), pool=undone.length?undone:CASES, h=pool[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%pool.length];
     m.innerHTML=meBar+depBar+newsCard()+(rc?`<button class="resume" data-resume="1"><span class="go">${ic('play',30)}</span><span><b>이어하기</b><span>${rc.title} · ${mmss(run.t)}부터</span></span></button>`:'')+mailCard()+
-    `<div class="hgrid"><div class="hero"><span class="bgw">${pxPic(h.id,1)||envSVG(h.env)}</span>${pxCase(h.id)?'':`<span class="pf">${caseFace(h)}</span>`}<div class="cp"><span class="tagx">오늘의 출동 · ${h.time}</span><h1>${h.title}</h1><p>${h.dispatch}</p><button class="btn pri" data-case="${h.id}">${ic('van',26)}출동하기</button></div></div>${todayCard()}</div>
+    `<div class="hgrid"><div class="hero"><span class="bgw">${pxPic(h.id,innerWidth>=900?2:1)||envSVG(h.env)}</span>${pxCase(h.id)?'':`<span class="pf">${caseFace(h)}</span>`}<div class="cp"><span class="tagx">오늘의 출동 · ${h.time}</span><h1>${h.title}</h1><p>${h.dispatch}</p><button class="btn pri" data-case="${h.id}">${ic('van',26)}출동하기</button></div></div>${todayCard()}</div>
     ${tileHome()}${clCard()}
     <div class="sec" id="caseL"><h2>모든 사건</h2><b>${clearedN()} / ${CASES.length} 해결</b></div>
     <div class="two"><div><div class="seg">${[1,2].map(g=>`<button data-grade="${g}" class="${st.grade===g?'on':''}" aria-pressed="${st.grade===g}">${g}급 응급구조사</button>`).join('')}</div></div><div><div class="seg">${Object.entries(DIFFS).map(([k,x])=>`<button data-diff="${k}" class="${st.diff===k?'on':''}" aria-pressed="${st.diff===k}">${x.label}</button>`).join('')}</div><p class="sm" style="margin-top:6px;font-weight:600">${DIFFS[st.diff].desc}</p></div></div>
