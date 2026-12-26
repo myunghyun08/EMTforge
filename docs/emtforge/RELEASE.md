@@ -1,4 +1,4 @@
-# EMTforge 3.7 출시 점검표
+# EMTforge 3.8 출시 점검표
 
 기준일 2026-12-26. 대상은 이 저장소의 `public/emtforge.html` 입니다. 표시는 기능이 있고 자동 검사를 통과했다는 뜻이며, 의학이나 법률 검토를 받았다는 뜻이 아닙니다.
 
@@ -36,6 +36,7 @@
 - `main` 에 합치면 GitHub Pages 가 1분쯤 뒤 새 화면을 올린다
 - 새 사건 EF-16 부터 EF-32 의 리그 점수는 `docs/account/league_v3.sql` 을 실행해야 들어간다
 - 3.7 은 `docs/account/league_v4.sql` 을 먼저 실행하고 합친다. 되돌릴 때는 게임을 먼저 되돌린다
+- 3.8 은 게임 파일만 바뀐다. 데이터베이스 작업은 없고, 되돌릴 때는 이 PR 만 되돌리면 된다
 - 되돌리기: 합친 커밋을 GitHub 에서 Revert 한다. 저장 데이터는 새 칸만 더했으므로 2.2 로 되돌려도 읽힌다. 리그 함수는 `league.sql` 의 `league_score` 를 다시 실행한다
 
 ## 브라우저에 저장하는 것 (localStorage)
