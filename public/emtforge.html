@@ -8,7 +8,7 @@
 <meta name="description" content="출동부터 병원 인계까지, 선택의 결과를 직접 겪는 응급구조사 1급·2급 현장 시뮬레이션 게임입니다. 물리치료과 환자 진료와 주간 리그도 있습니다.">
 <meta name="theme-color" content="#f4f6fa">
 <!--SITE-->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-50poFI1iVq0z1EKK6mDXGYbwRlwLUs3fJx4DV4pOELM=' 'sha256-HJd9Cz776/sWU2bMC3cGIMFj1f/5xUuR/x6Jnw/8M9s=' https://cdn.jsdelivr.net/npm/@supabase/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/ https://fonts.googleapis.com; font-src https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://azjqpsuhstcdxxjesvke.supabase.co https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-50poFI1iVq0z1EKK6mDXGYbwRlwLUs3fJx4DV4pOELM=' 'sha256-E0kTHZ1bcB1YOpKioYud6E1Ixcioo7Llg7WZykoc7xA=' https://cdn.jsdelivr.net/npm/@supabase/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/ https://fonts.googleapis.com; font-src https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://azjqpsuhstcdxxjesvke.supabase.co https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="manifest" href="emtforge.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="emtforge-192.png">
@@ -560,6 +560,12 @@ html.tc{--pri:#566b2c;--pri2:#3c4c1c;--soft:#edf2df}
 .cpt button{display:block;width:100%;min-height:44px;padding:0;font:inherit;color:var(--pri2);text-decoration:underline;text-underline-offset:3px}.cpt .on+.dn:before{background:var(--ok)}.cgo+.cgo{margin-top:12px}
 .cwo{display:grid;gap:10px;margin-bottom:12px}.cwo button{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:10px;border-radius:20px;background:#f3f4f7}.cwo b{display:block;font-size:18px}.cwo em,.cwo small{display:block;font-style:normal;font-size:14px;font-weight:600;color:var(--mut)}.cwo .on{box-shadow:inset 0 0 0 2px var(--pri)}.cwo .on small{color:var(--pri2)}
 .hero .cmv{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:-8px 0 -4px}.hero .cmv .lk{margin:0;padding:0 2px;width:auto}
+
+#dth{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(20px + var(--sat)) 0 calc(20px + var(--sab));background:linear-gradient(rgba(12,6,8,.5),rgba(20,6,8,.88) 55%);-webkit-backdrop-filter:grayscale(1) brightness(.55);backdrop-filter:grayscale(1) brightness(.55);color:#fff;text-align:center;outline:0;cursor:pointer;animation:dthin .3s both}#dth.solid{background:radial-gradient(#1a1216,#2b0506)}#dth p{margin:0;padding:0 20px;font-weight:700}
+#dth .dn{font-size:22px}#dth canvas{width:100%;height:clamp(96px,22vh,170px);background:rgba(4,6,8,.72);border-block:2px solid rgba(255,255,255,.16)}#dth h1{margin:0;font:400 clamp(104px,36vw,210px)/1 var(--hd);color:#ff3b30;letter-spacing:.02em;text-shadow:0 5px 0 #6d0b06,0 0 44px rgba(255,59,48,.55)}#dth h1 span{display:inline-block;animation:dthslam .42s 1.85s cubic-bezier(.2,1.3,.4,1) both}
+#dth .ds{font-size:19px;animation:dthin .3s 2.4s both}#dth .ds b{display:block;margin-top:4px;color:var(--yel)}#dth .dc{font-size:14px;font-weight:600;color:#d5d8df;max-width:480px;animation:dthin .3s 2.4s both}#dth .dk{position:absolute;bottom:calc(14px + var(--sab));font-size:14px;color:#d5d8df;animation:dthin .3s 1s both}#dth canvas,#dth .dn{animation:dthshk .35s 2s}
+#dth.still *{animation:none!important}@keyframes dthin{from{opacity:0}}@keyframes dthslam{from{opacity:0;transform:scale(3.4)}60%{opacity:1;transform:scale(.94)}}@keyframes dthshk{20%{transform:translate(-9px,5px)}45%{transform:translate(8px,-5px)}70%{transform:translate(-4px,3px)}}
+@media(orientation:landscape) and (max-height:480px){#dth{gap:3px;padding-bottom:30px}#dth canvas{height:72px}#dth h1{font-size:96px}#dth .dn{font-size:17px}#dth .ds{font-size:16px}#dth .ds b{display:inline;margin-left:8px}#dth .dk{bottom:6px}}
 </style>
 </head>
 <body>
@@ -2444,9 +2450,10 @@ function unitHints(p, add){
    근거 : TCCC Guidelines, CoTCCC, 2026-05-01 (전술 현장 처치)
    ===================================================================== */
 const tacNow = () => typeof S !== 'undefined' && !!S && !!S.sc.tac;
-const TACCAT = [['scene','현장','scene'],['m','M 대량출혈','circ'],['a','A 기도','airway'],['r','R 호흡','vitals'],['c','C 순환','primary'],['h','H 체온·머리','trauma'],['exam','2차 평가','exam'],['meds','약물','meds'],['move','후송','move']];
+// [갈래, 이름, 색을 빌려 올 원래 갈래, 그림]. 행동의 색은 원래 갈래가 아니라 지금 들어 있는 갈래를 따라, 한 갈래 안은 한 색이고 M A R C H 는 서로 다르다
+const TACCAT = [['scene','현장','scene','eye'],['m','M 대량출혈','circ','drop'],['a','A 기도','airway','mouth'],['r','R 호흡','vitals','lungs'],['c','C 순환','primary','heart'],['h','H 체온·머리','trauma','blanket'],['exam','2차 평가','exam','body'],['meds','약물','meds','pill'],['move','후송','move','van']];
 const TACOF = {}; Object.entries({ scene:'avpu', m:'bleed tq tq2 tqcheck press pack expose', a:'airway jaw htcl suction backblow sweep opa npa sga ett pos', r:'breath seal burp needle lung spo2 etco2 o2 bvm bvm_stop vent', c:'circ pulsebr nibp ecg ecg12 iv blood fluid txa binder legs_garment cpr cpr_stop aed analyze', h:'warm temp disab cool cspine collar board safe_sz', exam:'reass bst splint dress amput' }).forEach(([k, l]) => l.split(' ').forEach(i => { TACOF[i] = k; }));
-const catList = () => tacNow() ? TACCAT : CATS, catOf = a => tacNow() ? TACOF[a.id] || a.cat : a.cat, catBase = k => { const c = tacNow() && TACCAT.find(x => x[0] === k); return c ? c[2] : k; };
+const catList = () => tacNow() ? TACCAT : CATS, catOf = a => tacNow() ? TACOF[a.id] || a.cat : a.cat, catRow = k => tacNow() && TACCAT.find(x => x[0] === k), catCol = k => CCOL[(catRow(k) || [0,0,k])[2]], catIc = k => (catRow(k) || [0,0,0,CIC[k]])[3], actCol = a => catCol(catOf(a));
 const TACORD = Object.keys(TACOF), tacSort = (a, b) => (TACORD.indexOf(a.id) + 99)%99 - (TACORD.indexOf(b.id) + 99)%99;
 Object.entries({ bleed:'대량출혈 확인 (M)', expose:'숨은 상처 찾기 (M)', airway:'기도 확인 (A)', breath:'호흡 확인 (R)', circ:'순환 확인 (C)', disab:'머리 손상 확인 (H)', warm:'저체온 막기 (H)' }).forEach(([id, n]) => { const o = ACT[id].nm; Object.defineProperty(ACT[id], 'nm', { get:() => tacNow() ? n : o, enumerable:true, configurable:true }); });
 // 전체 재평가도 같은 차례로 읽는다. x 는 abcde() 가 돌려준 값
@@ -3693,6 +3700,53 @@ const Snd={ ctx:null, vol(){ return clamp(+Profile.settings.vol,0,1)||0; }, on()
   lung(k, side){ const c=this.on(); if (!c||k==='none') return; const quiet=k==='right'&&side==='R'; for (let b=0;b<2;b++) [[0,.9,.05],[1.1,1.2,.03]].forEach(([o,d,v],ex)=>{ const t=c.currentTime+b*2.6+o, n=c.createBuffer(1,c.sampleRate*d,c.sampleRate), a=n.getChannelData(0); for (let i=0;i<a.length;i++) { const e=Math.sin(Math.PI*i/a.length); a[i]=(Math.random()*2-1)*e*(k==='crackle'&&!ex?(Math.random()<.012?6:.35):1); } const s=c.createBufferSource(), f=c.createBiquadFilter(), g=c.createGain(); s.buffer=n; f.type='bandpass'; f.frequency.value=ex?320:520; f.Q.value=.7; g.gain.value=v*(quiet?.12:1.6)*this.vol(); s.connect(f); f.connect(g); g.connect(c.destination); s.start(t); if (k==='wheeze') [390,520].forEach(q=>{ const w=c.createOscillator(), h=c.createGain(); w.frequency.setValueAtTime(q,t); w.frequency.linearRampToValueAtTime(q*.86,t+d); h.gain.setValueAtTime(.0001,t); h.gain.linearRampToValueAtTime((ex?.03:.01)*this.vol(),t+d*.3); h.gain.linearRampToValueAtTime(.0001,t+d); w.connect(h); h.connect(c.destination); w.start(t); w.stop(t+d); }); }); }
 };
 
+/* =====================================================================
+   5-4. 사망 장면 : 삐, 삐, 삐, 삐――― 그리고 "사망"
+   환자의 끝이 정해진 뒤에만 나오는 연출이다. 환자 상태, 점수, 시간은 여기서 바꾸지 않는다.
+   파형은 숨진 때의 리듬을 따른다(심실세동은 떨림이 잦아들고, 무수축은 처음부터 거의 평평하다).
+   모니터를 연결하지 않은 환자에게도 소리는 나지만, 실제로 들린 소리가 아니라는 글을 함께 보여 준다.
+   빠른 깜박임은 쓰지 않는다(광과민성). '움직임 줄이기'를 켜면 흔들림 없이 글자만 나온다.
+   ===================================================================== */
+const DBEEP = [.25, .7, 1.15], DFLAT = 1.65, DSWEEP = 2.75;     // 초. 짧은 소리 셋, 긴 소리 시작, 선이 화면 끝에 닿는 때
+let DTH = null;
+function dthWave(t, r){                            // 위로 볼록한 것이 +. 1 이 화면 반 높이
+  if (t >= DFLAT) return 0; if (r === 'ASY') return .025*Math.sin(t*5);
+  if (r === 'VF') return (Math.sin(t*31) + .7*Math.sin(t*43 + 1) + .5*Math.sin(t*19))*.26*Math.pow(1 - t/DFLAT, .6);
+  const w = r === 'PEA' ? 2.2 : 1, a = r === 'PEA' ? .4 : 1, g = (x, m, s, h) => h*Math.exp(-Math.pow((x - m)/s, 2));
+  return DBEEP.reduce((y, b, i) => { const x = t - b; return y + a*(1 - i*.2)*(g(x, -.09, .02, .1) + g(x, -.016*w, .007*w, -.16) + g(x, 0, .01*w, .95) + g(x, .022*w, .009*w, -.3) + g(x, .15, .035, .2)); }, 0);
+}
+function dthDraw(){
+  const D = DTH; if (!D) return; const t = D.still ? DSWEEP : (performance.now() - D.t0)/1000, e = D.cv, c = e.getContext('2d'), k = Math.min(2, window.devicePixelRatio || 1), W = Math.round(e.clientWidth*k), H = Math.round(e.clientHeight*k);
+  if (W && H) {
+    if (e.width !== W || e.height !== H) { e.width = W; e.height = H; } const X = Math.min(1, t/DSWEEP)*W, dead = t >= DFLAT, Y = s => H*.56 - dthWave(s, D.o.rhythm)*H*.46; c.clearRect(0, 0, W, H); c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = k; c.beginPath(); for (let x = 0; x < W; x += 22*k) { c.moveTo(x, 0); c.lineTo(x, H); } for (let y = 0; y < H; y += 22*k) { c.moveTo(0, y); c.lineTo(W, y); } c.stroke();
+    const line = () => { c.beginPath(); for (let x = 0; x <= X; x += k) { const y = Y(x/W*DSWEEP); if (x) c.lineTo(x, y); else c.moveTo(x, y); } }; c.lineJoin = 'round'; const col = dead ? '#ff3b30' : '#51e07c';
+    line(); c.globalAlpha = .25; c.strokeStyle = col; c.lineWidth = 9*k; c.stroke(); c.globalAlpha = 1; c.lineWidth = 3*k; c.stroke(); if (t < DSWEEP) { c.fillStyle = '#fff'; c.beginPath(); c.arc(X, Y(X/W*DSWEEP), 5*k, 0, 7); c.fill(); }
+  }
+  if (t < DSWEEP + .1 && !D.still) D.raf = requestAnimationFrame(dthDraw);
+}
+function dthTone(short){                           // 긴 소리는 화면을 넘기면 바로 끊을 수 있게 따로 쥔다
+  DBEEP.forEach(a => Snd.tone(988, .13, .1, 'square', a)); Snd.tone(74, .55, .3, 'sine', DFLAT + .2); const c = Snd.on(), v = .07*Snd.vol(); if (!c || v <= .0008) return null;
+  const t = c.currentTime + DFLAT, d = short ? 1.7 : 2.7, o = c.createOscillator(), g = c.createGain(); o.frequency.value = 988; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .02); g.gain.setValueAtTime(v, t + d - .5); g.gain.linearRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d); return { o, g, c };
+}
+/* o : { name, sub, time, rhythm, mon 모니터가 붙어 있었는지, short 임무가 이어질 때, solid 뒤 화면을 가릴 때 }. 끝나면 done 을 한 번 부른다 */
+function deathScene(o, done){
+  if (DTH) { DTH.next.push([o, done]); return; } const e = document.createElement('div'), still = calm(); e.id = 'dth'; e.className = (o.solid ? 'solid ' : '') + (still ? 'still' : ''); e.tabIndex = -1; e.setAttribute('role', 'alertdialog'); e.setAttribute('aria-label', `${o.name} 사망. ${o.sub || ''}`);
+  e.innerHTML = `<p class="dn">${esc(o.name)}</p><canvas aria-hidden="true"></canvas><h1><span>사망</span></h1><p class="ds">${esc(o.sub || '')}${o.time ? `<b>${esc(o.time)}</b>` : ''}</p><p class="dc">${o.mon ? '' : '소리와 파형은 연출입니다. 이 환자에게는 모니터를 연결하지 않았습니다.'}</p><p class="dk">화면을 누르면 넘어갑니다</p>`;
+  document.body.appendChild(e); const D = DTH = { o, done, e, cv:e.querySelector('canvas'), t0:performance.now(), still, next:[], snd:null }; D.back = document.activeElement; e.focus({ preventScroll:true });
+  D.snd = dthTone(o.short); buzz([70,380,70,380,70,430,900]); dthDraw(); D.tm = setTimeout(dthEnd, o.short ? 3600 : 4900);
+  e.addEventListener('click', x => { x.stopPropagation(); if (performance.now() - D.t0 > 900) dthEnd(); });        // 급하게 누르던 손이 장면을 바로 넘기지 않게
+}
+function dthEnd(){
+  const D = DTH; if (!D) return; DTH = null; clearTimeout(D.tm); cancelAnimationFrame(D.raf); if (D.snd) try { const t = D.snd.c.currentTime; D.snd.g.gain.cancelScheduledValues(t); D.snd.g.gain.setTargetAtTime(.0001, t, .03); D.snd.o.stop(t + .15); } catch (x) { /* 이미 끝난 소리 */ }
+  D.e.remove(); if (D.back && D.back.isConnected) D.back.focus({ preventScroll:true }); const n = D.next.shift(); if (D.done) D.done(); if (n) { deathScene(...n); if (DTH) DTH.next.push(...D.next); }
+}
+document.addEventListener('keydown', e => { if (!DTH) return; e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat && /^(Enter| |Escape)$/.test(e.key) && performance.now() - DTH.t0 > 900) dthEnd(); }, true);
+// 응급구조과 : 끝난 훈련 s 에서 숨진 환자들로 장면을 만든다
+function simDeath(s, solid, done){
+  const L = s.pts.filter(p => p.out && p.out.k === 'dead'), p = L[0]; if (!p) return done && done();
+  deathScene({ name:L.map(q => q.name).join(', '), sub:p.out.t, time:solid ? '' : `시작 뒤 ${mmss(s.t)}`, rhythm:p.ar ? p.ar.rhythm : '', mon:/응급실|수술실|중환자실/.test(p.out.t) || !!(p.mon.ecg || p.dev.aed), solid }, done);
+}
+
 /* --- 사람 : 머리는 120x120 좌표(눈 y62, 입 y90, 턱 y104)에 정면으로 그리고, 누운 몸에는 돌려서 붙인다 --- */
 const wrinkle=p=>p.neo||p.def.look.child?0:clamp(((p.def.age||30)-40)/30,0,1);
 const HAIR={   // [뒷머리, 앞머리, 결]
@@ -4218,7 +4272,7 @@ const failArt = k => pxHas('bg/fail_' + k) ? `<img class="pxi" src="${PXD.img['b
 /* =====================================================================
    12-2. 시작 화면 : 스튜디오 인트로, 로그인·회원가입, 첫 설정, 설정 창
    ===================================================================== */
-const START_KEY='emtforge_start', INTRO_KEY='emtforge_intro', APP_VER='3.8.5';
+const START_KEY='emtforge_start', INTRO_KEY='emtforge_intro', APP_VER='3.8.7';
 const G_LOGO='<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
 const GEAR='<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>';
 const Gate={ on:false, wait:false, msg:'', step:0, tm:0 };
@@ -5939,7 +5993,7 @@ const guideOn = () => !!S && S.diff === 'easy' && Profile.settings.exp !== false
 /* --- 행동 설명 시트 --- */
 function infoHtml(id){
   const a = ACT[id], p = P(), g = guideOf(id), row = (k,v,c) => v ? `<div class="gx ${c||''}"><b>${k}</b><div>${v}</div></div>` : '';
-  return `<div class="gt"><span class="i" style="--c:${CCOL[a.cat]}">${ic(AIC[id]||'info',30)}</span><div><b>${a.sub}</b><small>${a.oos ? '응급구조사 업무범위 밖' : a.lv === 1 ? '1급 응급구조사' : '1급 · 2급 공통'} · 약 ${durOf(a,p)}초${a.mc ? ` · ${p.orders[a.mc] ? '지시받음 '+mmss(p.orders[a.mc]) : '의사 지시 필요'}` : ''}</small></div></div>`
+  return `<div class="gt"><span class="i" style="--c:${actCol(a)}">${ic(AIC[id]||'info',30)}</span><div><b>${a.sub}</b><small>${a.oos ? '응급구조사 업무범위 밖' : a.lv === 1 ? '1급 응급구조사' : '1급 · 2급 공통'} · 약 ${durOf(a,p)}초${a.mc ? ` · ${p.orders[a.mc] ? '지시받음 '+mmss(p.orders[a.mc]) : '의사 지시 필요'}` : ''}</small></div></div>`
     + row('언제', `${g[0] ? g[0]+'<br>' : ''}<span class="mut">${a.ind||''}</span>`) + row('어떻게', g[1].length ? `<ol>${g[1].map(x => `<li>${x}</li>`).join('')}</ol>` : '') + row('하고 나서', g[2]) + row('환자에게는', g[3]) + row('주의', a.ci, 'w')
     + `<p class="mut sm">근거 ${SRC[a.src]||SRC.EDU}. 설명은 교육용이며 전문가 감수 전입니다.</p>`;
 }
@@ -6141,7 +6195,7 @@ function hintTap(){
   if (!same) { S.hintN = (S.hintN||0) + 1; log('sys', `힌트를 봄: ${h.t}`, P()); } S.hintL = { k:h.k, t:S.t };
   if (h.act[0]) { hintId = h.act[0]; cat = ACT[hintId].cat; }
   const hot = h.w >= 80, p = P(); openSheet('힌트', `<div class="hnt ${hot ? 'hot' : ''}"><small>${h.w >= 55 ? '지금 가장 급한 것' : '지금 상태'}${S.pts.filter(x => !x.hidden).length > 1 ? ` · ${esc(p.name)}` : ''}</small><h3>${h.t}</h3>${h.see.length ? `<ul>${h.see.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>
-    ${h.act.length ? `<p class="sq">할 수 있는 일</p>${h.act.map(id => `<button class="hac" data-ha="${id}"><span class="i" style="--c:${CCOL[ACT[id].cat]}">${ic(AIC[id]||'info',26)}</span><span><b>${actNm(ACT[id])}</b><small>${guideOf(id)[0]||ACT[id].sub}</small></span>${ic('next',20)}</button>`).join('')}` : ''}${h.sw !== undefined ? `<button class="btn pri" data-hp="${h.sw}">${esc(S.pts[h.sw].name)} 환자로 바꾸기</button>` : ''}
+    ${h.act.length ? `<p class="sq">할 수 있는 일</p>${h.act.map(id => `<button class="hac" data-ha="${id}"><span class="i" style="--c:${actCol(ACT[id])}">${ic(AIC[id]||'info',26)}</span><span><b>${actNm(ACT[id])}</b><small>${guideOf(id)[0]||ACT[id].sub}</small></span>${ic('next',20)}</button>`).join('')}` : ''}${h.sw !== undefined ? `<button class="btn pri" data-hp="${h.sw}">${esc(S.pts[h.sw].name)} 환자로 바꾸기</button>` : ''}
     ${h.chk ? `<p class="fb i"><b>하고 나서 볼 것</b><br>${h.chk}</p>` : ''}${h.more && h.more.length ? `<p class="mut">그다음: ${h.more.join(', ')}</p>` : ''}<p class="mut sm">${c ? `코인 ${c}개를 썼습니다. ${Profile.coins}개 남았습니다. 같은 문제의 힌트는 잠시 동안 다시 봐도 코인이 들지 않습니다.` : S.diff === 'easy' ? '쉬움에서는 힌트가 무료입니다.' : '방금 본 힌트라 코인이 들지 않았습니다.'} 보이는 단서와 잰 값만 알려 드립니다.</p>`,
     e => { const b = e.closest('[data-ha]'), s = e.closest('[data-hp]'); if (b) { closeSheet(); who = 'me'; doAct(b.dataset.ha); } if (s) { closeSheet(); S.cur = +s.dataset.hp; Wave.x = 0; waveCv().width = 1; draw(true); } }); draw(true);
 }
@@ -6611,6 +6665,8 @@ function howSheet(){ const pt=dept()==='pt', L=pt?[['일할 곳 고르기','정�
 
 /* --- 업데이트 기록 --- */
 const LOG=[
+  ['3.8.7','2026년 12월 28일',['환자가 숨지면 삐, 삐, 삐 하던 소리가 길게 이어지고 화면에 사망이 크게 나옴. 응급구조과와 TCCC 모두 해당. 소리와 움직임 줄이기 설정을 따름']],
+  ['3.8.6','2026년 12월 27일',['전술 사건의 MARCH 메뉴에서 한 카테고리 안의 행동은 모두 같은 색으로 나옴']],
   ['3.8.5','2026년 12월 27일',['팔다리 동맥 출혈을 3분 넘게 두면 쇼크가 오고, 허벅지 동맥은 5분쯤이면 심장이 멈춤','지혈대를 1분 안에 감았는지 채점함. 응급구조과와 TCCC 모두 해당']],
   ['3.8.4','2026년 12월 27일',['응급구조과의 전술 사건(교전 중 쓰러진 병사)도 XABCDE가 아니라 MARCH 순서로 바꿈. 행동 갈래, 확인 이름, 안내, 재평가 비교가 모두 M A R C H 로 나옴','TCCC 후송 중에도 M 대량출혈을 맨 앞에 둠']],
   ['3.8.3','2026년 12월 27일',['응급구조과에서 지난 근무지로 언제든 돌아가 일할 수 있음. 자격, 경력 점수, 통과 기록은 그대로 남음']],
@@ -6997,14 +7053,14 @@ function tcBrief(id){
 
 /* --- 임무 틀 --- */
 function tcStart(id, seed){
-  tcNew(id, seed); X.onDead = c => { tcAlarm(`${c.cs}이 숨졌습니다`, '맥박과 호흡이 멈췄습니다.'); if (TG && TG.c === c) tcGEnd(true); if (X.c.every(q => q.dead)) setTimeout(() => X && !X.over && tcFinish('lost'), 1800); };
+  tcNew(id, seed); X.onDead = c => { if (TG && TG.c === c) tcGEnd(true); const x = X, all = X.c.every(q => q.dead); deathScene({ name:c.cs, sub:'맥박과 호흡이 멈췄습니다', time:`임무 시작 뒤 ${mmss(X.t)}`, rhythm:'', mon:!!c.dev.mon, short:!all }, () => { if (X !== x || X.over || !TU) return; if (all) return tcFinish('lost'); tcAlarm(`${c.cs}이 숨졌습니다`, '남은 부상자를 살피세요.'); tcPanel(); }); };
   TU = { tab:X.m.t && X.phase === 'cuf' ? 'radio' : 'M', rip:[], par:[], mz:[], fx:[], hold:null, line:'', auto:0, beat:0, say:0, note:X.m.hit, sh:1.2, last:'' }; TG = null; playOpen('tc'); Snd.play('alarm'); buzz([80,40,80]);
   $('play').innerHTML = `<div class="tch"><button class="rb" data-pl="tc:quit" aria-label="나가기">${ic('x')}</button><div id="tcst" class="tcst"></div><button id="tcau" class="tcau hide" data-pl="tc:auto">자동</button><button id="tcht" class="tcau" data-pl="tc:hint">힌트</button></div><div class="tcvw"><div id="tcv" class="tcv"></div><div id="tcal" class="tcal hide" role="alert"></div></div><div class="tcc" id="tcc"><canvas id="tcx" aria-label="현장 그림"></canvas></div><div class="tcs" id="tcs" aria-live="polite"></div><div class="tcp" id="tcp"></div>`;
   const cv = $('tcx'); cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* 가상 포인터 */ } tcPt(e, 1); }); cv.addEventListener('pointermove', e => tcPt(e, 2)); ['pointerup','pointercancel'].forEach(k => cv.addEventListener(k, e => tcPt(e, 0)));
   tcPanel(); tcLast = performance.now(); cancelAnimationFrame(tcRaf); tcRaf = requestAnimationFrame(tcLoop);
 }
 function tcLoop(now){
-  if (!X || PL.k !== 'tc' || !$('tcx')) return; tcRaf = requestAnimationFrame(tcLoop); const dt = Math.min(.1, (now - tcLast)/1000); tcLast = now; if (sheetOn || document.hidden || X.over) { tcDraw(now/1000, 0); return; }
+  if (!X || PL.k !== 'tc' || !$('tcx')) return; tcRaf = requestAnimationFrame(tcLoop); const dt = Math.min(.1, (now - tcLast)/1000); tcLast = now; if (sheetOn || document.hidden || X.over || DTH) { tcDraw(now/1000, 0); return; }
   tcTick(dt*(TG && TG.fast || 1)); if (TG) tcGTick(dt); tcBeat(dt); if (TU) { TU.sh = Math.max(0, TU.sh - dt*1.6); tcAuto(); tcDraw(now/1000, dt); tcHud(); }
 }
 const tcAlarm = (h, t) => { const e = $('tcal'); if (!e) return; e.innerHTML = `<b>${h}</b>${t ? `<span>${t}</span>` : ''}`; e.classList.remove('hide'); clearTimeout(TU.al); TU.al = setTimeout(() => e.classList.add('hide'), 3600); Snd.play('alert'); buzz([60,40,60]); };
@@ -7525,11 +7581,11 @@ function visible(a,p){ if (S.sc.tut) return TSTEP.some(t=>t[0]===a.id); if (p.ne
 function drawActs(){
   const p=P(), cs=catList().filter(([k])=>Object.values(ACT).some(a=>catOf(a)===k&&visible(a,p))); if (!cs.some(c=>c[0]===cat)) cat=cs[0][0];
   const hint=S.D.guide?nextHint():null, hid=hint?hint[0]:hintId, x=S.actors[who];
-  setH('cats', cs.map(([k,n])=>`<button data-cat="${k}" style="--c:${CCOL[catBase(k)]}" class="${k===cat?'on':''} ${k!==cat&&hid&&catOf(ACT[hid])===k?'new':''}" aria-pressed="${k===cat}">${ic(CIC[catBase(k)],20)}${n}</button>`).join('')+phTool(p));
+  setH('cats', cs.map(([k,n])=>`<button data-cat="${k}" style="--c:${catCol(k)}" class="${k===cat?'on':''} ${k!==cat&&hid&&catOf(ACT[hid])===k?'new':''}" aria-pressed="${k===cat}">${ic(catIc(k),20)}${n}</button>`).join('')+phTool(p));
   if (sig.cat!==cat) { sig.cat=cat; const w=$('cats'), o=w.querySelector('.on'); if (o) w.scrollLeft=o.offsetLeft-w.offsetLeft-w.clientWidth/2+o.offsetWidth/2; $('acts').scrollTop=0; }
   const L=Object.values(ACT).filter(a=>catOf(a)===cat&&visible(a,p)).sort(tacNow()?tacSort:()=>0).map(a=>({ a, r:lockReason(a,p,who) })).sort((m,n)=>{ const k=z=>z.a.oos?2:z.r&&z.a.id!=='depart'?1:0; return k(m)-k(n); });
   const ez=guideOn(); $('acts').classList.toggle('ez',ez); $('sim').classList.toggle('ezm',ez); setH('acts', (x.task||x.hold?`<div class="busy"><span>${x.name}: ${x.task?ACT[x.task.id].nm:x.hold.k==='cpr'?'가슴압박':'환기'} 중</span>${x.task?'<button data-cancel="1">중단</button>':x.hold.k==='bvm'?'<button data-rel="1">멈추기</button>':who==='me'?'<button data-act="cpr_stop">교대</button>':''}</div>`:'')+
-    L.map(({a,r})=>`<div class="a ${r&&a.id!=='depart'?'lock':''} ${p.done[a.id]&&!a.neoOnly?'done':''} ${a.id===hid&&!r?'hint':''}" style="--c:${CCOL[a.cat]}"><button class="t" data-act="${a.id}"><span class="i">${ic(r&&a.id!=='depart'&&!p.done[a.id]?'lock':AIC[a.id],27)}</span>${ez?`<span class="tx"><b>${actNm(a)}</b><small>${guideOf(a.id)[0]||a.sub}</small></span>`:`<b>${actNm(a)}</b>`}</button>${a.lv===1?'<span class="g1">1급</span>':''}<button class="inf" data-info="${a.id}" aria-label="${a.nm} 설명">${ic('info',19)}</button></div>`).join('')+(S.diff==='easy'&&!S.sc.tut?`<div class="ezb"><span>${ez?'언제 하는 행동인지 함께 보여 드립니다':'그림만 보고 있습니다'}</span><button data-exp="1" aria-pressed="${ez}">${ez?'설명 끄기':'설명 켜기'}</button></div>`:''));
+    L.map(({a,r})=>`<div class="a ${r&&a.id!=='depart'?'lock':''} ${p.done[a.id]&&!a.neoOnly?'done':''} ${a.id===hid&&!r?'hint':''}" style="--c:${actCol(a)}"><button class="t" data-act="${a.id}"><span class="i">${ic(r&&a.id!=='depart'&&!p.done[a.id]?'lock':AIC[a.id],27)}</span>${ez?`<span class="tx"><b>${actNm(a)}</b><small>${guideOf(a.id)[0]||a.sub}</small></span>`:`<b>${actNm(a)}</b>`}</button>${a.lv===1?'<span class="g1">1급</span>':''}<button class="inf" data-info="${a.id}" aria-label="${a.nm} 설명">${ic('info',19)}</button></div>`).join('')+(S.diff==='easy'&&!S.sc.tut?`<div class="ezb"><span>${ez?'언제 하는 행동인지 함께 보여 드립니다':'그림만 보고 있습니다'}</span><button data-exp="1" aria-pressed="${ez}">${ez?'설명 끄기':'설명 켜기'}</button></div>`:''));
 }
 /* --- 다음 행동 안내(초급) · 힌트 --- */
 const TEVACT={ '혈압 저하':['nibp','pos'], '증상 재악화':['nibp','epipen','fluid','bvm'], '다시 식은땀':['bst'], '호흡이 다시 거칠어짐':['lung','neb','mdi'], '의식 저하와 구토':['suction','pos','reass'], '지혈대가 느슨해짐':['tq','tq2'], '의식 저하':['reass','o2'], '기침과 산소포화도 저하':['lung','o2'], '호흡곤란 재발':['burp'], '산후 출혈':['fundus','placenta','nibp'], '다시 경련 시작':['safe_sz','suction','reass'], '가슴 통증 재발':['reass'], '경련':['safe_sz','cool','suction','reass'], '지쳐 가는 호흡':['bvm'], '구토':['suction','o2'], '호흡 멈춤':['bvm'], '피를 토함':['pos','suction','o2'], '갑자기 조용해짐':['disab','reass','o2'], '숨이 가빠짐':['o2','lung','reass'], '담요가 벗겨짐':['warm'], '다리가 더 저려 옴':['cms','o2'], '마스크가 벗겨짐':['o2'], '심전도 모양이 달라짐':['ecg12','medctl'], '발끝이 하얘짐':['cms'], '다리가 흔들림':['splint'], '약물 주입기 경보':['pump','nibp'], '호흡기 경보':['dope','suction','bvm'], '맥박이 고르지 않음':['ecg12','reass'], '거품이 다시 차오름':['suction','bvm'] };
@@ -7639,8 +7695,8 @@ function menuSheet(back){ if (inTut()) return tutMenu(); openSheet(back?'이어�
 function logRun(o){ const was=Profile.completedCases[S.sc.id], fail=Profile.historyLogs.some(h=>h.title===S.sc.title&&h.grade==='F'); if (o.grade!=='F'&&fail) FLAG().again=1; void was; mark(o.grade==='F'&&!o.xp?'try':'case',1); if (o.xp) DLOG().x=(DLOG().x||0)+o.xp; mailPush(S.sc.id,o.grade,o.lost,S.pts[S.sc.focus||0]); Profile.historyLogs.unshift({ time:mmss(S.t), date:new Date().toLocaleDateString('ko-KR'), at:Date.now(), title:S.sc.title, mode:`${S.grade}급 ${S.D.label}`, seed:S.seed, ...o }); Profile.historyLogs=Profile.historyLogs.slice(0,100); }
 function resetOv(){ popQ=[]; popOn=false; sheetOn=false; $('ov').classList.add('hide'); $('ov').innerHTML=''; $('toast').innerHTML=''; }
 function failScreen(f){
-  if (!S) return; cancelAnimationFrame(raf); clearRun(); const c=S.sc; if (!Profile.completedCases[c.id]) Profile.completedCases[c.id]='F'; commitRun(null); logRun({ grade:'F', xp:0, end:f.title, lost:f.kind==='dead'&&!!lostOne(S) }); saveProfile(); resetOv(); Snd.play('alarm'); buzz([200,80,300]);
-  const E=S.errs.filter(e=>e.sev!=='tech'&&!e.text.startsWith('현장 안전')); $('fail').innerHTML=`<div class="art">${failArt(f.kind)}<h1>${lostOne(S)?'환자 사망':'임무 실패'}</h1></div><main><h2>${esc(f.title)}</h2><p>${esc(f.text)}</p><div class="tip"><b>왜 이렇게 됐을까</b>${esc(f.why||'')}</div><div class="tip" style="background:var(--yel)"><b>다음에는</b>${esc(f.tip||'')}</div><button class="btn pri" data-again2="${c.id}">바로 다시 출동</button><button class="btn" style="color:var(--ink)" data-home="1">홈으로</button><button class="lk wh" data-fb="${c.id}">이 사건 내용 제보하기</button>${E.length?`<details style="margin-top:18px"><summary style="font-weight:800;min-height:44px">그 밖의 판단 ${E.length}건</summary>${E.map(e=>`<p style="font-size:16px"><b>${mmss(e.t)} ${esc(e.text)}</b><br>${esc(e.why)}</p>`).join('')}</details>`:''}<p style="font-size:14px;font-weight:500;color:#c3c7cf;margin-top:16px">${mmss(f.t)} 경과. 실패에는 경험치가 없습니다.</p></main>`; show('fail'); $('fail').scrollTop=0; S=null;
+  if (!S) return; cancelAnimationFrame(raf); clearRun(); const c=S.sc; if (!Profile.completedCases[c.id]) Profile.completedCases[c.id]='F'; commitRun(null); logRun({ grade:'F', xp:0, end:f.title, lost:f.kind==='dead'&&!!lostOne(S) }); saveProfile(); resetOv(); const D=f.kind==='dead'&&lostOne(S)?S:null; if (!D) { Snd.play('alarm'); buzz([200,80,300]); }
+  const E=S.errs.filter(e=>e.sev!=='tech'&&!e.text.startsWith('현장 안전')); $('fail').innerHTML=`<div class="art">${failArt(f.kind)}<h1>${lostOne(S)?'환자 사망':'임무 실패'}</h1></div><main><h2>${esc(f.title)}</h2><p>${esc(f.text)}</p><div class="tip"><b>왜 이렇게 됐을까</b>${esc(f.why||'')}</div><div class="tip" style="background:var(--yel)"><b>다음에는</b>${esc(f.tip||'')}</div><button class="btn pri" data-again2="${c.id}">바로 다시 출동</button><button class="btn" style="color:var(--ink)" data-home="1">홈으로</button><button class="lk wh" data-fb="${c.id}">이 사건 내용 제보하기</button>${E.length?`<details style="margin-top:18px"><summary style="font-weight:800;min-height:44px">그 밖의 판단 ${E.length}건</summary>${E.map(e=>`<p style="font-size:16px"><b>${mmss(e.t)} ${esc(e.text)}</b><br>${esc(e.why)}</p>`).join('')}</details>`:''}<p style="font-size:14px;font-weight:500;color:#c3c7cf;margin-top:16px">${mmss(f.t)} 경과. 실패에는 경험치가 없습니다.</p></main>`; S=null; const go=()=>{ show('fail'); $('fail').scrollTop=0; }; if (D) simDeath(D,false,go); else go();
 }
 /* --- 디브리핑 --- */
 function chart(p, key, nm, unit, lo, hi){
@@ -7668,7 +7724,7 @@ function endSim(){
   <section><h2>다음 훈련 목표</h2><p>${miss.length?`다음에는 "${miss[0].t}"을(를) 먼저 달성해 보세요.`:S.diff!=='hard'?'난이도를 한 단계 올려 같은 사례를 해 보세요.':'다른 사건으로 넘어가세요.'}</p></section>
   <section><details><summary style="cursor:pointer;font-weight:600;padding:8px 0">전체 시간 기록 ${S.log.length}건</summary><div class="tl" >${S.log.map(l=>`<div class="${l.k}"><time>${mmss(l.t)}</time><span>${l.p>=0&&S.pts.length>1?`[${esc(S.pts[l.p].name)}] `:''}${esc(l.text)}</span></div>`).join('')}</div></details><p class="mut sm" style="margin-top:8px">근거: ${c.refs.map(r=>SRCURL[r]?`<a href="${SRCURL[r]}" target="_blank" rel="noopener">${SRC[r]}</a>`:SRC[r]).join(' / ')}</p><p class="mut sm">${RECOG}</p></section>
   <div class="ad-slot" data-ad="debrief" hidden></div>${debUp(c.id,R.pct)}<button class="btn pri" data-again="${c.id}">다시 출동</button><button class="btn" data-pl="skill">내 실력 보기</button><button class="btn dark" data-home="1">홈으로</button><button class="lk" data-fb="${c.id}">이 사건 내용 제보하기</button></main>`;
-  $('deb').className='g'+R.g+(R.lost?' lost':''); show('deb'); $('deb').scrollTop=0; Lg.add(...lgS); Snd.play(R.lost?'alert':R.pct>=60?'good':'alert'); endSim.pts=S.pts; S=null; tipShow('deb');
+  $('deb').className='g'+R.g+(R.lost?' lost':''); show('deb'); $('deb').scrollTop=0; Lg.add(...lgS); if (!R.lost) Snd.play(R.pct>=60?'good':'alert'); endSim.pts=S.pts; const D=S; S=null; if (R.lost) simDeath(D,true,()=>tipShow('deb')); else tipShow('deb');
 }
 function chartMove(e){ const v=e.target.closest&&e.target.closest('[data-ch]'); if (!v||!endSim.pts) return; const [i,k]=v.dataset.ch.split(','), T=endSim.pts[i].trend, r=v.getBoundingClientRect(), q=clamp(((e.clientX-r.left)/r.width*300-30)/262,0,1), d=T[Math.round(q*(T.length-1))]; v.querySelector('.cur').setAttribute('d',`M${30+q*262} 8V120`); v.parentNode.querySelector('output').textContent=`${mmss(d.t)} ${Math.round(d[k])}`; }
 
