@@ -8,7 +8,7 @@
 <meta name="description" content="출동부터 병원 인계까지, 선택의 결과를 직접 겪는 응급구조사 1급·2급 현장 시뮬레이션 게임입니다. 물리치료과 환자 진료와 주간 리그도 있습니다.">
 <meta name="theme-color" content="#f4f6fa">
 <!--SITE-->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-50poFI1iVq0z1EKK6mDXGYbwRlwLUs3fJx4DV4pOELM=' 'sha256-E0kTHZ1bcB1YOpKioYud6E1Ixcioo7Llg7WZykoc7xA=' https://cdn.jsdelivr.net/npm/@supabase/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/ https://fonts.googleapis.com; font-src https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://azjqpsuhstcdxxjesvke.supabase.co https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-50poFI1iVq0z1EKK6mDXGYbwRlwLUs3fJx4DV4pOELM=' 'sha256-A90ijF4rYBq749NPLdRT3KhFwATMp9WCq+nhmylGs7w=' https://cdn.jsdelivr.net/npm/@supabase/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/ https://fonts.googleapis.com; font-src https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://azjqpsuhstcdxxjesvke.supabase.co https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="manifest" href="emtforge.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="emtforge-192.png">
@@ -4272,7 +4272,7 @@ const failArt = k => pxHas('bg/fail_' + k) ? `<img class="pxi" src="${PXD.img['b
 /* =====================================================================
    12-2. 시작 화면 : 스튜디오 인트로, 로그인·회원가입, 첫 설정, 설정 창
    ===================================================================== */
-const START_KEY='emtforge_start', INTRO_KEY='emtforge_intro', APP_VER='3.8.7';
+const START_KEY='emtforge_start', INTRO_KEY='emtforge_intro', APP_VER='3.8.8';
 const G_LOGO='<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
 const GEAR='<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>';
 const Gate={ on:false, wait:false, msg:'', step:0, tm:0 };
@@ -5212,7 +5212,7 @@ const TCM = [
   { id:'TC-43', t:4, n:'긴 후송', bg:'cabin', at:'20:48', place:'후송 헬기 안', xp:250, fire:0, intro:'후송 헬기 안입니다. 리마 셋의 가슴에 넣은 감압 바늘이 막혔습니다. 도착까지 멀었습니다.', hit:'리마 셋이 숨을 못 쉽니다!',
     pts:[{ cs:'리마 셋', who:'b', av:'V', self:'no', mv:0, lost:900, tp:.0062, tp0:.5, clog:1, sealed:1, where:'', w:[{ p:'torso', x:56, y:112, k:'chest', f:40, n:'오른쪽 가슴 관통상', found:1 }, { p:'legR', x:100, y:100, k:'art', f:640, n:'오른쪽 허벅지 총상', found:1, tq0:1 }] }] }
 ];
-const tcMis = id => TCM.find(m => m.id === id);
+const tcMis = id => TCM.find(m => m.id === id) || EFTAC[id];
 
 /* --- 저장 값 --- */
 const fixTc = x => { const o = x && typeof x === 'object' && !Array.isArray(x) ? x : {}, r = { xp:Math.max(0, Math.round(+o.xp || 0)), n:Math.max(0, Math.round(+o.n || 0)), p:{}, tip:{} }, P = o.p && typeof o.p === 'object' ? o.p : {}; TCM.forEach(m => { const v = Math.round(+P[m.id] || 0); if (v > 0) r.p[m.id] = clamp(v, 0, 100); }); Object.keys(o.tip && typeof o.tip === 'object' ? o.tip : {}).slice(0, 60).forEach(k => { if (/^[a-z0-9]{1,8}$/i.test(k)) r.tip[k] = 1; }); return r; };
@@ -5300,7 +5300,7 @@ function tcNext(){
   if (big.length) return isLimb(big[0].p) && big[0].k === 'art' ? ['tq','생명을 위협하는 팔다리 출혈입니다. 1분 안에 지혈대를 감습니다.'] : ['pack','지혈대를 감을 수 없는 자리입니다. 지혈거즈를 채우고 누릅니다.'];
   if (sw) return ['sweep','숨은 출혈이 없는지 목부터 등까지 훑습니다.']; const uc = c.w.find(w => w.tqs.length && !w.chk); if (uc) return ['tqchk','지혈대 아래 맥박이 사라졌는지 짚어 봅니다.'];
   if (!has('listen')) return ['listen','말을 하는지, 숨소리가 막히지 않는지 듣습니다.']; if (c.vomit && lv(2)) return ['suct','입안의 피와 토한 것을 빼냅니다.']; if (!tcAirOpen(c)) return c.air === 'crush' && lv(3) ? ['cric','얼굴이 무너져 숨길을 열 수 없습니다. 윤상갑상막을 절개합니다.'] : ['jaw','혀가 숨길을 막고 있습니다. 턱을 밀어 올립니다.']; if (c.opened === 'hand') return lv(4) && !c.dev.ett ? ['ett','오래 버틸 숨길이 필요합니다. 기관 삽관을 합니다.'] : ['recov','손을 떼면 다시 막힙니다. 회복자세로 눕힙니다.'];
-  if (c.d.hypo && lv(4) && !c.dev.ett) return ['ett','후송이 길고 스스로 숨을 지키지 못합니다. 기관 삽관을 합니다.']; if (th.length && lv(2)) return ['seal','가슴 구멍을 밀봉합니다.']; if (c.tp > .38 && lv(2)) return lv(4) && c.dev.needle ? ['thor','바늘이 막혔습니다. 손가락 흉강 개방을 합니다.'] : ['needle','숨이 점점 가빠집니다. 긴장성 기흉을 바늘로 풉니다.'];
+  if (c.d.hypo && lv(4) && !c.dev.ett) return ['ett','후송이 길고 스스로 숨을 지키지 못합니다. 기관 삽관을 합니다.']; if (th.length && lv(2)) return ['seal','가슴 구멍을 밀봉합니다.']; if (c.tp > .38 && efNo('needle')) return ['burp','밀봉한 뒤 숨이 가빠집니다. 덮개를 들어 갇힌 공기를 뺍니다.']; if (c.tp > .38 && lv(2)) return lv(4) && c.dev.needle ? ['thor','바늘이 막혔습니다. 손가락 흉강 개방을 합니다.'] : ['needle','숨이 점점 가빠집니다. 긴장성 기흉을 바늘로 풉니다.'];
   if (X.phase === 'evac') { if (!c.dev.o2 && lv(2)) return (c.dev.flow || 0) < 10 ? ['o2','산소통을 열고 유량을 10~15 L로 맞춥니다.'] : ['mask','마스크를 얼굴로 끌어다 씌웁니다.']; if (!has('recheck') && c.w.some(w => w.tqs.length)) return ['tqchk','흔들리는 동안 지혈대가 풀리지 않았는지 다시 봅니다.']; }
   if (X.phase === 'evac' && c.spo2 < 90 && X.log.filter(e => e.k === 'ride' && e.c === c.i).length < 4) return ['ride','처치가 듣는지 조금 더 지켜봅니다.'];
   if (!has('pulse')) return ['pulse','손목 맥박으로 쇼크인지 봅니다.']; const shock = c.lost > 1100; if (shock && lv(3)) { if (!c.dev.line) return ['iv','쇼크입니다. 피와 약이 들어갈 길을 냅니다.']; if (!c.dev.txa) return ['txa','다친 지 3시간 안이면 트라넥삼산을 줍니다.']; if (!c.dev.bl) return ['blood','쇼크에는 전혈이 먼저입니다.']; if (!c.dev.ca) return ['ca','첫 혈액 뒤에는 칼슘을 줍니다.']; }
@@ -6075,8 +6075,8 @@ function calcPage(){ $('play').innerHTML = playHead('약물 계산기') + `<div 
 /* --- 개인 실력 기록 --- */
 const RUNS = () => { const v = Profile.v2; if (!Array.isArray(v.runs)) v.runs = []; return v.runs; };
 const prevRun = id => RUNS().filter(r => r.c === id).pop() || null;
-function commitRun(R){                          // 출동이 끝날 때 한 번. R 이 없으면 임무 실패
-  const M = runMetrics(S), id = S.sc.id, L = RUNS(), prev = prevRun(id), st = sub2('stat'), o = st[id] = st[id] || { n:0, w:0, s:0, b:0 }, pct = R ? R.pct : 0, ms = sub2('miss');
+function commitRun(R, M0){                          // 출동이 끝날 때 한 번. R 이 없으면 임무 실패
+  const M = M0 || runMetrics(S), id = S.sc.id, L = RUNS(), prev = prevRun(id), st = sub2('stat'), o = st[id] = st[id] || { n:0, w:0, s:0, b:0 }, pct = R ? R.pct : 0, ms = sub2('miss');
   o.n++; o.s += pct; o.b = Math.max(o.b, pct); if (R && pct >= 60) o.w++; const lost = R ? R.items.filter(x => !x.ok) : [], pm = o.lm || []; o.lm = lost.slice().sort((a,b) => b.w-a.w).slice(0,8).map(x => x.t);
   if (R) { R.items.forEach(x => { const q = ms[x.t]; if (!x.ok) ms[x.t] = { n:(q ? q.n : 0)+1, k:q ? q.k : 0, c:id, d:dayNo() }; else if (q) q.k++; }); const ks = Object.keys(ms); if (ks.length > 80) ks.sort((a,b) => ms[a].d-ms[b].d).slice(0, ks.length-80).forEach(k => delete ms[k]); }
   L.push({ c:id, p:pct, g:R ? R.g : 'F', f:S.diff, l:S.grade, ta:M.prim||0, tt:M.tx||0, td:M.dep||0, te:Math.round(S.t), d:dayNo() }); if (L.length > 80) L.splice(0, L.length-80);
@@ -6301,7 +6301,7 @@ const wxLayer = w => w === 'rain' ? '<div class="wx rain"></div>' : w === 'snow'
 
 /* --- 진행 --- */
 function callStart(id, seed){
-  const c = CASES.find(x => x.id === id), d = CALL[id]; if (!c || !d || !carOpen(id)) return startCase(id, seed); const df = playDiff(id); closeSheet(); seed = seed === undefined ? Math.floor(Math.random()*1e9) : seed;
+  const c = CASES.find(x => x.id === id), d = CALL[id]; if (!c || !d || !carOpen(id) || EFTAC[id]) return startCase(id, seed); const df = playDiff(id); closeSheet(); seed = seed === undefined ? Math.floor(Math.random()*1e9) : seed;
   const wx = wxOf(id, seed, df), eta = Math.round(d.eta*({ rain:1.1, snow:1.2, fog:1.15 }[wx]||1)/5)*5;
   CQ = { id, c, d, seed, wx, talk:callTalk(id, seed), diff:df, step:'ring', n:0, next:0, clock:0, ringAt:0, eta, tot:eta, tab:'q', who:'c', ask:[], told:[], kit:[], turn:-1, turnT:Math.round(eta*.52), turnOn:0, say:null, busy:null, sug:0, mixT:cqMix(d.tell.length, seed), mixR:cqMix(3, seed+7) };
   show('call'); callDraw(true); clearInterval(cqTimer); cqLast = performance.now(); cqTimer = setInterval(callTick, 200); callTick();
@@ -6665,6 +6665,7 @@ function howSheet(){ const pt=dept()==='pt', L=pt?[['일할 곳 고르기','정�
 
 /* --- 업데이트 기록 --- */
 const LOG=[
+  ['3.8.8','2026년 12월 27일',['응급구조과의 "교전 중 쓰러진 병사"를 TCCC 모드와 같은 방식으로 바꿈. 무전으로 묻고 시키기, 끌고 오기, 블러드 스위핑, 직접 감는 지혈대','지혈대 끈을 직접 당김. 팽팽하게 당기면 막대 두세 바퀴에 멎고, 덜 당기면 오래 돌려야 함. 조일수록 뻑뻑해지다가 끝에서 멈춤','지금까지의 통과 기록과 점수는 그대로 이어짐']],
   ['3.8.7','2026년 12월 28일',['환자가 숨지면 삐, 삐, 삐 하던 소리가 길게 이어지고 화면에 사망이 크게 나옴. 응급구조과와 TCCC 모두 해당. 소리와 움직임 줄이기 설정을 따름']],
   ['3.8.6','2026년 12월 27일',['전술 사건의 MARCH 메뉴에서 한 카테고리 안의 행동은 모두 같은 색으로 나옴']],
   ['3.8.5','2026년 12월 27일',['팔다리 동맥 출혈을 3분 넘게 두면 쇼크가 오고, 허벅지 동맥은 5분쯤이면 심장이 멈춤','지혈대를 1분 안에 감았는지 채점함. 응급구조과와 TCCC 모두 해당']],
@@ -6946,6 +6947,7 @@ function carLock(id){                              // 아직 갈 수 없는 사�
   openSheet('아직 맡을 수 없는 사건입니다', `<p><b>${esc(x.title)}</b>, 이 사건은 ${w.n}에서 맡습니다.</p><p class="mut">${c.st ? '지금 근무지에서 경력을 쌓고 어려움을 통과하면 옮길 수 있습니다.' : '먼저 응급구조사가 되어야 합니다.'}</p>${b ? `<button class="btn pri" data-gc="${b[0]}">${b[1]}</button>` : ''}<button class="btn dark" data-x="1">닫기</button>`, e => { const g = e.closest('[data-gc]'); if (g) { closeSheet(); playGo(g.dataset.gc); } });
 }
 function carBrief(id){
+  if (EFTAC[id]) return efBrief(id);
   const c = CASES.find(x => x.id === id), run = readRun(), tel = CALL[id], d = playDiff(id), g = playGrade(id), G = carGrades(id), w = WORK[workOf(id)], st = Profile.settings;
   const html = () => { const d = playDiff(id), g = playGrade(id); return `<div class="case" style="box-shadow:none"><span class="pic">${pxPic(c.id,1)||envSVG(c.env)}<span class="tagx">${c.time}</span></span><span class="b"><h3>${c.place}</h3><span class="d" style="font-size:16px;font-weight:600">${tel ? `${tel.line === '무전' ? '무전이' : '신고 전화가'} 걸려 왔습니다. 먼저 듣고, 가는 동안 더 물어보세요.` : c.dispatch}</span></span></div>
   <div class="seg cdf" role="group" aria-label="난이도">${DK.map(k => { const v = passOf(id,k), lk = k === 'hard' && !hardOpen(id); return `<button data-bd="${k}" class="${d === k ? 'on' : ''}${lk ? ' lk' : ''}" aria-pressed="${d === k}">${DIFFS[k].label}<small>${lk ? ic('lock',13)+'잠김' : v ? `최고 ${v}점` : '아직 안 함'}</small></button>`; }).join('')}</div>
@@ -7093,9 +7095,9 @@ const TCA = {
   E:[['o2','bolt','산소통 열기','밸브 돌리고 유량 맞추기',2],['mask','mask','산소마스크 씌우기','얼굴에 끌어다 대기',2],['tqchk','finger','지혈대 아래 맥박','흔들린 뒤 다시',1],['ride','clock','1분 지켜보기','숨과 의식 다시 보기',1],['done','check','인계하고 마치기','다음 의료진에게',1]] };
 const tcBtn = ([k, i, n, s], x) => `<button data-pl="tc:do.${k}" class="${x || ''}">${ic(i, 23)}<span><b>${n}</b><small>${s}</small></span></button>`;
 function tcPanel(){
-  const e = $('tcp'); if (!e || !X) return; $('tcht').classList.toggle('hide', !!TG); $('tcau').classList.toggle('hide', !TG || !!TG.noAuto); if (TG) return tcGPanel(); const c = tcC(), g = X.id === 'TC-11' || TU.hint ? tcNext()[0] : '', tabs = X.c.length > 1 ? `<div class="tcw">${X.c.map((q, i) => `<button data-pl="tc:pt.${i}" class="${i === X.cur ? 'on' : ''}" aria-pressed="${i === X.cur}">${q.cs}${q.dead ? ' 사망' : X.phase === 'cuf' && q.at === 'cover' ? ' 도착' : ''}</button>`).join('')}</div>` : '';
+  const e = $('tcp'); if (!e || !X) return; $('tcht').classList.toggle('hide', !!TG || efHard()); $('tcau').classList.toggle('hide', !TG || !!TG.noAuto); if (TG) return tcGPanel(); const c = tcC(), g = X.id === 'TC-11' || efEasy() || TU.hint ? tcNext()[0] : '', tabs = X.c.length > 1 ? `<div class="tcw">${X.c.map((q, i) => `<button data-pl="tc:pt.${i}" class="${i === X.cur ? 'on' : ''}" aria-pressed="${i === X.cur}">${q.cs}${q.dead ? ' 사망' : X.phase === 'cuf' && q.at === 'cover' ? ' 도착' : ''}</button>`).join('')}</div>` : '';
   if (X.phase === 'cuf') { const H = (k, n, i) => `<button class="ptt ${g === k ? 'tcgl' : ''} ${c.asked && c.asked[k] ? 'tcdd' : ''}" data-ptt="${k}">${ic(i, 20)}<b>${n}</b></button>`, B = (k, n, i, x) => `<button class="${g === k ? 'tcgl' : ''} ${x || ''}" data-pl="tc:cuf.${k}">${ic(i, 20)}<b>${n}</b></button>`; e.innerHTML = `${tabs}<p class="tcl">무전은 꾹 누르고 있어야 나갑니다</p><div class="tcg r">${H('call','들리면 응답하라','radio')}${H('where','어디를 다쳤나','chat')}${H('tq','지혈대 혼자 감아라','tq')}${H('move','여기까지 올 수 있나','push')}</div><div class="tcg f">${B('watch','쌍안경','eye')}${B('fire','제압 사격','bolt')}${B('smoke','연막','wind')}${B('wait','10초 대기','clock')}${B('go','뛰어가기','people','tcrd')}</div>`; return; }
-  const K = X.phase === 'evac' || !X.m.fire ? 'MARCHE' : 'MARCH', L = TCA[TU.tab].filter(a => tcLv(a[4]) && (a[0] !== 'report' || X.phase === 'tfc') && (a[0] !== 'done' || X.phase === 'evac')); e.innerHTML = `${tabs}<div class="tct" role="group" aria-label="단계">${K.split('').map(k => `<button data-pl="tc:tab.${k}" class="${TU.tab === k ? 'on' : ''} ${g && TCA[k].some(a => a[0] === g) && TU.tab !== k ? 'tcgl' : ''}" aria-pressed="${TU.tab === k}"><b>${k === 'E' ? '후송' : k}</b><small>${{ M:'대량출혈', A:'기도', R:'호흡', C:'순환', H:'체온·머리', E:'차량 안' }[k]}</small></button>`).join('')}</div><div class="tcg a ${L.length > 6 ? 'm' : ''}">${L.map(a => tcBtn(a, `${a[0] === g ? 'tcgl' : ''} ${tcDone(a[0]) ? 'tcdd' : ''}`)).join('')}</div>`;
+  const K = X.phase === 'evac' || !X.m.fire ? 'MARCHE' : 'MARCH', L = TCA[TU.tab].filter(a => tcLv(a[4]) && !efNo(a[0]) && (a[0] !== 'report' || X.phase === 'tfc') && (a[0] !== 'done' || X.phase === 'evac')); e.innerHTML = `${tabs}<div class="tct" role="group" aria-label="단계">${K.split('').map(k => `<button data-pl="tc:tab.${k}" class="${TU.tab === k ? 'on' : ''} ${g && TCA[k].some(a => a[0] === g) && TU.tab !== k ? 'tcgl' : ''}" aria-pressed="${TU.tab === k}"><b>${k === 'E' ? '후송' : k}</b><small>${{ M:'대량출혈', A:'기도', R:'호흡', C:'순환', H:'체온·머리', E:'차량 안' }[k]}</small></button>`).join('')}</div><div class="tcg a ${L.length > 6 ? 'm' : ''}">${L.map(a => tcBtn(a, `${a[0] === g ? 'tcgl' : ''} ${tcDone(a[0]) ? 'tcdd' : ''}`)).join('')}</div>`;
 }
 const tcDone = k => { const c = tcC(), D = c.dev; return ({ sweep:() => TCSWEEP.every(p => c.sw[p]), seal:() => c.w.some(w => w.seal), blank:() => D.blank, iv:() => D.line, io:() => D.line, txa:() => D.txa, blood:() => D.bl, ca:() => D.ca, ket:() => D.ket, mon:() => D.mon, clip:() => D.clip, o2:() => D.flow, mask:() => D.o2, recov:() => c.opened === 'recov', ett:() => D.ett, cric:() => c.opened === 'cric' }[k] || (() => !!tcHas(k, c)))(); };
 
@@ -7232,19 +7234,41 @@ function tcFound(c, w){                            // 피를 찾은 순간. 곧�
 const tcMid = (p, y) => { const [a, b] = tcEdge(p, y); return (a + b)/2; };
 const TCDG = { 0:'757', 1:'262', 2:0 }, TCNUM = ['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001001010010','111101111101111','111101111001111'];
 function tcNum(x, s, px, py, k, f, part){ let i = 0; const T = [...s].filter(q => q !== ' ').length*15*(part === undefined ? 1 : part); [...s].forEach(q => { const G = q === ':' ? '000010000010000' : q === 'T' ? '111010010010010' : TCNUM[+q]; for (let n = 0; n < 15; n++, i++) if (G[n] === '1' && i < T) R_(x, px + n%3*k, py + Math.floor(n/3)*k, k, k, f); px += (q === ':' ? 3 : 4)*k; }); }
+// 끈의 느슨함 slk(1 헐렁함, 0 팽팽함)가 남아 있으면 막대는 그 끈부터 감느라 헛돈다. 팽팽하게 당겨 두면 두세 바퀴에 멎고, 조일수록 막대가 손을 덜 따라오다가 끝에서 멈춘다. 바퀴 수는 손맛을 위한 게임 값이다
+const TQTURN = { slack:4.2, gain:.36 }, tqMax = w => tcNeed(w) + .16, tqStiff = (w, q) => clamp((q.tight - .22)/(tqMax(w) - .22), 0, 1), tqRot = (w, q) => 1 - .74*tqStiff(w, q);
+function tqTurn(w, q, d){                          // 손이 d 라디안 돌 때 막대가 실제로 돈 만큼을 돌려준다
+  const n = d/(Math.PI*2); if (d < 0) { const m = d*tqRot(w, q); q.tight = Math.max(.1, q.tight + m/(Math.PI*2)*TQTURN.gain); return m; }
+  if (q.slk > 0) { q.slk = Math.max(0, q.slk - n/TQTURN.slack); q.tight = Math.min(tqMax(w), q.tight + n*.03); return d; }
+  const lim = tqMax(w) - q.tight; if (lim <= .0005) return 0; const m = d*tqRot(w, q), v = m/(Math.PI*2)*TQTURN.gain; if (v >= lim) { q.tight = tqMax(w); return m*lim/v; } q.tight += v; return m;
+}
+const tqSay = (w, q) => q.slk > .02 ? '끈이 느슨해 막대가 헛돕니다. 남은 끈이 다 감길 때까지 돌리세요.' : tqStiff(w, q) >= .999 ? '단단합니다. 막대가 더 돌아가지 않습니다. 고리에 거세요.' : tqStiff(w, q) > .6 ? '아주 뻑뻑합니다. 힘껏 더 돌리세요.' : tqStiff(w, q) > .3 ? '막대가 뻑뻑해집니다.' : '막대를 빙글빙글 돌리세요.';
 const tcTwist = (c, w, q, g0) => [
-  { k:'rot', tip:'막대를 빙글빙글 돌리세요. 피가 멎을 때까지 조입니다.', c:[tcMid(w.p, q.y), q.y], on:g => { q.held = 1; q.lock = 0; g.a = 0; }, turn:(g, d) => { const v = q.tight + (d > 0 ? d : d*.6)*.045; q.tight = clamp(v, .1, 1.12); if (v > 1.1) { c.pain = 10; tcTip('더 돌아가지 않습니다. 이제 막대를 거세요.'); } g.tk = (g.tk || 0) + Math.abs(d); if (g.tk > 1) { g.tk = 0; Snd.tone(300 + q.tight*260, .04, .05, 'triangle'); buzz(8); } tcCtl(c); }, btn:[['막대 걸기', () => tcNextStep(), 'pri']], auto:g => { q.tight = tcNeed(w) + .06; tcCtl(c); tcNextStep(); } },
+  { k:'rot', tip:() => tqSay(w, q), c:[tcMid(w.p, q.y), q.y], on:g => { q.held = 1; q.lock = 0; g.a = 0; g.sy0 = tqSay(w, q); }, turn:(g, d) => {
+      const m = tqTurn(w, q, d); g.a += m - d; g.slip = d > 0 && !m; g.tk = (g.tk || 0) + Math.abs(m); if (g.tk > 1 - tqStiff(w, q)*.55) { g.tk = 0; Snd.tone(300 + q.tight*300, .04 + tqStiff(w, q)*.05, .05, tqStiff(w, q) > .6 ? 'sawtooth' : 'triangle'); buzz(6 + Math.round(tqStiff(w, q)*22)); }
+      if (g.slip) { g.sl = (g.sl || 0) + d; if (g.sl > 1.2) { g.sl = 0; Snd.tone(90, .07, .09, 'square'); buzz([30,20,30]); } if (!g.full) { g.full = 1; c.pain = Math.max(c.pain, 9); } } const t = tqSay(w, q); if (t !== g.sy0) { g.sy0 = t; tcTip(t); } tcCtl(c); },
+    btn:[['막대 걸기', () => tcNextStep(), 'pri']], auto:g => { q.slk = 0; q.tight = tcNeed(w) + .06; tcCtl(c); tcNextStep(); } },
   { k:'tap', tip:'막대를 고리에 거세요. 놓아 두면 도로 풀립니다.', at:[tcMid(w.p, q.y) + 18, q.y, 24], on:() => { q.held = 1; }, tick:(g, dt) => { q.tight = Math.max(.2, q.tight - dt*.035); tcCtl(c); }, done:() => { q.lock = 1; q.held = 0; tcCtl(c); } } ];
+// 끈 당기기. 길게 당긴 만큼 헐렁한 끈이 빠진다. 덜 당기고 넘어가도 되지만 그만큼 막대를 더 돌린다
+const tqLoose = q => q.slk > .6 ? '헐렁함' : q.slk > .25 ? '조금 느슨함' : q.slk > .05 ? '거의 팽팽함' : '팽팽함';
+const tqPull = (p, q, c) => ({ k:'custom', tip:'끈 끝을 잡고 옆으로 길게 당기세요. 팽팽하게 당길수록 막대를 적게 돌립니다.', on:g => { q.slk = 1; g.pl = 0; g.pull = false; },
+  btn:() => [['막대 돌리기', () => tcNextStep(), q.slk < .3 ? 'pri' : '', false, `끈 ${tqLoose(q)}`]], auto:() => { q.slk = 0; q.tight = .3; tcCtl(c); tcNextStep(); },
+  tick:(g, dt) => { if (!g.pull) g.pl = Math.max(0, g.pl - dt*150); },
+  pt:(g, x, y, k) => { if (k === 1) { g.pull = Math.abs(y - q.y) < 46; g.x0 = x; g.pk = 0; } if (!g.pull) return; if (k === 2) { const d = Math.max(0, x - g.x0), n = Math.floor(d/9); g.pl = Math.min(d, 8 + 34*q.slk); if (d > g.pk) { if (n > Math.floor(g.pk/9)) { Snd.tone(170 + n*28 + (1 - q.slk)*160, .05, .05, 'sawtooth'); buzz(8); } g.pk = d; } }
+    if (!k) { g.pull = false; const f = clamp(g.pk/44, 0, 1); if (f < .2) return tcTip('짧습니다. 끈을 잡고 옆으로 길게 끌어 보세요.'); q.slk = Math.max(0, q.slk - .42*f); if (q.slk < .05) q.slk = 0; q.tight = .08 + .22*(1 - q.slk); tcCtl(c); Snd.tone(f > .8 ? 420 : 260, .09, .08, 'triangle'); buzz(f > .8 ? 30 : 12); if (!q.slk) { tcNextStep(); return; } tcTip(f < .8 ? '조금 당겨졌습니다. 더 길게 당기세요.' : '좋습니다. 한 번 더 당기면 더 팽팽해집니다.'); tcGPanel(); } },
+  draw:(x, g, t) => { const [, b] = tcEdge(p, q.y), sg = (g.pull ? Math.max(0, q.slk - g.pl/44*.42) : q.slk)*13, e = Math.min(b + 26 + g.pl + (1 - q.slk)*8, 190); tcTQDraw(x, p, q, 0); if (sg > 1) for (let i = 0; i <= 20; i++) { const [a] = tcEdge(p, q.y), v = a + (b - a)*i/20; R_(x, v - 3, q.y - 8 - Math.sin(i/20*Math.PI)*sg, 6, 4, '#16181d'); R_(x, v - 3, q.y - 7 - Math.sin(i/20*Math.PI)*sg, 6, 2, '#4a505c'); }
+    for (let i = 0; i <= 16; i++) { const v = b - 2 + (e - b)*i/16, s = Math.sin(i/16*Math.PI)*sg*.9; R_(x, v, q.y - 6 + s, 5, 13, '#16181d'); R_(x, v, q.y - 5 + s, 5, 11, '#2c3038'); R_(x, v, q.y - 4 + s, 5, 2, '#4a505c'); } R_(x, e - 1, q.y - 8, 13, 17, '#16181d'); R_(x, e, q.y - 7, 11, 15, '#ffd23f'); if (g.pull) tcIm(x, 'ti/hand', e + 5, q.y + 6, { cy:.3 }); else { const m = (t*1.3%1)*14; for (let i = 0; i < 3; i++) R_(x, 168 + m + i*4 - 8, q.y - 22 + i*0, 3, 3, `rgba(255,210,63,${.4 + i*.25})`); } } });
+// 막대를 돌리는 동안의 고리. 뻑뻑할수록 붉어지고 막대가 떨린다
+const tqDial = (x, w, q, g) => { const m = tcMid(w.p, q.y), f = tqStiff(w, q), sh = g.dn && f > .55 ? Math.sin(g.t*60)*.035*f : 0, C = f >= .999 ? '#ff5a4a' : f > .6 ? '#ff9a3c' : '#ffd23f', a = (g.a || 0) + .3; tcTQDraw(x, w.p, q, (g.a || 0) + sh); tcRing(x, m, q.y, 34, 'rgba(20,22,28,.55)', 3); const n = Math.round(200*(q.slk > .02 ? 0 : f)); for (let i = 0; i < n; i++) { const z = -Math.PI/2 + i/200*Math.PI*2; R_(x, m + Math.cos(z)*34, q.y + Math.sin(z)*34, 3, 3, C); } tcDisc(x, m + Math.cos(a + sh)*34, q.y + Math.sin(a + sh)*34, 5, C); };
 function tcG_tq(c, w, src){
   const had = c.tq; if (!tcTake(src, c)) return snack('<b>남은 지혈대가 없습니다</b>'); const q = { y:220, tight:.08, src, t:X.t, lock:0, time:0, held:1 }, p = w.p, fl = tcFlip(p); let on = false; const old = w.tqs.slice();
   const S = [ tcCut(c, p, p.startsWith('arm') ? 190 : 214),
     { k:'drag', from:[98,232], free:1, noGoal:1, tip:X.m.t < 2 ? '지혈대를 상처보다 손가락 세 마디 위로 끌어 올리세요. 관절은 피합니다.' : '지혈대를 감을 자리로 끌어 올리세요.', move:g => { q.y = clamp(g.pos[1], 14, 236); }, draw:(x, g, t) => { if (X.m.t < 2) { const y = w.y - 34, [a, b] = tcEdge(p, y); for (let i = a; i < b; i += 6) R_(x, i, y - 12, 3, 2, '#ffd23f'), R_(x, i, y + 12, 3, 2, '#ffd23f'); } q.y = clamp(g.pos[1], 14, 236); tcTQDraw(x, p, q, 0, 1); }, auto:g => { g.pos = [98, w.y - 34 > 14 ? w.y - 34 : 16]; g.s.done(g); tcNextStep(); }, done:g => { q.y = clamp(g.pos[1], 14, 236); w.tqs.push(q); on = true; tcTQ(c, w, q, had); q.rot = 0; const T = tcTwist(c, w, q); g.steps[3] = T[0]; g.steps[4] = T[1]; g.fy = q.y + 24; } },
-    { k:'swipe', d:'x', n:3, min:34, tip:'끈을 옆으로 힘껏 세 번 당기세요.', draw:x => { const [, b] = tcEdge(p, q.y); tcTQDraw(x, p, q, 0, 1); R_(x, b + 30, q.y - 7, 16, 15, '#ffd23f'); }, each:() => { q.tight += .07; tcCtl(c); } }, {}, {},
+tqPull(p, q, c), {}, {},
     { k:'line', tip:'펜으로 감은 시각을 적으세요.', fy:126, ab:fl ? [[164,126],[34,126]] : [[34,126],[164,126]], r:44, draw:(x, g) => { x.save(); if (fl) { x.translate(197, 0); x.scale(-1, 1); } R_(x, 18, 92, 161, 68, '#16121e'); R_(x, 20, 94, 157, 64, '#f4f3ec'); R_(x, 20, 94, 157, 7, '#c9ced8'); tcNum(x, 'T' + tcClock(), 36, 110, 6, '#20222c', g.v); tcIm(x, 'ti/marker', 34 + g.v*130, 126, { cy:0, cx:.5, r:.5 }); x.restore(); }, done:() => { q.time = 1; } } ];
-  tcG({ title:`${TCPART[p]} 지혈대`, c, p, bg:tcBase(c, p), flip:fl, fy:w.y - 10, steps:S, under:(x, g) => { if (on && g.s.k === 'rot') { const m = tcMid(p, q.y); tcTQDraw(x, p, q, g.a || 0); tcRing(x, m, q.y, 34, 'rgba(255,210,63,.8)', 2); const a = (g.a || 0) + .3; tcDisc(x, m + Math.cos(a)*34, q.y + Math.sin(a)*34, 5, '#ffd23f'); } if (on && g.s.k === 'tap') tcGoal(x, g.s.at[0], g.s.at[1], 14, g.t); },
+  tcG({ title:`${TCPART[p]} 지혈대`, c, p, bg:tcBase(c, p), flip:fl, fy:w.y - 10, steps:S, under:(x, g) => { if (on && g.s.k === 'rot') tqDial(x, w, q, g); if (on && g.s.k === 'tap') tcGoal(x, g.s.at[0], g.s.at[1], 14, g.t); },
     end:() => { void old; tcG_pulse(c, p, w); } });
 }
-function tcG_more(c, w){ const q = w.tqs.filter(z => tqOk(w, z)).pop() || w.tqs[w.tqs.length-1]; tcG({ title:'더 조이기', c, p:w.p, bg:tcBase(c, w.p), flip:tcFlip(w.p), fy:q.y + 24, steps:tcTwist(c, w, q), under:(x, g) => { const m = tcMid(w.p, q.y); if (g.s.k === 'rot') { tcTQDraw(x, w.p, q, g.a || 0); tcRing(x, m, q.y, 34, 'rgba(255,210,63,.8)', 2); const a = (g.a || 0) + .3; tcDisc(x, m + Math.cos(a)*34, q.y + Math.sin(a)*34, 5, '#ffd23f'); } else tcGoal(x, g.s.at[0], g.s.at[1], 14, g.t); }, end:() => tcG_pulse(c, w.p, w) }); }
+function tcG_more(c, w){ const q = w.tqs.filter(z => tqOk(w, z)).pop() || w.tqs[w.tqs.length-1]; tcG({ title:'더 조이기', c, p:w.p, bg:tcBase(c, w.p), flip:tcFlip(w.p), fy:q.y + 24, steps:tcTwist(c, w, q), under:(x, g) => { if (g.s.k === 'rot') tqDial(x, w, q, g); else tcGoal(x, g.s.at[0], g.s.at[1], 14, g.t); }, end:() => tcG_pulse(c, w.p, w) }); }
 
 /* --- 맥박 짚기. 뛰면 손끝에서 물결이 번진다 --- */
 function tcG_pulse(c, p, w){
@@ -7375,22 +7399,52 @@ const TCDO = { sweep:() => tcG_sweep(), pack:c => tcPickW(c, w => !w.pack && w.k
 function tcPickW(c, f, go, no){ const L = c.w.filter(w => w.found && f(w)); if (!L.length) return tcAlarm(no, '손으로 훑어 먼저 찾아야 합니다.'); if (L.length === 1) return go(c, L[0]); const w = L[0]; tcG({ title:'어느 상처입니까', c, p:w.p, bg:tcBase(c, w.p), flip:tcFlip(w.p), noAuto:1, steps:[{ k:'ask', tip:'처치할 상처를 고르세요.', btn:L.map(q => [q.n, () => { TG = null; go(c, q); }]) }] }); }
 function tcTqAsk(c, w){ tcG({ title:w.n, c, p:w.p, bg:tcBase(c, w.p), flip:tcFlip(w.p), foc:w.y > 150 ? .8 : .3, noAuto:1, steps:[{ k:'ask', tip:'누구의 지혈대를 쓸까요?', btn:[...tcSrcBtns(c, w), ['그만두기', () => { tcGEnd(true); tcPanel(); }]] }] }); }
 Object.assign(STUDY, { tc:a => {
-  const i = String(a||'').indexOf('.'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1); if (k === 'brief') return tcBrief(v); if (k === 'tier') { tcT = +v; const t = $('home').scrollTop; renderHome(); $('home').scrollTop = t; return; } if (k === 'start') return tcMis(v) && tcOpen(tcMis(v).t) ? tcStart(v) : undefined; if (k === 'home') { X = null; TU = null; TG = null; return playExit(); }
+  const i = String(a||'').indexOf('.'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1); if (k === 'brief') return tcBrief(v); if (k === 'tier') { tcT = +v; const t = $('home').scrollTop; renderHome(); $('home').scrollTop = t; return; } if (k === 'start') return EFTAC[v] ? startCase(v) : tcMis(v) && tcOpen(tcMis(v).t) ? tcStart(v) : undefined; if (k === 'home') { X = null; TU = null; TG = null; return playExit(); }
   if (!X) return; if (k === 'quit') return openSheet('임무를 그만둘까요?', '<p>지금 나가면 이 임무는 저장되지 않습니다. 창이 열려 있는 동안 시간은 멈춥니다.</p><button class="btn pri" data-x="1">계속하기</button><button class="btn dark" data-out="1">그만두기</button>', e => { if (e.closest('[data-out]')) { closeSheet(); STUDY.tc('home'); } }); if (X.over) return;
-  if (k === 'auto') return tcDoAuto(); if (k === 'b') { const b = TG && TG.B && TG.B[+v]; if (b && !b[3]) b[1](); return; } if (k === 'hint') { const [id, t] = tcNext(); TU.hint = 1; if (X.phase !== 'cuf') { const T = Object.keys(TCA).find(q => (q !== 'E' || X.phase === 'evac' || !X.m.fire) && TCA[q].some(z => z[0] === id)); if (T) TU.tab = T; } tcPanel(); return tcNote(t); }
+  if (k === 'auto') return tcDoAuto(); if (k === 'b') { const b = TG && TG.B && TG.B[+v]; if (b && !b[3]) b[1](); return; } if (k === 'hint') { if (efHard()) return; const [id, t] = tcNext(); TU.hint = 1; if (X.phase !== 'cuf') { const T = Object.keys(TCA).find(q => (q !== 'E' || X.phase === 'evac' || !X.m.fire) && TCA[q].some(z => z[0] === id)); if (T) TU.tab = T; } tcPanel(); return tcNote(t); }
   if (k === 'pt') { X.cur = +v; TU.sweep = false; TU.hint = 0; tcNote(`${tcC().cs}을 봅니다.`); return tcPanel(); } if (k === 'tab') { TU.tab = v; return tcPanel(); } if (k === 'cuf') return X.phase === 'cuf' && !TG ? tcCufDo(v) : undefined;
-  if (k === 'do' && !TG && X.phase !== 'cuf') { const c = tcC(), A = Object.values(TCA).flat().find(a => a[0] === v); if (!A || !tcLv(A[4]) || v === 'done' && X.phase !== 'evac' || v === 'report' && X.phase !== 'tfc') return; if (c.dead) return tcAlarm(`${c.cs}은 숨을 거두었습니다`, '맥박과 호흡이 없습니다.'); TU.sweep = false; TCDO[v](c); } } });
+  if (k === 'do' && !TG && X.phase !== 'cuf') { const c = tcC(), A = Object.values(TCA).flat().find(a => a[0] === v); if (!A || !tcLv(A[4]) || efNo(v) || v === 'done' && X.phase !== 'evac' || v === 'report' && X.phase !== 'tfc') return; if (c.dead) return tcAlarm(`${c.cs}은 숨을 거두었습니다`, '맥박과 호흡이 없습니다.'); TU.sweep = false; TCDO[v](c); } } });
 
 /* --- 결과 --- */
 function tcFinish(kind){
-  if (!X || X.over) return; if (kind === 'end') tcLog('done'); X.over = kind; TG = null; cancelAnimationFrame(tcRaf); clearTimeout(TU.al); const R = tcScore(); if (kind === 'kia') R.pct = Math.min(R.pct, 20); const out = tcEnd(R), r = tcRank(), ok = R.pct >= TCPASS, m = X.m, good = R.L.filter(x => x.v >= .85), miss = R.L.filter(x => x.v < .85).sort((a, b) => b.w*(1 - b.v) - a.w*(1 - a.v)); Snd.play(ok ? 'good' : 'bad');
+  if (!X || X.over) return; if (kind === 'end') tcLog('done'); X.over = kind; TG = null; cancelAnimationFrame(tcRaf); clearTimeout(TU.al); const R = tcScore(); if (kind === 'kia') R.pct = Math.min(R.pct, 20); const ef = X.m.ef ? efEnd(R, kind) : null, out = ef || tcEnd(R), r = tcRank(), ok = R.pct >= TCPASS, m = X.m, good = R.L.filter(x => x.v >= .85), miss = R.L.filter(x => x.v < .85).sort((a, b) => b.w*(1 - b.v) - a.w*(1 - a.v)); Snd.play(ok ? 'good' : 'bad');
   const nx = TCM[TCM.indexOf(m) + 1], h = kind === 'kia' ? '사격에 맞았습니다' : R.dead ? '부상자를 잃었습니다' : ok ? '임무 완수' : '임무를 마쳤습니다';
   const last = c => `<li><b>${c.cs}</b> ${c.dead ? '사망' : TCAVN[tcAv(c)]}, 흘린 피 약 ${won(Math.round((c.lost - (c.d.lost || 0))/50)*50)} mL${kind === 'kia' ? '' : `, 산소포화도 ${Math.round(c.dead ? 0 : c.spo2)}%`}</li>`;
   $('play').className = 'p-lic'; $('play').innerHTML = playHead('임무 결과', '', 'tc:home') + `<div class="plb lic"><span class="cbig">${kind === 'kia' ? tcPic('bg/fail_gun', 60) : tcPic('bg/tc_' + m.bg, 50)}</span><h1>${h}</h1><p>${kind === 'kia' ? '사격이 멈추지 않았는데 엄폐물을 벗어났습니다. 이제 부상자가 한 명 더 늘었습니다. 콜사인으로 시키고, 잦아들 때까지 기다립니다.' : `${m.n}, 걸린 시간 ${mmss(X.t)}`}</p>
-  <section class="cgo tcr" style="margin-top:14px"><div class="tcsc"><b>${R.pct}</b><span>점<small>${ok ? '통과' : `${TCPASS}점부터 통과`}</small></span><em>+${out.xp} 경험치</em></div><div class="tcrk"><b>${r.n}</b><span><small>${r.nx ? `${r.nx}까지 ${won(r.left)}점` : '가장 높은 계급입니다'}</small><i><u style="width:${Math.max(3, r.pct)}%"></u></i></span></div>${out.up ? `<p><b>${ro(out.up)} 진급했습니다.</b></p>` : ''}${out.tier ? `<p><b>Tier ${out.tier} ${TCTIER[out.tier].n} 과정이 열렸습니다.</b></p>` : ''}</section>
+  ${ef ? efCard(R, ef) : `<section class="cgo tcr" style="margin-top:14px"><div class="tcsc"><b>${R.pct}</b><span>점<small>${ok ? '통과' : `${TCPASS}점부터 통과`}</small></span><em>+${out.xp} 경험치</em></div><div class="tcrk"><b>${r.n}</b><span><small>${r.nx ? `${r.nx}까지 ${won(r.left)}점` : '가장 높은 계급입니다'}</small><i><u style="width:${Math.max(3, r.pct)}%"></u></i></span></div>${out.up ? `<p><b>${ro(out.up)} 진급했습니다.</b></p>` : ''}${out.tier ? `<p><b>Tier ${out.tier} ${TCTIER[out.tier].n} 과정이 열렸습니다.</b></p>` : ''}</section>`}
   <div class="card"><h3>부상자</h3><ul class="tul">${X.c.map(last).join('')}</ul></div>${miss.length ? `<div class="card"><h3>다음에 고칠 것</h3>${miss.slice(0, 6).map(x => `<p class="tcm"><b>${x.n}</b> ${x.why}</p>`).join('')}</div>` : ''}${good.length ? `<div class="card"><h3>잘한 것</h3><p>${good.map(x => x.n).join(', ')}</p></div>` : ''}
-  <p class="mut sm">근거: TCCC Guidelines, CoTCCC, 2026년 5월 1일. 시간과 수치는 교육용으로 단순화했습니다.</p><button class="btn pri" data-pl="tc:start.${m.id}">다시 하기</button>${ok && nx && tcOpen(nx.t) ? `<button class="btn dark" data-pl="tc:start.${nx.id}">다음 임무: ${nx.n}</button>` : ''}<button class="btn" data-pl="tc:home">홈으로</button></div>`; TU = null;
+  <p class="mut sm">근거: TCCC Guidelines, CoTCCC, 2026년 5월 1일. 시간과 수치는 교육용으로 단순화했습니다.</p>${ef ? efFoot(R, ef) : `<button class="btn pri" data-pl="tc:start.${m.id}">다시 하기</button>${ok && nx && tcOpen(nx.t) ? `<button class="btn dark" data-pl="tc:start.${nx.id}">다음 임무: ${nx.n}</button>` : ''}<button class="btn" data-pl="tc:home">홈으로</button>`}</div>`; TU = null;
 }
+
+/* =====================================================================
+   18f. 응급구조과의 전술 사건(EF-14)을 TCCC 임무와 같은 방식으로 한다
+   진행, 손동작, 채점은 TCCC 엔진(8e, 18d, 18e)을 그대로 쓰고 기록은 응급구조과의 사건 번호로 남긴다
+   계급 경험치(v2.tc)는 건드리지 않는다. 바늘 감압은 응급구조사 업무범위(별표 14) 밖이라 이 사건에서는 단추를 두지 않는다
+   상처 위치는 3_cases.js 의 EF-14 와 같다. 출혈과 악화 속도는 교육용 값이다
+   ===================================================================== */
+const EFTAC = { 'EF-14':{ id:'EF-14', ef:1, t:2, no:['needle'], n:'교전 중 쓰러진 병사', bg:'street', at:'02:18', place:'야간 작전 지역(가상)', xp:0, fire:44, night:.28, intro:'벽을 넘던 브라보 셋이 총에 맞았습니다. 총성이 아직 이어집니다.', hit:'총성! 브라보 셋이 쓰러졌다!',
+  pts:[{ cs:'브라보 셋', who:'c', av:'A', self:'loose', mv:0, tp:.0026, where:'다리! 왼쪽 다리에 맞았습니다! 다리가 안 움직입니다!', w:[{ p:'legL', x:98, y:88, k:'art', f:640, n:'왼쪽 허벅지 총상' }, { p:'torso', x:56, y:112, k:'chest', f:22, n:'오른쪽 옆가슴 총상' }] }] } };
+const efNo = k => !!(X && X.m.no && X.m.no.includes(k)), efHard = () => !!(X && X.m.ef && X.diff === 'hard'), efEasy = () => !!(X && X.m.ef && X.diff === 'easy');
+const EFDF = { easy:'다음에 할 일이 노란 테두리로 보입니다', normal:'막히면 힌트를 볼 수 있습니다', hard:'힌트 없이 스스로 판단합니다' };
+function efStart(id, seed){ const d = playDiff(id); closeSheet(); tcStart(id, seed); X.diff = d; tcPanel(); }
+function efBrief(id){
+  const m = EFTAC[id], G = tcPic('bg/tc_' + m.bg, 55);
+  const html = () => { const d = playDiff(id); return `<div class="case" style="box-shadow:none"><span class="pic" style="height:118px"><span style="filter:brightness(.6)">${G}</span><span class="tagx">${m.at} ${m.place}</span></span></div><p style="margin-top:12px">${m.intro}</p><p><b>내 콜사인</b> 메딕. <b>부상자</b> ${m.pts.map(p => p.cs).join(', ')}. <b>동료</b> 찰리 하나.</p>
+  <div class="seg cdf" role="group" aria-label="난이도">${DK.map(k => { const v = passOf(id, k), lk = k === 'hard' && !hardOpen(id); return `<button data-bd="${k}" class="${d === k ? 'on' : ''}${lk ? ' lk' : ''}" aria-pressed="${d === k}">${DIFFS[k].label}<small>${lk ? ic('lock',13)+'잠김' : v ? `최고 ${v}점` : '아직 안 함'}</small></button>`; }).join('')}</div>
+  <p class="sm cdd" id="cdd">${EFDF[d]}${hardOpen(id) ? '' : `. 보통을 ${CPASS}점 이상으로 통과하면 어려움이 열립니다.`}</p><p class="mut sm">총격이 있는 동안은 무전으로 묻고 시킵니다. 중간에 나가면 저장되지 않습니다.</p><button class="btn pri" data-start="${id}">${ic('play',24)}임무 시작</button>${favBtn(id)}`; };
+  openSheet(m.n, html(), e => { const a = e.closest('[data-bd]'), bd = $('ov').querySelector('.bd'), y = bd.scrollTop; if (!a) return; if (a.dataset.bd === 'hard' && !hardOpen(id)) { Snd.play('bad'); const p = $('cdd'); p.textContent = `이 사건을 보통으로 ${CPASS}점 이상 받아야 어려움이 열립니다.`; p.classList.add('no'); return; } Profile.settings.diff = a.dataset.bd; saveProfile(); bd.innerHTML = html(); bd.scrollTop = y; });
+}
+// 결과를 응급구조과 기록으로 남긴다. endSim, failScreen 이 하는 일과 같은 순서이고 기록 함수들이 읽는 S 를 잠깐만 만들어 준다
+function efEnd(R, kind){
+  const c = CASES.find(x => x.id === X.id), d = X.diff || 'normal', at = k => { const e = X.log.find(q => k.includes(q.k)); return e ? Math.round(e.t) : 0; }, kia = kind === 'kia', dead = R.dead && !kia, g = R.pct >= 90 ? 'S' : R.pct >= 75 ? 'A' : R.pct >= CPASS ? 'B' : 'C';
+  const Q = kia ? null : { pct:R.pct, g, lost:dead ? { n:c.patients[0].name, avoid:true } : null, items:R.L.map(x => ({ d:'처치', w:x.w, t:x.n, why:x.why, ok:x.v >= .85 })) }, M = { prim:0, tx:at(['selfTq','tq','pack']), dep:at(['report']) };
+  const rb = rankInfo().i, xp = Q ? Math.round(R.pct/100*c.xp) : 0; let coins = 0, CG = null, up = ''; S = { sc:c, diff:d, D:DIFFS[d], grade:playGrade(c.id), t:X.t, seed:X.s, crewN:{}, pts:[{}] };
+  try { if (Q) { Profile.xp += xp; coins = 20 + Math.max(0, rankInfo().i - rb)*100; Profile.coins += coins; const ord = 'SABCF', old = Profile.completedCases[c.id]; if (!old || ord.indexOf(g) < ord.indexOf(old)) Profile.completedCases[c.id] = g; if (rankInfo().i > rb) up = rankInfo().cur.title; } else if (!Profile.completedCases[c.id]) Profile.completedCases[c.id] = 'F';
+    commitRun(Q, M); if (Q) CG = carRun(c.id, d, Q); logRun({ grade:Q ? g : 'F', xp, end:kia ? '사격에 노출됐습니다' : dead ? '환자 사망' : '임무 완료', lost:dead }); } finally { S = null; }
+  saveProfile(); if (Q) Lg.add(c.id, R.pct, d); return { xp, coins, up, CG, g, c };
+}
+const efCard = (R, o) => `<section class="cgo tcr" style="margin:14px 0 12px"><div class="tcsc"><b>${R.pct}</b><span>점<small>${R.pct >= CPASS ? '통과' : `${CPASS}점부터 통과`}</small></span><em>${o.xp ? `+${o.xp} XP` : ''}</em></div>${o.coins ? `<p class="mut sm">${DIFFS[X.diff].label} 난이도, 코인 +${o.coins}</p>` : '<p class="mut sm">실패에는 경험치가 없습니다.</p>'}${o.up ? `<p><b>진급: ${o.up}</b></p>` : ''}</section>${carDeb(o.CG).replace('class="cde"','class="card cde"').replace('<h2>경력</h2>','<h3>경력</h3>')}`;
+const efFoot = (R, o) => `<div class="card"><h3>이번 사례의 핵심</h3><p>${o.c.teach}</p></div>${debUp(o.c.id, R.pct).replace(/data-up="([^:]+):/, 'data-pl="up:$1/')}<button class="btn pri" data-pl="tc:start.${o.c.id}">다시 하기</button><button class="btn" data-pl="q:${o.c.id}">관련 시험 문제 풀기</button><button class="btn dark" data-pl="tc:home">홈으로</button>`;
 
 /* =====================================================================
    13. 저장 : 이 기기(localStorage) + 로그인 저장(Claude 안에서는 Claude 계정, 공개 사이트에서는 사이트 계정)
@@ -7546,7 +7600,7 @@ UI.ask=askPush;
 function brief(id){ if (!CASES.some(x=>x.id===id)) return; return carOpen(id)?carBrief(id):carLock(id); }
 function enterSim(){ bmOn=false; $('bmon').className='bmon hide'; $('stage').classList.remove('bm'); acc=0; sig={}; hintId=null; who='me'; Wave.x=0; Wave.y=null; $('ecg').width=1; $('toast').innerHTML=''; popQ=[]; $('bmenu').innerHTML=ic('pause'); idleT=0; phOpen(false); if (S) S.ask=null; show('sim'); Snd.on(); draw(true); cancelAnimationFrame(raf); lastT=performance.now(); raf=requestAnimationFrame(loop); }
 function startCase(id, seed, pre){            // 아직 열리지 않은 사건과 난이도, 자격은 여기서도 막는다
-  if (CQ) callStop(); closeSheet(); if (!carOpen(id)) { renderHome(); return carLock(id); } clearRun(); const c=CASES.find(x=>x.id===id); startSim(c, playGrade(id), playDiff(id), seed); if (pre) applyPre(pre); cat='scene'; enterSim();
+  if (CQ) callStop(); closeSheet(); if (!carOpen(id)) { renderHome(); return carLock(id); } if (EFTAC[id]) return efStart(id, seed); clearRun(); const c=CASES.find(x=>x.id===id); startSim(c, playGrade(id), playDiff(id), seed); if (pre) applyPre(pre); cat='scene'; enterSim();
 }
 function resumeRun(){ const s=lsGet(RUN_KEY); let ok=null; try { ok=s&&restoreRun(s); if (ok) { cat=S.arrived||S.trans?'move':S.flags.scene?'primary':'scene'; enterSim(); menuSheet(true); } } catch (e) { ok=null; cancelAnimationFrame(raf); S=null; resetOv(); } if (!ok) { clearRun(); renderHome(); return openSheet('이어할 수 없습니다','<p>저장된 진행이 이 버전과 맞지 않아 불러오지 못했습니다. 점수와 기록은 그대로입니다.</p><button class="btn dark" data-x="1">확인</button>'); } }
 let drawT=0, cloudAt=0;
