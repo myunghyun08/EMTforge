@@ -2,7 +2,7 @@
 // 로그인 서버(Supabase)로 가는 요청은 건드리지 않는다.
 // 열어 둔 화면이 이 숫자를 보고 새 버전이 나왔는지 안다. src 의 APP_VER 과 늘 같게 올린다
 const VERSION = "3.8.7";
-
+const CACHE = "emtforge-v45";
 const PAGES = ["emtforge.html", "emtforge-config.js", "emtforge.webmanifest", "emtforge-192.png", "privacy.html", "terms.html"];
 const CDN = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
 
