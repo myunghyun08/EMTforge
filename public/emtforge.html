@@ -8,7 +8,7 @@
 <meta name="description" content="출동부터 병원 인계까지, 선택의 결과를 직접 겪는 응급구조사 1급·2급 현장 시뮬레이션 게임입니다. 물리치료과 환자 진료와 주간 리그도 있습니다.">
 <meta name="theme-color" content="#f4f6fa">
 <!--SITE-->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-50poFI1iVq0z1EKK6mDXGYbwRlwLUs3fJx4DV4pOELM=' 'sha256-wluq0w+DXJtKO3XViAj/w8sTXNDvoRTMG42X97KVU74=' https://cdn.jsdelivr.net/npm/@supabase/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/ https://fonts.googleapis.com; font-src https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://azjqpsuhstcdxxjesvke.supabase.co https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-50poFI1iVq0z1EKK6mDXGYbwRlwLUs3fJx4DV4pOELM=' 'sha256-WjepdeBamn/x0EwEYK/HwfrARLFw2Omp/2xoW9V3r2w=' https://cdn.jsdelivr.net/npm/@supabase/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/ https://fonts.googleapis.com; font-src https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://azjqpsuhstcdxxjesvke.supabase.co https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="manifest" href="emtforge.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="emtforge-192.png">
@@ -556,6 +556,10 @@ html.tc{--pri:#566b2c;--pri2:#3c4c1c;--soft:#edf2df}
 @media(orientation:landscape) and (max-height:480px){.p-tc .tcg button{min-height:40px;font-size:13.5px}.p-tc .tcg.a{grid-template-columns:repeat(3,1fr)}.p-tc .tcg.a small,.p-tc .tct small,.p-tc .tcl{display:none}.p-tc .tct button{min-height:40px}.p-tc .tcs{min-height:44px;font-size:14px;padding:4px 14px}.p-tc .tcs p+p{margin-top:1px}.p-tc .tcp{padding-bottom:6px}.p-tc .tcg.f .ic{width:16px;height:16px}}
 
 .lr .rm.fl{color:#a3acbd}
+
+.cpt button{display:block;width:100%;min-height:44px;padding:0;font:inherit;color:var(--pri2);text-decoration:underline;text-underline-offset:3px}.cpt .on+.dn:before{background:var(--ok)}.cgo+.cgo{margin-top:12px}
+.cwo{display:grid;gap:10px;margin-bottom:12px}.cwo button{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:10px;border-radius:20px;background:#f3f4f7}.cwo b{display:block;font-size:18px}.cwo em,.cwo small{display:block;font-style:normal;font-size:14px;font-weight:600;color:var(--mut)}.cwo .on{box-shadow:inset 0 0 0 2px var(--pri)}.cwo .on small{color:var(--pri2)}
+.hero .cmv{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:-8px 0 -4px}.hero .cmv .lk{margin:0;padding:0 2px;width:auto}
 </style>
 </head>
 <body>
@@ -4193,7 +4197,7 @@ const failArt = k => pxHas('bg/fail_' + k) ? `<img class="pxi" src="${PXD.img['b
 /* =====================================================================
    12-2. 시작 화면 : 스튜디오 인트로, 로그인·회원가입, 첫 설정, 설정 창
    ===================================================================== */
-const START_KEY='emtforge_start', INTRO_KEY='emtforge_intro', APP_VER='3.8.2';
+const START_KEY='emtforge_start', INTRO_KEY='emtforge_intro', APP_VER='3.8.3';
 const G_LOGO='<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
 const GEAR='<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>';
 const Gate={ on:false, wait:false, msg:'', step:0, tm:0 };
@@ -4999,16 +5003,16 @@ WORK.forEach(w => { w.ids = (w.ids||[]).map(n => 'EF-' + String(n).padStart(2,'0
 const LICQ = { 2:{ n:10, pass:6, t:'2급 응급구조사 시험' }, 1:{ n:10, pass:6, t:'1급 응급구조사 시험', ex:1600 } };
 
 /* --- 저장 값 --- */
-const CAR0 = () => ({ st:0, tut:0, lic:0, ex:0, g:2, p:{}, old:{}, qn:{}, tips:{}, mig:0 });
+const CAR0 = () => ({ st:0, wk:0, tut:0, lic:0, ex:0, g:2, p:{}, old:{}, qn:{}, tips:{}, mig:0 });
 const isCase = id => CASES.some(c => c.id === id);
 function fixCar(x){
   const o = x && typeof x === 'object' && !Array.isArray(x) ? x : {}, r = CAR0(), N = (v,a,b) => Number.isFinite(+v) ? clamp(Math.round(+v),a,b) : a, M = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-  r.tut = o.tut ? 1 : 0; r.lic = [1,2].includes(+o.lic) ? +o.lic : 0; r.st = N(o.st,0,WORK.length-1); if (!r.lic) r.st = 0; if (r.lic === 2) r.st = Math.min(r.st,2); r.ex = N(o.ex,0,999999); r.g = +o.g === 1 && r.lic === 1 ? 1 : 2; r.mig = o.mig ? 1 : 0;
+  r.tut = o.tut ? 1 : 0; r.lic = [1,2].includes(+o.lic) ? +o.lic : 0; r.st = N(o.st,0,WORK.length-1); if (!r.lic) r.st = 0; if (r.lic === 2) r.st = Math.min(r.st,2); r.wk = N(o.wk,0,WORK.length-1); if (r.wk >= r.st) r.wk = 0; r.ex = N(o.ex,0,999999); r.g = +o.g === 1 && r.lic === 1 ? 1 : 2; r.mig = o.mig ? 1 : 0;
   Object.entries(M(o.p)).forEach(([id,q]) => { if (!isCase(id)) return; const z = {}; Object.keys(CMUL).forEach(d => { const v = N(M(q)[d],0,100); if (v >= CPASS) z[d] = v; }); if (Object.keys(z).length) r.p[id] = z; });
   Object.keys(M(o.old)).forEach(id => { if (isCase(id)) r.old[id] = 1; }); [1,2].forEach(k => { const v = N(M(o.qn)[k],0,999); if (v) r.qn[k] = v; }); Object.keys(M(o.tips)).slice(0,30).forEach(k => { if (/^[a-z0-9]{1,8}$/.test(k)) r.tips[k] = 1; }); return r;
 }
 function mergeCar(a, b){                          // 두 기기의 경력. 더 나아간 쪽을 남긴다
-  const x = fixCar(a), y = fixCar(b), r = CAR0(); r.st = Math.max(x.st,y.st); r.tut = x.tut|y.tut; r.lic = x.lic && y.lic ? Math.min(x.lic,y.lic) : x.lic||y.lic; r.ex = Math.max(x.ex,y.ex); r.g = y.g; r.mig = x.mig|y.mig; r.old = { ...x.old, ...y.old }; r.tips = { ...x.tips, ...y.tips };
+  const x = fixCar(a), y = fixCar(b), r = CAR0(); r.st = Math.max(x.st,y.st); r.tut = x.tut|y.tut; r.lic = x.lic && y.lic ? Math.min(x.lic,y.lic) : x.lic||y.lic; r.ex = Math.max(x.ex,y.ex); r.g = y.g; r.wk = y.wk; r.mig = x.mig|y.mig; r.old = { ...x.old, ...y.old }; r.tips = { ...x.tips, ...y.tips };
   [x,y].forEach(z => { Object.entries(z.p).forEach(([id,q]) => { r.p[id] = r.p[id]||{}; Object.entries(q).forEach(([d,v]) => { r.p[id][d] = Math.max(r.p[id][d]||0,v); }); }); Object.entries(z.qn).forEach(([k,v]) => { r.qn[k] = Math.max(r.qn[k]||0,v); }); }); return fixCar(r);
 }
 // 3.4 까지의 기록에서 이미 해결한 사건과 난이도별 통과를 옮겨 온다. 원래 기록은 건드리지 않는다
@@ -5020,6 +5024,9 @@ function carFrom(p){
   Object.keys(c.p).forEach(id => { if (!Object.keys(c.p[id]).length) delete c.p[id]; }); return c;
 }
 const CAR = () => Profile.v2.car;
+// 지금 일하는 곳. st 는 올라간 가장 높은 근무지이고, wk 는 지난 근무지에 가 있을 때만 그 번호다(0 이면 st)
+const carAt = () => CAR().wk || CAR().st;
+function carGo(i){ const c = CAR(); if (!Number.isInteger(i) || i < 1 || i > c.st || i === carAt()) return false; c.wk = i === c.st ? 0 : i; saveProfile(); return true; }
 
 /* --- 묻는 함수 --- */
 const workOf = id => WORK.findIndex(w => w.ids.includes(id));
@@ -5034,13 +5041,13 @@ const hardN = st => WORK[st].ids.filter(id => passOf(id,'hard')).length;
 // 다음 근무지로 가는 조건. 하나도 없으면(마지막 근무지) null
 function carNeed(){
   const c = CAR(), w = WORK[c.st]; if (!c.st || !WORK[c.st+1]) return null;
-  const L = [{ k:'ex', n:'경력 점수', v:Math.min(c.ex,w.ex), g:w.ex }, { k:'hard', n:'어려움 통과', v:Math.min(hardN(c.st),w.hard), g:w.hard, u:'건' }]; if (w.lic) L.push({ k:'lic', n:'1급 자격', v:c.lic === 1 ? 1 : 0, g:1 }); return L;
+  const L = [{ k:'ex', n:'경력 점수', v:Math.min(c.ex,w.ex), g:w.ex }, { k:'hard', n:c.wk ? `${w.n} 어려움 통과` : '어려움 통과', v:Math.min(hardN(c.st),w.hard), g:w.hard, u:'건' }]; if (w.lic) L.push({ k:'lic', n:'1급 자격', v:c.lic === 1 ? 1 : 0, g:1 }); return L;
 }
 const carReady = () => { const L = carNeed(); return !!L && L.every(x => x.v >= x.g); };
 const licOpen = k => { const c = CAR(); return k === 2 ? !!c.tut && !c.lic : c.lic === 2 && c.st === 2 && c.ex >= LICQ[1].ex; };
 
 /* --- 바꾸는 함수 --- */
-function carMove(){ if (!carReady()) return false; CAR().st++; saveProfile(); return true; }
+function carMove(){ if (!carReady()) return false; CAR().st++; CAR().wk = 0; saveProfile(); return true; }
 function carLic(k, ok){ if (!licOpen(k)) return false; const c = CAR(); c.qn[k] = (c.qn[k]||0) + 1; if (ok >= LICQ[k].pass) { c.lic = k; if (k === 2) c.st = 1; else { c.g = 1; Profile.settings.grade = 1; } } saveProfile(); return c.lic === k; }
 function carRun(id, d, R){                         // 출동 하나를 마친 뒤. 같은 사건을 같은 난이도로 되풀이하면 경력은 절반만 쌓인다
   const c = CAR(), k = CASES.find(x => x.id === id); if (!k || !CMUL[d]) return null; const was = passOf(id,d), ok = !!R && !R.lost && R.pct >= CPASS && R.g !== 'F' && R.g !== 'C', open = hardOpen(id), rd = carReady(), n0 = cleared(id);
@@ -6581,6 +6588,7 @@ function howSheet(){ const pt=dept()==='pt', L=pt?[['일할 곳 고르기','정�
 
 /* --- 업데이트 기록 --- */
 const LOG=[
+  ['3.8.3','2026년 12월 27일',['응급구조과에서 지난 근무지로 언제든 돌아가 일할 수 있음. 자격, 경력 점수, 통과 기록은 그대로 남음']],
   ['3.8.2','2026년 12월 27일',['새 버전이 나오면 열어 둔 창에도 저절로 들어옴. 훈련 중에는 건드리지 않고 홈 화면에서 알려 줌','홈 화면 아래에 지금 버전을 표시함']],
   ['3.8.1','2026년 12월 27일',['환자 옆에 앉은 대원은 다음 처치도 그 자리에서 이어서 함. 가슴압박과 환기를 맡을 때만 걸어서 자리를 옮김','가슴압박 때 대원의 몸은 환자 가슴 뒤에, 팔과 손은 앞에 그려 서로 뚫고 지나가지 않음','소생실에서도 맡은 자리를 지킴']],
   ['3.8','2026년 12월 26일',['가슴압박, 환기, 처치하는 손이 온전한 모양으로 부드럽게 움직임','숨쉴 때 환자의 가슴만 움직임. 들것과 바닥, 줄은 그대로','대원과 주변 사람이 서로 겹치지 않게 자리를 정리함','산소와 모니터 줄, 수액을 장비까지 이어 그림','화면 크기와 상관없이 도트 굵기를 고르게 맞춤']],
@@ -6807,32 +6815,38 @@ Object.assign(STUDY, { w:a => { const [k, v] = String(a||'').split('.'); const w
    ===================================================================== */
 let carTab = 'w', LX = null;
 const CPOS = { 'bg/car1':45, 'bg/car2':20, 'bg/car3':40, 'bg/car4':35 }, carPic = k => `<img class="pxi" src="${PXD.img[k]}" alt=""${CPOS[k] ? ` style="object-position:50% ${CPOS[k]}%"` : ''}>`, DK = Object.keys(CMUL);
-const carRole = () => { const c = CAR(); return c.st ? `${c.lic}급 · ${WORK[c.st].n}` : '응급구조사 지망생'; };
+const carRole = () => { const c = CAR(); return c.st ? `${c.lic}급 · ${WORK[carAt()].n}` : '응급구조사 지망생'; };
 const carMarks = id => `<span class="cmk">${DK.map(d => { const v = passOf(id,d), lk = d === 'hard' && !hardOpen(id); return `<i class="${v ? 'on' : ''}${lk ? ' lk' : ''}">${v ? ic('check',12) : lk ? ic('lock',12) : ''}${DIFFS[d].label}</i>`; }).join('')}</span>`;
 const carCard = c => { const g = Profile.completedCases[c.id]; return `<button class="case" data-case="${c.id}"><span class="pic">${pxPic(c.id,2)||envSVG(c.env)}<span class="tagx">${c.cat}</span>${g && cleared(c.id) ? `<span class="g ${g === 'F' ? 'F' : ''}">${esc(g)}</span>` : ''}</span><span class="b"><h3>${favMark(c.id)}${c.title}</h3>${carMarks(c.id)}</span></button>`; };
 
 /* --- 근무 칸 --- */
 function carNext(){                                // 오늘 나갈 사건 : 보통을 아직 통과하지 못한 것, 없으면 어려움이 남은 것
-  const c = CAR(), L = WORK[c.st].ids.map(id => CASES.find(x => x.id === id)), a = L.filter(x => !hardOpen(x.id)), b = L.filter(x => !passOf(x.id,'hard')), P = a.length ? a : b.length ? b : L; return P[0];
+  const L = WORK[carAt()].ids.map(id => CASES.find(x => x.id === id)), a = L.filter(x => !hardOpen(x.id)), b = L.filter(x => !passOf(x.id,'hard')), P = a.length ? a : b.length ? b : L; return P[0];
 }
 function carHero(){
-  const c = CAR(), w = WORK[c.st], box = (pic,tag,h,p,btn) => `<div class="hero pwh ${pic==='bg/car0'?'':'cwk'}"><span class="bgw">${carPic(pic)}</span><div class="cp"><span class="tagx">${tag}</span><h1>${h}</h1><p>${p}</p>${btn}</div></div>`;
+  const c = CAR(), w = WORK[carAt()], box = (pic,tag,h,p,btn,mv = '') => `<div class="hero pwh ${pic==='bg/car0'?'':'cwk'}"><span class="bgw">${carPic(pic)}</span><div class="cp">${mv ? `<div class="cmv"><span class="tagx">${tag}</span>${mv}</div>` : `<span class="tagx">${tag}</span>`}<h1>${h}</h1><p>${p}</p>${btn}</div></div>`;
   if (!c.st && !c.tut) return box('bg/car0','응급구조사 지망생','집에 가던 길, 학생이 넘어졌습니다',`팔에서 피가 납니다. 무엇을 어떻게 하는지 하나씩 알려 드립니다. 3분쯤 걸립니다.`,`<button class="btn pri" data-pl="car:tut">${ic('hand',26)}도와주러 가기</button>${Object.keys(c.old).length ? '<button class="lk" data-pl="car:skip">해 본 적이 있어 건너뛰기</button>' : ''}`);
   if (!c.st) return box('bg/car1','양성 과정 수료','이제 2급 시험만 남았습니다',`응급처치 기본 문제 ${LICQ[2].n}개입니다. ${LICQ[2].pass}개를 맞히면 새솔병원에 입사합니다.`,`<button class="btn pri" data-pl="car:exam2">${ic('exam',26)}2급 시험 보기</button><button class="lk" data-tab="exam">먼저 공부하기</button>`);
-  const n = carNext(); return box(w.bg,carRole(),w.n,w.say,`<button class="btn pri" data-case="${n.id}">${ic('van',26)}출동 대기</button>`);
+  const n = carNext(); return box(w.bg,carRole(),w.n,w.say,`<button class="btn pri" data-case="${n.id}">${ic('van',26)}출동 대기</button>`,c.st > 1 ? '<button class="lk" data-pl="car:works">다른 근무지로 가기</button>' : '');
 }
+const roN = n => { const k = (n.charCodeAt(n.length-1) - 0xac00) % 28; return n + (k && k !== 8 ? '으로' : '로'); };
+function carWorks(){                               // 지금까지 일한 근무지 가운데 고르는 창
+  const c = CAR(), at = carAt(); openSheet('어느 근무지로 갈까요?', `<div class="cwo">${WORK.map((w,i) => i && i <= c.st ? `<button data-cw="${i}" class="${i === at ? 'on' : ''}" ${i === at ? 'disabled' : ''}><span class="cgp">${carPic(w.bg)}</span><span><b>${w.n}</b><em>${w.sub}</em><small>${i === at ? '지금 일하는 곳' : `사건 ${w.ids.length}개 중 ${w.ids.filter(cleared).length}개 통과`}</small></span></button>` : '').reverse().join('')}</div><p class="mut sm">근무지를 옮겨도 자격, 경력 점수, 통과 기록은 그대로입니다. 언제든 다시 돌아올 수 있습니다.</p>`, e => { const b = e.closest('[data-cw]'); if (b) { closeSheet(); carTo(+b.dataset.cw); } });
+}
+function carTo(i){ if (!carGo(i)) return; Snd.play('ok'); carTab = 'w'; tab = 'cases'; renderHome(); snack(`<b>${roN(WORK[i].n)} 왔습니다</b> 경력과 자격은 그대로입니다.`,'ok'); }
 function carGoal(){                                // 다음 근무지로 가는 조건
-  const c = CAR(), L = carNeed(); if (!c.st) return ''; if (!L) { const a = WORK[c.st].ids.length; return `<section class="cgo"><h2>가장 큰 근무지에 왔습니다</h2><p>이곳 사건 ${a}개 가운데 ${hardN(c.st)}개를 어려움으로 통과했습니다.</p></section>`; }
+  const c = CAR(), L = carNeed(); if (!c.st) return ''; if (!L) { const a = WORK[c.st].ids.length; return c.wk ? carBack() : `<section class="cgo"><h2>가장 큰 근무지에 왔습니다</h2><p>이곳 사건 ${a}개 가운데 ${hardN(c.st)}개를 어려움으로 통과했습니다.</p></section>`; }
   const nx = WORK[c.st+1], rd = carReady(), need1 = WORK[c.st].lic && c.lic === 2;
   return `<section class="cgo"><div class="cgh"><span class="cgp">${carPic(nx.bg)}</span><span><small>다음 근무지</small><b>${nx.n}</b><em>${nx.sub}</em></span></div>${L.map(x => `<div class="cgr ${x.v >= x.g ? 'ok' : ''}"><span>${x.n}</span><i><u style="width:${Math.round(x.v/x.g*100)}%"></u></i><b>${x.k === 'lic' ? x.v ? '있음' : '없음' : `${won(x.v)} / ${won(x.g)}${x.u||''}`}</b></div>`).join('')}
-  ${need1 ? licOpen(1) ? `<button class="btn pri" data-pl="car:exam1">${ic('exam',24)}1급 시험 보기</button>` : `<p class="mut sm">경력 점수가 ${won(LICQ[1].ex)}점이 되면 1급 시험을 볼 수 있습니다.</p>` : ''}${rd ? `<button class="btn pri" data-pl="car:move">${ic('hosp',24)}${nx.n}${jong(nx.n) ? '으로' : '로'} 옮기기</button>` : ''}</section>`;
+  ${need1 ? licOpen(1) ? `<button class="btn pri" data-pl="car:exam1">${ic('exam',24)}1급 시험 보기</button>` : `<p class="mut sm">경력 점수가 ${won(LICQ[1].ex)}점이 되면 1급 시험을 볼 수 있습니다.</p>` : ''}${rd ? `<button class="btn pri" data-pl="car:move">${ic('hosp',24)}${nx.n}${jong(nx.n) ? '으로' : '로'} 옮기기</button>` : ''}</section>${c.wk ? carBack() : ''}`;
 }
-const carPath = () => { const st = CAR().st; return `<div class="cpt" role="img" aria-label="다섯 단계 중 ${st+1}단계, ${WORK[st].n}">${WORK.map((w,i) => `<span class="${i < st ? 'dn' : i === st ? 'on' : ''}"><i>${ic(i < st ? 'check' : i === st ? 'me' : 'lock',16)}</i>${i ? w.kind : '지망생'}</span>`).join('')}</div>`; };
+const carBack = () => { const w = WORK[CAR().st]; return `<section class="cgo cbk"><h2>지난 근무지에 와 있습니다</h2><p>경력은 ${w.n}까지 그대로 남아 있습니다.</p><button class="btn" data-pl="car:to-${CAR().st}">${ic('hosp',22)}${roN(w.n)} 돌아가기</button></section>`; };
+const carPath = () => { const st = CAR().st, at = carAt(); return `<div class="cpt" role="group" aria-label="다섯 단계 중 ${st+1}단계까지 올라옴, 지금은 ${WORK[at].n}">${WORK.map((w,i) => { const x = `<i>${ic(i === at ? 'me' : i <= st ? 'check' : 'lock',16)}</i>${i ? w.kind : '지망생'}`; return `<span class="${i === at ? 'on' : i <= st ? 'dn' : ''}">${i && i <= st && i !== at ? `<button data-pl="car:to-${i}" aria-label="${roN(w.n)} 가기">${x}</button>` : x}</span>`; }).join('')}</div>`; };
 function carWork(){
-  const c = CAR(), ids = c.st ? WORK[c.st].ids : [], left = WORK.slice(1,c.st).flatMap(w => w.ids).filter(id => !hardOpen(id)), L = I => I.map(id => carCard(CASES.find(x => x.id === id))).join('');
+  const c = CAR(), at = carAt(), ids = at ? WORK[at].ids : [], left = WORK.slice(1,c.st+1).filter((w,i) => i+1 !== at).flatMap(w => w.ids).filter(id => !hardOpen(id)), L = I => I.map(id => carCard(CASES.find(x => x.id === id))).join('');
   return `<div class="hgrid">${carHero()}<div>${carPath()}${carGoal() || `<section class="cgo"><h2>이렇게 이어집니다</h2><p>길거리 응급처치, 2급 시험, 동네 병원, 종합병원, 1급 시험, 권역센터, 특수구조 순서입니다. 근무지가 커질수록 어려운 환자를 만납니다.</p></section>`}</div></div>
-  ${ids.length ? `<div class="sec" id="caseL"><h2>${WORK[c.st].n} 출동</h2><b>${ids.filter(cleared).length} / ${ids.length} 통과</b></div><p class="mut sm cmn">보통을 ${CPASS}점 이상으로 통과하면 그 사건의 어려움이 열립니다.</p><div class="cases pxg">${L(ids)}</div>` : ''}
-  ${left.length ? `<details class="pwold"><summary>지난 근무지에서 남은 사건 ${left.length}개</summary><div class="cases pxg">${L(left)}</div></details>` : ''}`;
+  ${ids.length ? `<div class="sec" id="caseL"><h2>${WORK[at].n} 출동</h2><b>${ids.filter(cleared).length} / ${ids.length} 통과</b></div><p class="mut sm cmn">보통을 ${CPASS}점 이상으로 통과하면 그 사건의 어려움이 열립니다.</p><div class="cases pxg">${L(ids)}</div>` : ''}
+  ${left.length ? `<details class="pwold"><summary>다른 근무지에서 남은 사건 ${left.length}개</summary><div class="cases pxg">${L(left)}</div></details>` : ''}`;
 }
 
 /* --- 시나리오 칸 : 한 번이라도 통과한 사건만 --- */
@@ -6928,7 +6942,7 @@ function carTick(p){                               // draw() 가 부른다
   tipShow(S.arrived ? 'arr' : S.trans ? 'trans' : !S.flags.scene ? 'start' : S.acts.length >= 9 && !S.hosp ? 'hosp' : p.done.circ || p.done.pulsebr ? 'vital' : p.done.avpu ? 'crew' : 'start');
 }
 Object.assign(STUDY, {
-  car:v => { if (v.startsWith('tab-')) { carTab = v.slice(4); PL.k = ''; const y = $('home').scrollTop; tab = 'cases'; renderHome(true); $('home').scrollTop = Math.min(y,120); return; } if (v === 'tut') { PL.k = ''; return tutGo(); } if (v === 'skip') { CAR().tut = 1; saveProfile(); return renderHome(); } if (v === 'exam2') return licStart(2); if (v === 'exam1') return licStart(1); if (v === 'move') return carMoved(); },
+  car:v => { if (v.startsWith('tab-')) { carTab = v.slice(4); PL.k = ''; const y = $('home').scrollTop; tab = 'cases'; renderHome(true); $('home').scrollTop = Math.min(y,120); return; } if (v === 'tut') { PL.k = ''; return tutGo(); } if (v === 'skip') { CAR().tut = 1; saveProfile(); return renderHome(); } if (v === 'exam2') return licStart(2); if (v === 'exam1') return licStart(1); if (v === 'move') return carMoved(); if (v === 'works') return carWorks(); if (v.startsWith('to-')) return carTo(+v.slice(3)); },
   lic:v => { if (!LX) return; LX.a.push(+v); Snd.play('ok'); licDraw(); }
 });
 
