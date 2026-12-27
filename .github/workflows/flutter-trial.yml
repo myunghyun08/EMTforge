@@ -1,7 +1,7 @@
 name: Flutter trial
 on:
   push:
-    branches: [claude/project-thread-m1at05]
+    branches: [claude/project-thread-m1at05, claude/project-thread-vjrm1m]
     paths: ['app/**', '.github/workflows/flutter-trial.yml']
 permissions:
   contents: read
@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: git clone --depth 1 -b 3.50.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter" && echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
-      - run: flutter build ios --simulator --debug -t lib/demo.dart
+      - run: flutter build ios --simulator --debug -t lib/demo.dart --dart-define=STUDIO=${{ github.ref_name == 'claude/project-thread-vjrm1m' }}
       - name: Open on a simulator
         run: |
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in d for x in d[k] if 'iPhone' in x['name']][-1])")

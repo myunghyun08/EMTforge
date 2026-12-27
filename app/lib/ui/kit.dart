@@ -12,6 +12,7 @@ abstract final class Tone {
   static const yellow = Color(0xffffc21f);
   static const green = Color(0xff128a5e);
   static const paper = Color(0xfff3f5fa);
+  static const field = Color(0xffe9edf5);
   static const line = Color(0xffdfe4ed);
   static const gray = Color(0xff5b6067);
 }

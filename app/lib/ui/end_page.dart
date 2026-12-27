@@ -6,11 +6,14 @@ import 'kit.dart';
 
 /// 임무 실패
 class FailPage extends StatelessWidget {
-  const FailPage({super.key, required this.data, required this.art, required this.again});
+  const FailPage({super.key, required this.data, required this.art, required this.again, this.mission = false});
 
   final Json data;
   final PixelArt art;
   final VoidCallback again;
+
+  /// 이용자가 만든 임무인지
+  final bool mission;
 
   @override
   Widget build(BuildContext context) {
@@ -51,9 +54,9 @@ class FailPage extends StatelessWidget {
             const SizedBox(height: 16),
             Btn('바로 다시 출동', onTap: again),
             const SizedBox(height: 8),
-            Btn('처음으로', style: '', onTap: () => app.tap('home')),
+            Btn(mission ? '임무 화면으로' : '처음으로', style: '', onTap: () => app.tap('home')),
             const SizedBox(height: 10),
-            Kt('${data['time']} 경과. 실패에는 경험치가 없습니다.', style: ink(14, w: FontWeight.w500, c: const Color(0xffa9b3c9))),
+            Kt(mission ? '${data['time']} 경과.' : '${data['time']} 경과. 실패에는 경험치가 없습니다.', style: ink(14, w: FontWeight.w500, c: const Color(0xffa9b3c9))),
           ]),
         ),
       ]),
@@ -63,10 +66,13 @@ class FailPage extends StatelessWidget {
 
 /// 돌아보기
 class EndPage extends StatelessWidget {
-  const EndPage({super.key, required this.data, required this.again});
+  const EndPage({super.key, required this.data, required this.again, this.mission = false});
 
   final Json data;
   final VoidCallback again;
+
+  /// 이용자가 만든 임무인지
+  final bool mission;
 
   @override
   Widget build(BuildContext context) {
@@ -143,11 +149,11 @@ class EndPage extends StatelessWidget {
                   child: Row(children: [Expanded(child: Kt('${x['n']}', style: ink(15, w: FontWeight.w500))), Kt('${x['t']}', style: ink(15))]),
                 ),
             ]),
-            Kt('근거: ${(d['refs'] as List).join(' / ')}', style: ink(13, w: FontWeight.w500, c: Tone.gray)),
+            if (mission) Kt('이용자가 만든 임무라서 내용과 채점 기준을 전문가가 검토하지 않았습니다.', style: ink(14, w: FontWeight.w500, c: Tone.gray)) else Kt('근거: ${(d['refs'] as List).join(' / ')}', style: ink(13, w: FontWeight.w500, c: Tone.gray)),
             const SizedBox(height: 14),
             Btn('다시 출동', onTap: again),
             const SizedBox(height: 8),
-            Btn('처음으로', style: '', onTap: () => app.tap('home')),
+            Btn(mission ? '임무 화면으로' : '처음으로', style: '', onTap: () => app.tap('home')),
           ]),
         ),
       ]),

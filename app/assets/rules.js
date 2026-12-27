@@ -3666,7 +3666,7 @@ function umCheck(doc){
   const d = umFix(doc), L = [], add = (s, t) => L.push({ s, t }), P = d.pts[0], n = x => [...x].length;
   if (n(d.info.title) < 4) add('info', '임무 이름을 4글자 이상 적어 주세요.'); if (n(d.info.place) < 2) add('info', '장소 이름을 적어 주세요.'); if (n(d.info.dispatch) < 10) add('info', '신고 내용을 10글자 이상 적어 주세요.'); if (n(d.info.teach) < 15) add('info', '이 임무에서 배울 점을 15글자 이상 적어 주세요.');
   if (d.site.hz !== 'none' && (!d.site.q || !d.site.good || !d.site.bad)) add('site', '현장 위험을 골랐다면 상황과 두 가지 선택을 적어 주세요.');
-  if (!P.arrest.on && !P.hist.sx) add('pt', '환자가 말할 증상을 적어 주세요.'); if (!Object.keys(d.by.hist).length && !P.hist.event) add('people', '환자나 주변 사람 가운데 한 명은 어떻게 된 일인지 말해야 합니다.'); if (Object.keys(d.by.hist).length && !d.by.who) add('people', '주변 사람이 누구인지 적어 주세요.');
+  if (!P.arrest.on && !P.hist.sx) add('people', '환자가 말할 증상을 적어 주세요.'); if (!Object.keys(d.by.hist).length && !P.hist.event) add('people', '환자나 주변 사람 가운데 한 명은 어떻게 된 일인지 말해야 합니다.'); if (Object.keys(d.by.hist).length && !d.by.who) add('people', '주변 사람이 누구인지 적어 주세요.');
   if (d.hosp.length < 2) add('hosp', '병원을 두 곳 이상 넣어 주세요.'); if (!d.hosp.some(h => h.ok === 2)) add('hosp', '이 환자에게 맞는 병원이 한 곳은 있어야 합니다.'); if (d.hosp.some(h => !h.why)) add('hosp', '병원마다 맞거나 맞지 않는 이유를 적어 주세요.');
   if (d.imp.some(x => !x) || new Set(d.imp).size < 4) add('score', '인계할 때 고를 추정 진단 네 가지를 서로 다르게 적어 주세요.'); if (d.rub.length < 3) add('score', '채점 기준을 세 개 이상 넣어 주세요.'); if (d.rub.some(r => !r.why)) add('score', '채점 기준마다 이유를 적어 주세요.');
   const all = umTexts(d); if (all.some(t => UMBAD.test(t.replace(/[\s.\-_*~!0-9]/g, '')))) add('info', '욕설이나 성적인 표현이 들어 있습니다. 지워 주세요.'); UMPII.forEach(([r, w]) => { if (all.some(t => r.test(t))) add('info', `${w}가 들어 있습니다. 실제 사람의 정보는 넣을 수 없습니다.`); });
