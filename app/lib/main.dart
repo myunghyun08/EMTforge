@@ -31,7 +31,7 @@ class EmtApp extends StatelessWidget {
         title: 'EMTforge',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(fontFamily: 'Pretendard', scaffoldBackgroundColor: Tone.night, colorSchemeSeed: Tone.blue),
-        home: Game(demo: demo),
+        home: AnnotatedRegion<SystemUiOverlayStyle>(value: SystemUiOverlayStyle.light, child: Game(demo: demo)),
       );
 }
 
