@@ -8,7 +8,7 @@
 <meta name="description" content="출동부터 병원 인계까지, 선택의 결과를 직접 겪는 응급구조사 1급·2급 현장 시뮬레이션 게임입니다. 물리치료과 환자 진료와 주간 리그도 있습니다.">
 <meta name="theme-color" content="#f4f6fa">
 <!--SITE-->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-50poFI1iVq0z1EKK6mDXGYbwRlwLUs3fJx4DV4pOELM=' 'sha256-R5HC5OKhGeEap3wSb4bUFHbUSKtjlDZ3ukKve+ZiiOg=' https://cdn.jsdelivr.net/npm/@supabase/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/ https://fonts.googleapis.com; font-src https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://azjqpsuhstcdxxjesvke.supabase.co https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-50poFI1iVq0z1EKK6mDXGYbwRlwLUs3fJx4DV4pOELM=' 'sha256-wluq0w+DXJtKO3XViAj/w8sTXNDvoRTMG42X97KVU74=' https://cdn.jsdelivr.net/npm/@supabase/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/ https://fonts.googleapis.com; font-src https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://azjqpsuhstcdxxjesvke.supabase.co https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="manifest" href="emtforge.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="emtforge-192.png">
@@ -4193,7 +4193,7 @@ const failArt = k => pxHas('bg/fail_' + k) ? `<img class="pxi" src="${PXD.img['b
 /* =====================================================================
    12-2. 시작 화면 : 스튜디오 인트로, 로그인·회원가입, 첫 설정, 설정 창
    ===================================================================== */
-const START_KEY='emtforge_start', INTRO_KEY='emtforge_intro', APP_VER='3.8.1';
+const START_KEY='emtforge_start', INTRO_KEY='emtforge_intro', APP_VER='3.8.2';
 const G_LOGO='<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
 const GEAR='<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>';
 const Gate={ on:false, wait:false, msg:'', step:0, tm:0 };
@@ -6483,6 +6483,21 @@ const Pwa={ ev:null, on:false,
   async ask(){ if (this.ev) { const e=this.ev; this.ev=null; e.prompt(); try { const r=await e.userChoice; if (r&&r.outcome==='accepted') { closeSheet(); snack('<b>설치했습니다</b> 홈 화면에서 열 수 있습니다.','ok'); } } catch (x) { /* 창을 닫은 경우 */ } return; }
     const L=this.ios()?['화면 아래나 위의 공유 버튼(네모에서 화살표가 나오는 그림)을 누릅니다.','목록에서 "홈 화면에 추가"를 고릅니다.','오른쪽 위 "추가"를 누르면 홈 화면에 생깁니다.']:['브라우저 오른쪽 위 메뉴(점 세 개)를 누릅니다.','"앱 설치"나 "홈 화면에 추가"를 고릅니다.','"설치"를 누르면 홈 화면이나 바탕 화면에 생깁니다.'];
     openSheet('앱으로 설치',`<p>앱 장터를 거치지 않고 바로 설치합니다. 한 번 연 뒤에는 인터넷이 끊겨도 훈련할 수 있습니다.</p><ol class="insw">${L.map((t,i)=>`<li><b class="n">${i+1}</b><span>${t}</span></li>`).join('')}</ol><p class="mut sm">카카오톡이나 인스타그램 안에서 열었다면 메뉴에 설치가 없습니다. ${this.ios()?'Safari':'Chrome이나 삼성 인터넷'}에서 다시 열어 주세요.</p><button class="btn dark" data-x="1">확인</button>`); } };
+/* --- 새 버전 : 열어 둔 창에도 들어오게 한다. 홈 화면에서 쉬고 있을 때만 저절로 다시 열고, 훈련이나 시험 중에는 건드리지 않는다 --- */
+const Upd={ v:'', at:0, busy:false,
+  newer:(a,b)=>{ const x=a.split('.').map(Number), y=b.split('.').map(Number); for (let i=0;i<3;i++) if ((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); return false; },
+  idle:()=>!S&&!sheetOn&&tab==='cases'&&!$('home').classList.contains('hide')&&!Cloud.busy&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''),
+  async look(auto){ if (!window.EMT_ACCOUNT||!/^https?:$/.test(location.protocol)||this.busy||!this.v&&Date.now()-this.at<60000) return; this.at=Date.now(); this.busy=true;
+    try { if (!this.v) { const r=await fetch('emtforge-sw.js',{ cache:'no-store' }), m=r.ok&&/VERSION = "(\d+(?:\.\d+){1,2})"/.exec(await r.text()); if (m&&this.newer(m[1],APP_VER)) this.v=m[1]; }
+      for (let i=0;this.v&&Cloud.busy&&i<16;i++) await new Promise(y=>setTimeout(y,500));      // 기록을 맞추는 중이면 끝나기를 기다린다
+      if (this.v) { if (auto&&this.idle()&&ssGet('emt_upd')!==this.v) await this.go(); else if (this.idle()) renderHome(true); } } catch (x) { /* 인터넷이 끊긴 경우. 다음에 다시 본다 */ } this.busy=false; },
+  // 새 파일을 받아 버전을 확인한 뒤에만 다시 연다. 아직 옛 파일이 오면 그대로 둔다
+  async go(hand){ const r=await fetch(location.pathname,{ cache:'reload' }), ok=r.ok&&(await r.text()).includes(`APP_VER='${this.v}'`); if (!ok) { if (hand) snack('아직 새 파일을 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); return; } if (!hand&&!this.idle()) return; ssSet('emt_upd',this.v); await Cloud.flush(); location.reload(); },
+  card(){ return this.v?`<button class="resume" data-upd="1"><span class="go">${ic('play',30)}</span><span><b>새 버전 열기</b><span>${this.v} 버전이 나왔습니다. 기록은 그대로입니다</span></span></button>`:''; },
+  init(){ if (ssGet('emt_upd')===APP_VER) { ssSet('emt_upd',''); snack(`<b>새 버전 ${APP_VER}</b> 최신 화면으로 열었습니다.`,'ok'); } this.look(true); setInterval(()=>{ if (!document.hidden) this.look(false); },600000); } };
+const ssGet=k=>{ try { return sessionStorage.getItem(k)||''; } catch (e) { return ''; } }, ssSet=(k,v)=>{ try { sessionStorage.setItem(k,v); } catch (e) { /* 저장을 막은 브라우저 */ } };
+document.addEventListener('visibilitychange',()=>{ if (!document.hidden) Upd.look(true); });
+document.addEventListener('click',e=>{ if (e.target.closest&&e.target.closest('[data-upd]')) Upd.go(true).catch(()=>snack('인터넷 연결을 확인해 주세요.')); });
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); Pwa.ev=e; });
 window.addEventListener('appinstalled',()=>{ Pwa.ev=null; });
 window.addEventListener('offline',()=>{ if (!S) snack('<b>인터넷이 끊겼습니다</b> 훈련은 계속할 수 있고 기록은 이 기기에 저장합니다.'); });
@@ -6566,6 +6581,7 @@ function howSheet(){ const pt=dept()==='pt', L=pt?[['일할 곳 고르기','정�
 
 /* --- 업데이트 기록 --- */
 const LOG=[
+  ['3.8.2','2026년 12월 27일',['새 버전이 나오면 열어 둔 창에도 저절로 들어옴. 훈련 중에는 건드리지 않고 홈 화면에서 알려 줌','홈 화면 아래에 지금 버전을 표시함']],
   ['3.8.1','2026년 12월 27일',['환자 옆에 앉은 대원은 다음 처치도 그 자리에서 이어서 함. 가슴압박과 환기를 맡을 때만 걸어서 자리를 옮김','가슴압박 때 대원의 몸은 환자 가슴 뒤에, 팔과 손은 앞에 그려 서로 뚫고 지나가지 않음','소생실에서도 맡은 자리를 지킴']],
   ['3.8','2026년 12월 26일',['가슴압박, 환기, 처치하는 손이 온전한 모양으로 부드럽게 움직임','숨쉴 때 환자의 가슴만 움직임. 들것과 바닥, 줄은 그대로','대원과 주변 사람이 서로 겹치지 않게 자리를 정리함','산소와 모니터 줄, 수액을 장비까지 이어 그림','화면 크기와 상관없이 도트 굵기를 고르게 맞춤']],
   ['3.7','2026년 12월 26일',['주간 리그: 하루에 좋은 순서로 사건 10개까지 셈. 이름과 사진 신고, 친구 코드 새로 만들기를 더함','카카오톡이나 인스타그램 안에서 열었을 때 로그인하는 방법을 안내함','휴대전화와 컴퓨터에서 함께 켜 두어도 기록이 서로 덮어쓰지 않게 함','화면이 멈췄을 때 기록을 파일로 꺼낼 수 있게 함','남이 준 기록 파일과 링크를 더 엄격하게 검사함']],
@@ -7371,9 +7387,9 @@ function renderHome(quiet){
   $('nav').innerHTML=[['cases','home','홈'],['exam','study','학습'],['lg','trophy','리그'],['shop','shop','상점'],['me','me','내 정보']].map(([k,i,n])=>`<button data-tab="${k}" class="${tab===k?'on':''}" aria-current="${tab===k?'page':'false'}">${ic(i,25)}${n}</button>`).join('');
   const T=myTtl(), gear=`<button class="rb gear" data-cfg="1" aria-label="설정">${GEAR}</button>`, meBar=`<div class="mrow"><button class="me" data-tab="me"><span class="av ${frCls()}">${myFace()}</span><span class="tx"><b>${esc(Profile.nickname||(pt?'새 치료사':CAR().st?'신입 대원':'지망생'))}</b><span class="sm" style="font-weight:700">${T?`<i class="ttl">${T}</i>`:tcOn()?`TCCC ${tcRank().n}`:pt?r.cur.title:carRole()}</span><span class="lv" style="display:block" role="img" aria-label="경험치 ${tcOn()?tcRank().pct:r.pct}%"><u style="width:${Math.max(4,tcOn()?tcRank().pct:r.pct)}%"></u></span></span></button><span id="syncb" data-bar="1">${barChip()}</span>${gear}</div>`;
   const depBar=`<div class="dep d3" role="group" aria-label="과 고르기">${[['emt','van','응급구조과'],['pt','spine','물리치료과'],['tc','shield','TCCC']].map(([k,i,n])=>`<button data-dept="${k}" class="${(tcOn()?'tc':dept())===k?'on':''}" aria-pressed="${(tcOn()?'tc':dept())===k}">${ic(i,22)}${n}</button>`).join('')}</div>`;
-  if (tab==='cases'&&tcOn()) m.innerHTML=meBar+depBar+newsCard()+tcHome(); else if (tab==='cases'&&pt) m.innerHTML=meBar+depBar+newsCard()+ptHome(); else if (tab==='cases') {
+  if (tab==='cases'&&tcOn()) m.innerHTML=meBar+depBar+Upd.card()+newsCard()+tcHome(); else if (tab==='cases'&&pt) m.innerHTML=meBar+depBar+Upd.card()+newsCard()+ptHome(); else if (tab==='cases') {
     const run=readRun(), rc=run&&CASES.find(c=>c.id===run.id);
-    m.innerHTML=meBar+depBar+newsCard()+(rc?`<button class="resume" data-resume="1"><span class="go">${ic('play',30)}</span><span><b>이어하기</b><span>${rc.title} · ${mmss(run.t)}부터</span></span></button>`:'')+mailCard()+carHome()+(carTab==='w'?`<div class="cextra">${todayCard()}</div>${tileHome()}${clCard()}`:'')+`<p class="mut sm" style="margin-top:22px">${RECOG}</p><div class="ad-slot" data-ad="home" hidden></div>`;
+    m.innerHTML=meBar+depBar+Upd.card()+newsCard()+(rc?`<button class="resume" data-resume="1"><span class="go">${ic('play',30)}</span><span><b>이어하기</b><span>${rc.title} · ${mmss(run.t)}부터</span></span></button>`:'')+mailCard()+carHome()+(carTab==='w'?`<div class="cextra">${todayCard()}</div>${tileHome()}${clCard()}`:'')+`<p class="mut sm" style="margin-top:22px">${RECOG} 버전 ${APP_VER}</p><div class="ad-slot" data-ad="home" hidden></div>`;
   } else if (tab==='exam') renderExam(m); else if (tab==='lg') { renderLeague(m,meBar); if (!quiet&&Lg.d&&Acc.user) Lg.load(); } else if (tab==='shop') renderShop(m); else renderMe(m);
   $('home').scrollTop=0;
 }
@@ -7653,7 +7669,7 @@ document.addEventListener('pointermove',chartMove); document.addEventListener('p
 document.addEventListener('visibilitychange',()=>{ if (document.hidden) { saveRun(true); Cloud.flush(); if (S&&!S.over&&!sheetOn&&!popOn) menuSheet(); } else { Acc.retry(); if (Cloud.st==='ok'&&Cloud.be&&!S&&!Cloud.busy) Cloud.pull(Cloud.be).catch(()=>{}); } lastT=performance.now(); });
 window.addEventListener('online',()=>{ Acc.retry(); Lg.flush(); });
 window.addEventListener('pagehide',()=>saveRun(true));
-Profile=loadSaved()||fixProfile({}); boot(); pxBoot(); window.EMT_READY=true; Cloud.claude().then(x=>{ if (!x) Acc.init().then(()=>Pwa.init()); });
+Profile=loadSaved()||fixProfile({}); boot(); pxBoot(); window.EMT_READY=true; Cloud.claude().then(x=>{ if (!x) Acc.init().then(()=>{ Pwa.init(); Upd.init(); }); });
 
 </script>
 </body>
