@@ -1,0 +1,34 @@
+name: Flutter trial
+on:
+  push:
+    branches: [claude/project-thread-m1at05]
+    paths: ['app/**', '.github/workflows/flutter-trial.yml']
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone --depth 1 -b 3.50.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter" && echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter build ios --simulator --debug -t lib/demo.dart
+      - name: Open on a simulator
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in d for x in d[k] if 'iPhone' in x['name']][-1])")
+          xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" build/ios/iphonesimulator/Runner.app
+          xcrun simctl launch "$ID" "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' build/ios/iphonesimulator/Runner.app/Info.plist)"
+          sleep 45
+          xcrun simctl io "$ID" screenshot "$RUNNER_TEMP/ios.png"
+      - uses: actions/upload-artifact@v4
+        with: { name: ios-screen, path: '${{ runner.temp }}/ios.png' }
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: git clone --depth 1 -b 3.50.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter" && echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter build apk --debug
