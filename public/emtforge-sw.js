@@ -1,11 +1,13 @@
 // EMTforge 오프라인 저장. 화면 파일은 항상 인터넷에서 먼저 받고, 연결이 없거나 4초 안에 답이 없을 때만 저장해 둔 것을 쓴다.
 // 로그인 서버(Supabase)로 가는 요청은 건드리지 않는다.
-const CACHE = "emtforge-v39";
+// 열어 둔 화면이 이 숫자를 보고 새 버전이 나왔는지 안다. src 의 APP_VER 과 늘 같게 올린다
+const VERSION = "3.8.2";
+const CACHE = "emtforge-v40";
 const PAGES = ["emtforge.html", "emtforge-config.js", "emtforge.webmanifest", "emtforge-192.png", "privacy.html", "terms.html"];
 const CDN = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PAGES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PAGES.map((p) => new Request(p, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
@@ -23,7 +25,8 @@ const keep = async (key, res) => {
 };
 
 async function fresh(req, key, event) {
-  const net = fetch(req).then((r) => keep(key, r));
+  // 브라우저가 10분 동안 들고 있는 옛 파일을 쓰지 않고 바뀌었는지 꼭 물어본다
+  const net = fetch(req.url, { cache: "no-cache" }).then((r) => keep(key, r));
   event.waitUntil(net.catch(() => {}));
   const saved = await caches.match(key);
   if (!saved) return net;
