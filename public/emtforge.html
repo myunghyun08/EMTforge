@@ -8,7 +8,7 @@
 <meta name="description" content="출동부터 병원 인계까지, 선택의 결과를 직접 겪는 응급구조사 1급·2급 현장 시뮬레이션 게임입니다. 물리치료과 환자 진료와 주간 리그도 있습니다.">
 <meta name="theme-color" content="#f4f6fa">
 <!--SITE-->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-50poFI1iVq0z1EKK6mDXGYbwRlwLUs3fJx4DV4pOELM=' 'sha256-wluq0w+DXJtKO3XViAj/w8sTXNDvoRTMG42X97KVU74=' https://cdn.jsdelivr.net/npm/@supabase/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/ https://fonts.googleapis.com; font-src https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://azjqpsuhstcdxxjesvke.supabase.co https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-50poFI1iVq0z1EKK6mDXGYbwRlwLUs3fJx4DV4pOELM=' 'sha256-HJd9Cz776/sWU2bMC3cGIMFj1f/5xUuR/x6Jnw/8M9s=' https://cdn.jsdelivr.net/npm/@supabase/; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/pretendard@1.3.9/ https://fonts.googleapis.com; font-src https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://azjqpsuhstcdxxjesvke.supabase.co https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="manifest" href="emtforge.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="emtforge-192.png">
@@ -556,6 +556,10 @@ html.tc{--pri:#566b2c;--pri2:#3c4c1c;--soft:#edf2df}
 @media(orientation:landscape) and (max-height:480px){.p-tc .tcg button{min-height:40px;font-size:13.5px}.p-tc .tcg.a{grid-template-columns:repeat(3,1fr)}.p-tc .tcg.a small,.p-tc .tct small,.p-tc .tcl{display:none}.p-tc .tct button{min-height:40px}.p-tc .tcs{min-height:44px;font-size:14px;padding:4px 14px}.p-tc .tcs p+p{margin-top:1px}.p-tc .tcp{padding-bottom:6px}.p-tc .tcg.f .ic{width:16px;height:16px}}
 
 .lr .rm.fl{color:#a3acbd}
+
+.cpt button{display:block;width:100%;min-height:44px;padding:0;font:inherit;color:var(--pri2);text-decoration:underline;text-underline-offset:3px}.cpt .on+.dn:before{background:var(--ok)}.cgo+.cgo{margin-top:12px}
+.cwo{display:grid;gap:10px;margin-bottom:12px}.cwo button{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:10px;border-radius:20px;background:#f3f4f7}.cwo b{display:block;font-size:18px}.cwo em,.cwo small{display:block;font-style:normal;font-size:14px;font-weight:600;color:var(--mut)}.cwo .on{box-shadow:inset 0 0 0 2px var(--pri)}.cwo .on small{color:var(--pri2)}
+.hero .cmv{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:-8px 0 -4px}.hero .cmv .lk{margin:0;padding:0 2px;width:auto}
 </style>
 </head>
 <body>
@@ -792,6 +796,7 @@ function physio(p, dt, init){
   const eff = Math.max(.15, vent * Math.pow(Math.max(.2, v.rr/b.rr), .55));
   mv('etco2', clamp(38/eff, 16, 92) * (v.sbp < 75 ? .68 : 1), c.fb > .9 ? 110 : 25);
   let con = 1 - Math.max(0,(72 - v.sbp)/45) - Math.max(0,(80 - v.spo2)/34) - c.icp*.75 - c.con - Math.max(0,(v.etco2 - 62)/60);
+  if (p.def.arterial) con -= Math.max(0, loss - .3)*2.4;                              // 뿜는 동맥 출혈 : 피의 30%를 넘게 잃으면 혈압이 바닥나기 전부터 멍해진다
   if (c.glu < 60) con -= (60 - c.glu)/36*.72; if (cf) con -= cf.con;
   if (c.seiz) con = 0;
   mv('gcs', 3 + 12*clamp(con, 0, 1), init ? 5 : 22);
@@ -1151,7 +1156,7 @@ function abcde(p){
   if (p.c.bleedExt > 25) { C[0] += ' · 출혈 계속'; C[1] = 0; }
   const l = avpu(p), D = [{ A:'명료', V:'부르면 반응', P:'통증에만 반응', U:'반응 없음' }[l] + (p.c.seiz ? ' · 경련 중' : ''), p.c.seiz ? 0 : { A:2, V:1, P:0, U:0 }[l]];
   const T = v.temp, E = T > 39.5 ? ['몸이 매우 뜨거움',0] : T > 37.8 ? ['몸이 뜨거움',1] : T < 35.5 ? ['몸이 차가움',1] : ['체온 유지됨',2];
-  return { A, B, C, D, E };
+  const x = { A, B, C, D, E }; return tacNow() ? marchOf(p, x) : x;
 }
 function keepHist(p, key){
   const m = p.m[key]; if (!m) return; const v = key === 'gcs' ? m.g : +m.v; if (!Number.isFinite(v)) return;
@@ -1168,7 +1173,7 @@ function compareNow(p){                         // 마지막 재평가와 그 �
     if (now[k] === undefined) return; let a, at; if (prev && prev[k] !== undefined) { a = prev[k]; at = prev.t; } else { const o = (H[k]||[]).filter(h => h.t < now.t - 3); if (o.length) { a = o[0].v; at = o[0].t; } }
     rows.push({ k, n, u, a, at, b:now[k], d:a === undefined ? null : better(p, k, a, now[k]) });
   });
-  const ab = ['A','B','C','D','E'].map(k => ({ k, b:now.x[k], a:prev ? prev.x[k] : null, d:prev ? Math.sign(now.x[k][1] - prev.x[k][1]) : null }));
+  const ab = Object.keys(now.x).map(k => ({ k, b:now.x[k], a:prev && prev.x[k] || null, d:prev && prev.x[k] ? Math.sign(now.x[k][1] - prev.x[k][1]) : null }));
   const t0 = prev ? prev.t : 0, tx = [...new Set(S.acts.filter(a => a.p === p.i && a.ok && a.t > t0 && a.t <= now.t && isTx(a.id)).map(a => ACT[a.id].nm))];
   const up = rows.concat(ab).filter(r => r.d === 1).length, dn = rows.concat(ab).filter(r => r.d === -1).length;
   return { t:now.t, t0:prev ? prev.t : null, rows, ab, tx, up, dn };
@@ -2213,7 +2218,7 @@ const GUIDE = {
   /* 1차 평가 */
   avpu:['환자를 처음 만났을 때',['어깨를 두드리며 크게 부릅니다','대답이 없으면 통증 자극에 반응하는지 봅니다'],'반응이 없으면 바로 호흡과 맥박을 봅니다','의식이 낮을수록 혀가 처져 기도가 막히기 쉽습니다.'],
   pulsebr:['불러도 반응이 없을 때',['목 옆 맥박에 손가락을 댑니다','같은 10초 안에 가슴이 오르내리는지 봅니다'],'둘 다 없으면 바로 가슴압박입니다','심정지를 빨리 알아챌수록 압박이 빨라집니다.'],
-  bleed:['다친 환자라면 기도보다 먼저',['머리부터 발끝까지 피와 젖은 옷을 찾습니다','등과 엉덩이 밑도 손으로 훑습니다'],'피가 뿜거나 고이면 바로 누릅니다','큰 출혈은 몇 분 안에 쇼크를 만듭니다.'],
+  bleed:['다친 환자라면 기도보다 먼저',['머리부터 발끝까지 피와 젖은 옷을 찾습니다','등과 엉덩이 밑도 손으로 훑습니다'],'피가 뿜거나 고이면 바로 누릅니다','뿜는 피는 3분을 넘기면 쇼크를 만듭니다.'],
   cspine:['떨어지거나 부딪혀 목이 다쳤을 수 있을 때',['두 손으로 머리를 잡아 가운데로 둡니다','환자에게 고개를 움직이지 말라고 말합니다'],'고정이 끝날 때까지 손을 떼지 않습니다','목이 흔들려 신경이 더 다치는 일을 줄입니다.'],
   airway:['의식을 확인한 다음',['말을 시켜 보고 그렁거림을 듣습니다','입을 열어 피, 구토물, 이물을 봅니다'],'막혀 있으면 먼저 열고 다음으로 갑니다','기도가 막혀 있으면 산소를 줘도 폐로 가지 않습니다.'],
   breath:['기도를 본 바로 다음',['횟수와 깊이를 봅니다','가슴 양쪽이 같이 오르는지, 목 근육을 쓰는지 봅니다'],'느리고 얕으면 산소보다 환기를 먼저 생각합니다','숨이 충분한지 알아야 산소와 환기 중 하나를 고릅니다.'],
@@ -2228,7 +2233,7 @@ const GUIDE = {
   etco2:['환기를 돕거나 가슴압박 중일 때',['마스크나 튜브에 연결합니다','파형이 네모나게 나오는지 봅니다'],'갑자기 0이면 튜브와 맥박을 봅니다','환기가 되고 있는지, 압박이 잘 되는지 보여 줍니다.'],
   temp:['몸이 뜨겁거나 차가울 때',['귀에 넣고 잽니다','땀과 피부 온도도 같이 봅니다'],'식히거나 데운 뒤 다시 잽니다','열 때문인지 추위 때문인지 구분합니다.'],
   bst:['의식이 흐리거나 경련, 마비가 있을 때',['손끝을 닦고 말린 뒤 찌릅니다','첫 방울은 닦고 두 번째 방울로 잽니다'],'낮으면 당을 줄 방법을 고릅니다','저혈당은 뇌졸중처럼 보일 수 있습니다.'],
-  reass:['처치한 뒤, 상태가 바뀔 때, 이송 중',['ABCDE를 처음부터 다시 봅니다','활력징후를 이전 값과 비교합니다'],'좋아지지 않으면 처치를 바꿉니다','처치가 들었는지는 다시 봐야 알 수 있습니다.'],
+  reass:['처치한 뒤, 상태가 바뀔 때, 이송 중',['1차 평가를 처음부터 다시 봅니다','활력징후를 이전 값과 비교합니다'],'좋아지지 않으면 처치를 바꿉니다','처치가 들었는지는 다시 봐야 알 수 있습니다.'],
   /* 2차 평가 */
   talk:['환자가 말할 수 있을 때',['가장 불편한 것부터 묻습니다','알레르기, 약, 앓던 병, 마지막 식사를 묻습니다'],'약을 주기 전에 알레르기를 꼭 확인합니다','묻지 않은 정보는 끝까지 드러나지 않습니다.'],
   exam:['급한 처치를 마친 뒤',['아픈 곳과 반대쪽을 비교합니다','누르기 전에 먼저 보고, 말하고 만집니다'],'찾은 손상을 처치 순서에 넣습니다','환자가 말하지 않은 손상을 찾습니다.'],
@@ -2259,7 +2264,7 @@ const GUIDE = {
   aed:['심정지를 확인하면 바로',['가슴을 닦고 패드 두 장을 붙입니다','붙이는 동안에도 압박을 이어 갑니다'],'바로 리듬을 분석합니다','충격이 필요한 리듬은 빠를수록 잘 돌아옵니다.'],
   analyze:['패드를 붙인 뒤, 그리고 2분마다',['모두 떨어졌는지 말하며 확인합니다','충격 뒤 바로 압박합니다'],'바로 압박을 다시 시작합니다','심장의 떨림을 멈춰 제 박자를 찾을 기회를 줍니다.'],
   press:['피가 나면 가장 먼저',['거즈를 대고 손바닥으로 세게 누릅니다','들춰 보지 않고 계속 누릅니다'],'거즈가 계속 젖는지 봅니다','새는 피를 바로 줄입니다.'],
-  tq:['팔다리 피가 눌러도 멈추지 않을 때',['상처보다 5~7 cm 위에 감습니다','피가 멈출 때까지 조입니다','감은 시각을 적습니다'],'먼 쪽 맥박과 재출혈을 봅니다','아프지만 목숨을 앗는 출혈을 멈춥니다.'],
+  tq:['팔다리 피가 눌러도 멈추지 않을 때',['1분 안에, 상처보다 5~7 cm 위에 감습니다','피가 멈출 때까지 조입니다','감은 시각을 적습니다'],'먼 쪽 맥박과 재출혈을 봅니다','아프지만 목숨을 앗는 출혈을 멈춥니다.'],
   tq2:['첫 지혈대를 조여도 피가 날 때',['첫 지혈대 바로 옆에 나란히 감습니다'],'피가 멈췄는지 다시 봅니다','누르는 폭이 넓어져 굵은 혈관을 막습니다.'],
   pack:['사타구니, 겨드랑이처럼 지혈대를 못 감는 곳',['거즈를 피 나는 깊은 곳까지 채웁니다','3분 이상 세게 누릅니다'],'옮긴 뒤 다시 확인합니다','깊은 곳의 혈관을 안에서 눌러 막습니다.'],
   tqcheck:['환자를 옮길 때마다',['피가 다시 나는지 봅니다','감은 시각이 보이게 적습니다'],'느슨하면 다시 조입니다','옮기는 동안 지혈대가 풀리는 일이 잦습니다.'],
@@ -2434,11 +2439,28 @@ function unitHints(p, add){
 }
 
 /* =====================================================================
+   2d. 전술 사건(TCCC)의 행동 차례 : MARCH
+   전술 사건에서는 1차 평가와 처치 갈래를 M A R C H 로 다시 묶고 이름도 그에 맞춘다. 행동의 내용과 채점 번호는 그대로다
+   근거 : TCCC Guidelines, CoTCCC, 2026-05-01 (전술 현장 처치)
+   ===================================================================== */
+const tacNow = () => typeof S !== 'undefined' && !!S && !!S.sc.tac;
+const TACCAT = [['scene','현장','scene'],['m','M 대량출혈','circ'],['a','A 기도','airway'],['r','R 호흡','vitals'],['c','C 순환','primary'],['h','H 체온·머리','trauma'],['exam','2차 평가','exam'],['meds','약물','meds'],['move','후송','move']];
+const TACOF = {}; Object.entries({ scene:'avpu', m:'bleed tq tq2 tqcheck press pack expose', a:'airway jaw htcl suction backblow sweep opa npa sga ett pos', r:'breath seal burp needle lung spo2 etco2 o2 bvm bvm_stop vent', c:'circ pulsebr nibp ecg ecg12 iv blood fluid txa binder legs_garment cpr cpr_stop aed analyze', h:'warm temp disab cool cspine collar board safe_sz', exam:'reass bst splint dress amput' }).forEach(([k, l]) => l.split(' ').forEach(i => { TACOF[i] = k; }));
+const catList = () => tacNow() ? TACCAT : CATS, catOf = a => tacNow() ? TACOF[a.id] || a.cat : a.cat, catBase = k => { const c = tacNow() && TACCAT.find(x => x[0] === k); return c ? c[2] : k; };
+const TACORD = Object.keys(TACOF), tacSort = (a, b) => (TACORD.indexOf(a.id) + 99)%99 - (TACORD.indexOf(b.id) + 99)%99;
+Object.entries({ bleed:'대량출혈 확인 (M)', expose:'숨은 상처 찾기 (M)', airway:'기도 확인 (A)', breath:'호흡 확인 (R)', circ:'순환 확인 (C)', disab:'머리 손상 확인 (H)', warm:'저체온 막기 (H)' }).forEach(([id, n]) => { const o = ACT[id].nm; Object.defineProperty(ACT[id], 'nm', { get:() => tacNow() ? n : o, enumerable:true, configurable:true }); });
+// 전체 재평가도 같은 차례로 읽는다. x 는 abcde() 가 돌려준 값
+const ABNM = { A:'기도', B:'호흡', C:'순환', D:'의식', E:'체온', M:'대량출혈', R:'호흡', H:'체온·머리' };
+function marchOf(p, x){ const b = p.c.bleedExt, C = x.C[0].replace(' · 출혈 계속', ''), v = p.v.sbp; return { M:b > 25 ? ['피가 계속 남',0] : b > 5 ? ['조금씩 배어 나옴',1] : ['멎어 있음',2], A:x.A, R:x.B, C:[C, v < 70 ? 0 : /약함|뜨거움/.test(C) ? 1 : 2], H:[`${x.E[0]} · ${x.D[0]}`, Math.min(x.D[1], x.E[1])] }; }
+
+/* =====================================================================
    10. 시나리오 데이터 (모든 인물·병원·사건은 가상)
    rub: 채점 항목 [영역, 배점, 항목, 이유, 판정함수]
    ===================================================================== */
 const at=(p,id)=>p.done[id]===undefined?Infinity:p.done[id];
 const by=(p,id,s)=>at(p,id)<=s;
+// 지혈대까지 걸린 시간. 현장 안전을 확인하고 환자에게 다가간 때부터 잰다
+const tqIn=(p,s)=>at(p,'tqFirst')-(S.flags.scene||0)<=s;
 const before=(p,a,b)=>at(p,a)<at(p,b);
 const QS=[ ['sx','증상 (S)','지금 어디가 가장 불편하세요?'],['event','경위 (E)','어떻게 하다가 이렇게 되셨어요?'],['onset','시작 (O)','언제부터 그러셨어요?'],['provoke','악화·완화 (P)','어떻게 하면 더 심해지거나 나아져요?'],['quality','양상 (Q)','어떤 느낌으로 아프세요?'],['radiate','방사 (R)','다른 곳으로 뻗치나요?'],['severity','강도 (S)','가장 심한 통증이 10이면 지금은 몇 점이에요?'],['allergy','알레르기 (A)','약이나 음식 알레르기가 있으세요?'],['meds','복용약 (M)','평소 드시는 약이 있나요? 최근에 새로 드신 약은요?'],['pmh','과거력 (P)','앓고 있는 병이나 수술받은 적이 있나요?'],['last','마지막 식사 (L)','마지막으로 드신 게 언제예요?'] ];
 const Q_PDE=['pde5','발기부전 치료제','질산염 투여 전에 꼭 여쭙는 질문입니다. 비아그라 같은 약을 최근 이틀 안에 드셨어요?'];
@@ -2584,7 +2606,7 @@ const CASES=[
   hz:{ rush:{ fail:1, kind:'car', title:'차에 치였습니다', text:'비 오는 밤 교차로에서 차로를 막지 않고 뛰어들었습니다. 미끄러진 승용차가 구급대를 덮쳤습니다.', why:'도로 사고 현장의 가장 흔한 추가 위험은 뒤따르는 차량입니다. 구급차로 차로를 막고 경찰 통제를 확인합니다.' } },
   scene:{ q:'비 오는 밤 교차로, 뒤로 차량이 계속 지나갑니다. 휘발유 냄새가 납니다.', o:[['구급차로 차로를 막고 경찰 통제와 소방 확인을 요청한다',1],['비상등만 켜고 접근한다',0,'2차 사고와 화재 위험이 남아 있습니다.']] }, sceneText:'구급차로 차로를 차단했고 경찰이 통제 중입니다. 연료 누출은 소방이 확인했습니다.',
   mechText:'오토바이 앞부분이 완전히 찌그러졌고 환자는 8 m 떨어져 있습니다. 헬멧은 착용했습니다. 절단된 발이 3 m 옆에 있습니다.', clue:[{ k:'event', t:'승용차와 충돌 후 약 8 m 튕겨 나감, 헬멧 착용' }],
-  patients:[{ name:'강○○', age:34, sex:'M', wt:75, look:{ hair:'#1e1b1a', skin:'#e3b28f', shirt:'#2f3b46', blood:true, hs:'spike', top:'jacket' }, base:{ hr:80, sbp:124, rr:16 }, c:{ bleedExt:230, lost:900, pain:8, anx:2 }, arterial:true, limbBleed:true, amp:true, wound:true, needCsp:true, cool:true, bleedVisible:'legL',
+  patients:[{ name:'강○○', age:34, sex:'M', wt:75, look:{ hair:'#1e1b1a', skin:'#e3b28f', shirt:'#2f3b46', blood:true, hs:'spike', top:'jacket' }, base:{ hr:80, sbp:124, rr:16 }, c:{ bleedExt:260, lost:900, pain:8, anx:2 }, arterial:true, limbBleed:true, amp:true, wound:true, needCsp:true, cool:true, bleedVisible:'legL',
     re:{ bleed:{ A:'으아악! 다리! 피가… 피가 안 멈춰요!' } },
     bleedText:'왼쪽 발목 위에서 선홍색 피가 뿜어져 나오고 바닥에 큰 피 웅덩이가 있습니다. 발목 아래가 절단되었습니다.',
     hello:{ A:'으아악! 다리! 내 다리 어떻게 됐어요!', C:'추워… 다리가… 엄마…', P:'*신음만 한다.' },
@@ -2594,7 +2616,8 @@ const CASES=[
   hosp:[{ n:'한빛권역외상센터', eta:14, tags:['외상팀 24시간','미세접합수술','대량수혈'], ok:2, why:'절단과 출혈성 쇼크는 외상팀과 접합 역량이 필요합니다.' },{ n:'중앙병원', eta:5, tags:['지역응급의료기관','외상수술 불가'], ok:0, why:'접합·외상수술이 불가능해 재이송이 필요합니다.' },{ n:'손사랑정형외과병원', eta:9, tags:['수부접합','중환자실 없음'], ok:0, why:'접합은 가능해도 출혈성 쇼크 관리가 어렵습니다.' }],
   imp:['하지 절단에 의한 출혈성 쇼크','신경성 쇼크','긴장성 기흉','단순 발목 골절'], impOk:0,
   rub:[ ['평가',10,'1분 안에 대량출혈 확인','뿜는 동맥 출혈은 기도보다 먼저입니다.',p=>by(p,'bleed',60)||by(p,'tq',90)],
-    ['처치',18,'2분 30초 안에 지혈대 적용','절단부 동맥 출혈은 몇 분 안에 사망에 이를 수 있습니다.',p=>by(p,'tqFirst',150)],
+    ['처치',12,'다가간 뒤 1분 안에 지혈대 적용','뿜는 동맥 출혈은 3분을 넘기면 쇼크가 옵니다. 1분 안에 막습니다.',p=>tqIn(p,60)],
+    ['처치',6,'쇼크가 오기 전, 3분 안에 지혈대 적용','늦더라도 쇼크 전에 막으면 살 가능성이 큽니다.',p=>tqIn(p,180)],
     ['처치',8,'척추 움직임 제한','고에너지 기전과 목 압통이 있습니다.',p=>!!p.dev.collar],
     ['처치',8,'보온','저체온은 응고장애와 출혈을 악화시킵니다.',p=>!!p.dev.blanket],
     ['처치',6,'절단부 올바른 보존','접합 가능성을 지킵니다. 단 환자 처치가 먼저입니다.',p=>!!p.dev.amp&&p.dev.amp>at(p,'tqFirst')],
@@ -2746,7 +2769,7 @@ const CASES=[
   hz:{ rush:{ fail:1, kind:'gun', title:'사격에 노출됐습니다', text:'엄호 없이 개활지로 뛰어나가다 총에 맞았습니다. 부상자가 두 명으로 늘었습니다.', why:'교전 중 처치의 첫 원칙은 추가 피해를 막는 것입니다. 엄폐하고, 부상자에게 스스로 움직이거나 지혈대를 감으라고 지시합니다.' } },
   scene:{ q:'부상자는 개활지에 누워 손을 움직이고 있습니다. 총성이 이어집니다.', o:[['엄호를 요청하고 "지혈대 감고 엄폐물 뒤로 와!"라고 외친 뒤 함께 끌어온다',1],['바로 달려가 그 자리에서 처치한다',0,'사격이 계속되는 곳에서는 처치보다 엄폐가 먼저입니다. 당신이 쓰러지면 아무도 도울 수 없습니다.'],['그 자리에서 기도부터 연다',0,'교전 중 처치에서 기도 관리는 전술 현장 처치 단계로 미룹니다. 막을 수 있는 죽음은 팔다리 대량출혈입니다.']] }, sceneText:'엄호 아래 콘크리트 벽 뒤로 옮겼습니다. 이제 전술 현장 처치 단계입니다. MARCH 순서로 보세요.',
   mechText:'방탄복 옆구리 틈과 왼쪽 허벅지에 총상이 있습니다. 바닥이 차갑고 젖어 있습니다.', clue:[{ k:'event', t:'소총탄에 왼쪽 허벅지와 오른쪽 옆가슴 총상' }],
-  patients:[{ name:'도○○', age:22, sex:'M', wt:74, look:{ hair:'#17181a', skin:'#dcae8c', shirt:'#59624a', blood:true, helmet:true, hs:'crew', top:'mil' }, base:{ hr:78, sbp:126, rr:16 }, c:{ bleedExt:210, otx:.38, lost:620, pain:8, anx:2, temp:36.1 }, arterial:true, limbBleed:true, tq2:true, thigh:true, wound:true, cool:true, bestPos:'supine',
+  patients:[{ name:'도○○', age:22, sex:'M', wt:74, look:{ hair:'#17181a', skin:'#dcae8c', shirt:'#59624a', blood:true, helmet:true, hs:'crew', top:'mil' }, base:{ hr:78, sbp:126, rr:16 }, c:{ bleedExt:450, otx:.38, lost:620, pain:8, anx:2, temp:36.1 }, arterial:true, limbBleed:true, tq2:true, thigh:true, wound:true, cool:true, bestPos:'supine',
     re:{ bleed:{ A:'다리! 다리에 맞았습니다!' } }, bleedText:'왼쪽 허벅지에서 선홍색 피가 뿜어져 나와 바지가 흠뻑 젖었습니다.',
     hello:{ A:'의무병! 다리… 다리가 안 움직입니다!', C:'추워… 여기가… 어디…', P:'*신음 소리만 난다.' }, exposeFind:{ t:'방탄복을 풀자 오른쪽 옆가슴에 동전만 한 구멍이 보입니다. 숨 쉴 때 피거품이 납니다. 등에는 출구가 없습니다.', f:['chestwound','sucking'] },
     exam:{ legL:{ t:'왼쪽 허벅지 바깥쪽 총상, 뒤쪽에 큰 출구가 있습니다.', f:'bleed', re:'아악! 살살 좀…!' }, chest:{ t:'오른쪽 옆가슴 상처에서 공기 새는 소리가 납니다.', f:['chestwound','sucking'], re:'윽! 거기도… 맞은 줄 몰랐습니다…' }, neck:p=>p.c.tptx>.4?{ t:'목정맥이 튀어나오고 기관이 왼쪽으로 밀린 듯합니다.', f:'tptx' }:'목정맥 팽대는 없습니다.', head:'방탄모 아래 상처는 없습니다.', abd:'부드럽습니다.', back:'등에는 상처가 없습니다.' }, back:'등에는 상처가 없습니다.', cms:p=>p.dev.tq?'왼발 맥박이 없습니다(지혈대로 의도한 상태). 나머지는 정상입니다.':'왼발 맥박이 약합니다.',
@@ -2756,7 +2779,8 @@ const CASES=[
   hosp:[{ n:'가온외상수술센터', eta:18, tags:['외상팀 24시간','혈관·흉부외과','수혈 가능'], ok:2, why:'동맥 손상과 흉부 관통상 모두 수술이 필요합니다.' },{ n:'전방 의무대', eta:7, tags:['응급처치','수술 불가','혈액 보관 소량'], ok:1, why:'가깝지만 결정적 수술은 할 수 없습니다. 기도나 지혈이 무너질 때 거쳐 갑니다.' },{ n:'새봄의원', eta:5, tags:['외래 진료','야간 당직'], ok:0, why:'총상 치료와 수혈이 불가능합니다.' }],
   imp:['허벅지 동맥 출혈과 개방성 기흉','단순 연부조직 손상','심장 문제에 의한 쇼크','두부외상'], impOk:0,
   rub:[ ['안전',14,'엄폐 뒤 처치 시작','교전 중에는 처치보다 추가 피해 방지가 먼저입니다.',(p,S)=>!S.flags.sceneSkip],
-    ['처치',18,'접촉 뒤 빠르게 지혈대 적용(M)','TCCC에서 가장 먼저 막는 죽음은 팔다리 대량출혈입니다.',p=>by(p,'tqFirst',120)],
+    ['처치',12,'다가간 뒤 1분 안에 지혈대 적용(M)','허벅지 동맥이 끊어지면 3분 만에 쇼크가 오고 곧 심장이 멈춥니다.',p=>tqIn(p,60)],
+    ['처치',6,'쇼크가 오기 전, 3분 안에 지혈대 적용(M)','TCCC에서 가장 먼저 막는 죽음은 팔다리 대량출혈입니다.',p=>tqIn(p,180)],
     ['처치',12,'부족한 지혈을 두 번째 지혈대로 해결','허벅지는 근육이 두꺼워 하나로 부족할 수 있습니다.',p=>at(p,'tq2')<Infinity],
     ['평가',8,'옷과 장비를 벗겨 숨은 상처 확인','방탄복 틈의 상처는 겉에서 보이지 않습니다.',p=>at(p,'expose')<Infinity||!!p.find.chestwound],
     ['처치',12,'흉부 밀봉 드레싱(R)','배출구가 있는 제품을 우선합니다.',p=>!!p.done.seal],
@@ -3035,7 +3059,7 @@ CASES.push(
   hz:{ rush:{ fail:1, kind:'hit', title:'대원의 소매가 감겼습니다', text:'멈춘 줄 알았던 기계가 다시 돌면서 대원의 소매가 그물에 말려 들어갔습니다. 선장이 급히 전원을 내렸습니다.', why:'기계 사고에서는 멈춤 단추만 믿지 않습니다. 전원을 내리고 다시 켜지지 않게 한 사람이 지킵니다.' }, wrong:{ fail:1, kind:'hit', title:'그물줄이 되감겼습니다', text:'팽팽하던 그물줄이 갑자기 풀리며 대원의 가슴을 쳤습니다. 대원도 환자가 되었습니다.', why:'줄이 팽팽하면 기계가 꺼져도 힘이 남아 있습니다. 전원을 내리고 줄을 늦춘 뒤 다가갑니다.' } },
   scene:{ q:'기계가 멈췄다 돌았다를 되풀이하고 그물줄이 팽팽합니다. 환자는 기계에서 두 걸음 떨어져 누워 있습니다.', o:[['선장에게 엔진과 기계 전원을 내리게 하고 한 사람이 지키게 한다',1],['기계가 멈춘 틈에 얼른 환자에게 뛰어간다',0,'그물줄이 팽팽하면 언제든 되감길 수 있습니다.']] }, sceneText:'엔진과 기계 전원을 모두 내렸고 선원 한 명이 전원 앞을 지키고 있습니다. 미끄러운 피에는 모래를 뿌렸습니다.',
   mechText:S=>`그물 감는 기계에 찢어진 장갑이 감겨 있습니다. ${S.pts[0].dev.amp?'떨어진 손은 젖은 수건에 싸여 봉지에 들어 있습니다.':'떨어진 손은 생선 상자 얼음 위에 그대로 놓여 있습니다.'} 가장 가까운 항구까지 배로 30분이 넘게 걸립니다.`, clue:[{ k:'event', t:'그물 감는 기계에 오른팔이 말려 들어감' }],
-  patients:[{ name:'채○○', age:48, sex:'M', wt:73, look:{ hair:'#2a2624', skin:'#cf9a72', shirt:'#9aa3ad', blood:true, hs:'crew', top:'vest' }, base:{ hr:82, sbp:130, rr:16 }, c:{ bleedExt:200, lost:760, pain:9, anx:2 }, arterial:true, limbBleed:true, amp:true, wound:true, cool:true, bleedVisible:'armR', bestPos:'supine',
+  patients:[{ name:'채○○', age:48, sex:'M', wt:73, look:{ hair:'#2a2624', skin:'#cf9a72', shirt:'#9aa3ad', blood:true, hs:'crew', top:'vest' }, base:{ hr:82, sbp:130, rr:16 }, c:{ bleedExt:330, lost:760, pain:9, anx:2 }, arterial:true, limbBleed:true, amp:true, wound:true, cool:true, bleedVisible:'armR', bestPos:'supine',
     re:{ bleed:{ A:'으아악! 팔! 내 손이 없어요!' }, amput:{ A:'제 손… 다시 붙일 수 있는 거죠? 네?', C:'내 손… 내 손…' } },
     bleedText:'오른쪽 아래팔에서 선홍색 피가 뿜어져 나와 방수복을 타고 흐릅니다. 손목 위가 절단되었습니다.', pool:{ A:['아악… 너무 아파요…','추워요… 자꾸 어지러워요…'], C:['추워… 배… 배가 흔들려…'], P:['*신음만 한다.'] },
     hello:{ A:'으아악! 내 손! 내 손 어떻게 됐어요!', C:'추워… 손이… 어디 갔어…', P:'*신음만 한다.' },
@@ -3047,7 +3071,8 @@ CASES.push(
   imp:['아래팔 절단에 의한 출혈성 쇼크','신경성 쇼크','긴장성 기흉','단순 손가락 골절'], impOk:0,
   rub:[ ['안전',10,'전원을 내리고 다가감','되감기는 기계는 구하러 간 사람도 다치게 합니다.',(p,S)=>!S.flags.sceneSkip],
     ['평가',8,'1분 30초 안에 대량출혈 확인','뿜는 피는 숨길보다 먼저입니다.',p=>by(p,'bleed',90)||by(p,'tq',110)],
-    ['처치',18,'2분 30초 안에 지혈대 적용','잘린 팔의 동맥 출혈은 몇 분 안에 생명을 빼앗습니다.',p=>by(p,'tqFirst',150)],
+    ['처치',12,'다가간 뒤 1분 안에 지혈대 적용','잘린 팔에서 뿜는 피는 3분을 넘기면 쇼크를 만듭니다. 1분 안에 막습니다.',p=>tqIn(p,60)],
+    ['처치',6,'쇼크가 오기 전, 3분 안에 지혈대 적용','늦더라도 쇼크 전에 막으면 살 가능성이 큽니다.',p=>tqIn(p,180)],
     ['처치',8,'잘린 손을 바르게 보존','얼음에 바로 닿으면 살이 얼어 붙일 수 없습니다. 젖은 거즈로 싸고 봉투에 넣어 얼음물 위에 둡니다.',p=>!!p.dev.amp&&(p.dev.amp<1||p.dev.amp>at(p,'tqFirst'))],
     ['처치',8,'보온','젖은 옷과 바닷바람은 피가 굳는 것을 막습니다.',p=>!!p.dev.blanket],
     ['평가',8,'먼 길 동안 지혈 상태 다시 확인','진동과 파도에 지혈대가 풀릴 수 있습니다.',p=>S.acts.filter(a=>a.ok&&S.depT&&a.t>S.depT&&['reass','tqcheck','bleed','nibp'].includes(a.id)).length>=2],
@@ -4193,7 +4218,7 @@ const failArt = k => pxHas('bg/fail_' + k) ? `<img class="pxi" src="${PXD.img['b
 /* =====================================================================
    12-2. 시작 화면 : 스튜디오 인트로, 로그인·회원가입, 첫 설정, 설정 창
    ===================================================================== */
-const START_KEY='emtforge_start', INTRO_KEY='emtforge_intro', APP_VER='3.8.2';
+const START_KEY='emtforge_start', INTRO_KEY='emtforge_intro', APP_VER='3.8.5';
 const G_LOGO='<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
 const GEAR='<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>';
 const Gate={ on:false, wait:false, msg:'', step:0, tm:0 };
@@ -4999,16 +5024,16 @@ WORK.forEach(w => { w.ids = (w.ids||[]).map(n => 'EF-' + String(n).padStart(2,'0
 const LICQ = { 2:{ n:10, pass:6, t:'2급 응급구조사 시험' }, 1:{ n:10, pass:6, t:'1급 응급구조사 시험', ex:1600 } };
 
 /* --- 저장 값 --- */
-const CAR0 = () => ({ st:0, tut:0, lic:0, ex:0, g:2, p:{}, old:{}, qn:{}, tips:{}, mig:0 });
+const CAR0 = () => ({ st:0, wk:0, tut:0, lic:0, ex:0, g:2, p:{}, old:{}, qn:{}, tips:{}, mig:0 });
 const isCase = id => CASES.some(c => c.id === id);
 function fixCar(x){
   const o = x && typeof x === 'object' && !Array.isArray(x) ? x : {}, r = CAR0(), N = (v,a,b) => Number.isFinite(+v) ? clamp(Math.round(+v),a,b) : a, M = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-  r.tut = o.tut ? 1 : 0; r.lic = [1,2].includes(+o.lic) ? +o.lic : 0; r.st = N(o.st,0,WORK.length-1); if (!r.lic) r.st = 0; if (r.lic === 2) r.st = Math.min(r.st,2); r.ex = N(o.ex,0,999999); r.g = +o.g === 1 && r.lic === 1 ? 1 : 2; r.mig = o.mig ? 1 : 0;
+  r.tut = o.tut ? 1 : 0; r.lic = [1,2].includes(+o.lic) ? +o.lic : 0; r.st = N(o.st,0,WORK.length-1); if (!r.lic) r.st = 0; if (r.lic === 2) r.st = Math.min(r.st,2); r.wk = N(o.wk,0,WORK.length-1); if (r.wk >= r.st) r.wk = 0; r.ex = N(o.ex,0,999999); r.g = +o.g === 1 && r.lic === 1 ? 1 : 2; r.mig = o.mig ? 1 : 0;
   Object.entries(M(o.p)).forEach(([id,q]) => { if (!isCase(id)) return; const z = {}; Object.keys(CMUL).forEach(d => { const v = N(M(q)[d],0,100); if (v >= CPASS) z[d] = v; }); if (Object.keys(z).length) r.p[id] = z; });
   Object.keys(M(o.old)).forEach(id => { if (isCase(id)) r.old[id] = 1; }); [1,2].forEach(k => { const v = N(M(o.qn)[k],0,999); if (v) r.qn[k] = v; }); Object.keys(M(o.tips)).slice(0,30).forEach(k => { if (/^[a-z0-9]{1,8}$/.test(k)) r.tips[k] = 1; }); return r;
 }
 function mergeCar(a, b){                          // 두 기기의 경력. 더 나아간 쪽을 남긴다
-  const x = fixCar(a), y = fixCar(b), r = CAR0(); r.st = Math.max(x.st,y.st); r.tut = x.tut|y.tut; r.lic = x.lic && y.lic ? Math.min(x.lic,y.lic) : x.lic||y.lic; r.ex = Math.max(x.ex,y.ex); r.g = y.g; r.mig = x.mig|y.mig; r.old = { ...x.old, ...y.old }; r.tips = { ...x.tips, ...y.tips };
+  const x = fixCar(a), y = fixCar(b), r = CAR0(); r.st = Math.max(x.st,y.st); r.tut = x.tut|y.tut; r.lic = x.lic && y.lic ? Math.min(x.lic,y.lic) : x.lic||y.lic; r.ex = Math.max(x.ex,y.ex); r.g = y.g; r.wk = y.wk; r.mig = x.mig|y.mig; r.old = { ...x.old, ...y.old }; r.tips = { ...x.tips, ...y.tips };
   [x,y].forEach(z => { Object.entries(z.p).forEach(([id,q]) => { r.p[id] = r.p[id]||{}; Object.entries(q).forEach(([d,v]) => { r.p[id][d] = Math.max(r.p[id][d]||0,v); }); }); Object.entries(z.qn).forEach(([k,v]) => { r.qn[k] = Math.max(r.qn[k]||0,v); }); }); return fixCar(r);
 }
 // 3.4 까지의 기록에서 이미 해결한 사건과 난이도별 통과를 옮겨 온다. 원래 기록은 건드리지 않는다
@@ -5020,6 +5045,9 @@ function carFrom(p){
   Object.keys(c.p).forEach(id => { if (!Object.keys(c.p[id]).length) delete c.p[id]; }); return c;
 }
 const CAR = () => Profile.v2.car;
+// 지금 일하는 곳. st 는 올라간 가장 높은 근무지이고, wk 는 지난 근무지에 가 있을 때만 그 번호다(0 이면 st)
+const carAt = () => CAR().wk || CAR().st;
+function carGo(i){ const c = CAR(); if (!Number.isInteger(i) || i < 1 || i > c.st || i === carAt()) return false; c.wk = i === c.st ? 0 : i; saveProfile(); return true; }
 
 /* --- 묻는 함수 --- */
 const workOf = id => WORK.findIndex(w => w.ids.includes(id));
@@ -5034,13 +5062,13 @@ const hardN = st => WORK[st].ids.filter(id => passOf(id,'hard')).length;
 // 다음 근무지로 가는 조건. 하나도 없으면(마지막 근무지) null
 function carNeed(){
   const c = CAR(), w = WORK[c.st]; if (!c.st || !WORK[c.st+1]) return null;
-  const L = [{ k:'ex', n:'경력 점수', v:Math.min(c.ex,w.ex), g:w.ex }, { k:'hard', n:'어려움 통과', v:Math.min(hardN(c.st),w.hard), g:w.hard, u:'건' }]; if (w.lic) L.push({ k:'lic', n:'1급 자격', v:c.lic === 1 ? 1 : 0, g:1 }); return L;
+  const L = [{ k:'ex', n:'경력 점수', v:Math.min(c.ex,w.ex), g:w.ex }, { k:'hard', n:c.wk ? `${w.n} 어려움 통과` : '어려움 통과', v:Math.min(hardN(c.st),w.hard), g:w.hard, u:'건' }]; if (w.lic) L.push({ k:'lic', n:'1급 자격', v:c.lic === 1 ? 1 : 0, g:1 }); return L;
 }
 const carReady = () => { const L = carNeed(); return !!L && L.every(x => x.v >= x.g); };
 const licOpen = k => { const c = CAR(); return k === 2 ? !!c.tut && !c.lic : c.lic === 2 && c.st === 2 && c.ex >= LICQ[1].ex; };
 
 /* --- 바꾸는 함수 --- */
-function carMove(){ if (!carReady()) return false; CAR().st++; saveProfile(); return true; }
+function carMove(){ if (!carReady()) return false; CAR().st++; CAR().wk = 0; saveProfile(); return true; }
 function carLic(k, ok){ if (!licOpen(k)) return false; const c = CAR(); c.qn[k] = (c.qn[k]||0) + 1; if (ok >= LICQ[k].pass) { c.lic = k; if (k === 2) c.st = 1; else { c.g = 1; Profile.settings.grade = 1; } } saveProfile(); return c.lic === k; }
 function carRun(id, d, R){                         // 출동 하나를 마친 뒤. 같은 사건을 같은 난이도로 되풀이하면 경력은 절반만 쌓인다
   const c = CAR(), k = CASES.find(x => x.id === id); if (!k || !CMUL[d]) return null; const was = passOf(id,d), ok = !!R && !R.lost && R.pct >= CPASS && R.g !== 'F' && R.g !== 'C', open = hardOpen(id), rd = carReady(), n0 = cleared(id);
@@ -5103,14 +5131,14 @@ const TCPASS = 60;
 const TCPART = { neck:'목과 머리', armR:'오른팔', armL:'왼팔', torso:'가슴과 배', pelvis:'골반과 사타구니', legR:'오른다리', legL:'왼다리', back:'등' };
 const TCSWEEP = ['neck','armR','armL','torso','pelvis','legR','legL','back'], isLimb = p => /^(arm|leg)/.test(p);
 /* 상처 k : art 동맥성 팔다리, ven 천천히 나는 피, junc 지혈대를 감을 수 없는 부위, chest 가슴 관통
-   f 분당 출혈량(mL). self : ok 스스로 잘 감음, loose 느슨하게 감음, no 못 감음. mv : 엄폐물까지 올 수 있는지 */
+   f 분당 출혈량(mL). 지혈대를 감을 팔다리 동맥은 3분 뒤 쇼크(혈압 90 아래), 허벅지 동맥은 3~5분 안에 사망하도록 맞춘 교육용 값. self : ok 스스로 잘 감음, loose 느슨하게 감음, no 못 감음. mv : 엄폐물까지 올 수 있는지 */
 const TCM = [
   { id:'TC-11', t:1, n:'시가지 첫 교전', bg:'street', at:'14:32', place:'무너진 시가지', xp:90, fire:42, intro:'골목을 건너던 브라보 둘이 총에 맞았습니다. 적 사격이 이어집니다.', hit:'총성! 브라보 둘이 쓰러졌다!',
-    pts:[{ cs:'브라보 둘', who:'a', av:'A', self:'ok', mv:1, where:'오른쪽 허벅지! 피가 뿜어져 나옵니다!', w:[{ p:'legR', x:104, y:104, k:'art', f:330, n:'오른쪽 허벅지 총상' }] }] },
+    pts:[{ cs:'브라보 둘', who:'a', av:'A', self:'ok', mv:1, where:'오른쪽 허벅지! 피가 뿜어져 나옵니다!', w:[{ p:'legR', x:104, y:104, k:'art', f:640, n:'오른쪽 허벅지 총상' }] }] },
   { id:'TC-12', t:1, n:'산등성이 포탄 낙하', bg:'ridge', at:'06:18', place:'능선 진지', xp:100, fire:50, shell:1, intro:'포탄이 진지 앞에 떨어졌습니다. 알파 셋이 바깥에 있습니다.', hit:'포탄 낙하! 알파 셋이 맞았다!',
-    pts:[{ cs:'알파 셋', who:'b', av:'V', self:'loose', mv:1, daze:1, where:'귀가… 안 들려… 왼팔… 왼팔이 이상해…', w:[{ p:'armL', x:100, y:112, k:'art', f:210, n:'왼팔 파편상' }, { p:'legL', x:96, y:196, k:'ven', f:18, n:'왼쪽 정강이 긁힌 상처' }] }] },
+    pts:[{ cs:'알파 셋', who:'b', av:'V', self:'loose', mv:1, daze:1, where:'귀가… 안 들려… 왼팔… 왼팔이 이상해…', w:[{ p:'armL', x:100, y:112, k:'art', f:490, n:'왼팔 파편상' }, { p:'legL', x:96, y:196, k:'ven', f:18, n:'왼쪽 정강이 긁힌 상처' }] }] },
   { id:'TC-13', t:1, n:'참호 속 무응답', bg:'trench', at:'23:05', place:'교통호', xp:110, fire:36, shell:1, night:.22, intro:'포격이 끝나 가는데 찰리 넷이 무전에 답하지 않습니다.', hit:'찰리 넷, 응답이 없다!',
-    pts:[{ cs:'찰리 넷', who:'c', av:'U', self:'no', mv:0, where:'', air:'tongue', w:[{ p:'legL', x:92, y:70, k:'art', f:230, hid:1, n:'왼쪽 허벅지 안쪽 파편상' }] }] },
+    pts:[{ cs:'찰리 넷', who:'c', av:'U', self:'no', mv:0, where:'', air:'tongue', w:[{ p:'legL', x:92, y:70, k:'art', f:640, hid:1, n:'왼쪽 허벅지 안쪽 파편상' }] }] },
   { id:'TC-21', t:2, n:'호송로 폭발물', bg:'convoy', at:'11:47', place:'사막 호송로', xp:130, fire:30, shell:1, intro:'선두 차량이 폭발물을 밟았습니다. 델타 하나가 차 밖으로 튕겨 나왔습니다.', hit:'폭발! 델타 하나가 튕겨 나갔다!',
     pts:[{ cs:'델타 하나', who:'c', av:'A', self:'no', mv:0, where:'사타구니입니다! 지혈대를 감을 데가 없습니다!', w:[{ p:'pelvis', x:60, y:96, k:'junc', f:240, n:'오른쪽 사타구니 파편상' }, { p:'armR', x:98, y:170, k:'ven', f:16, n:'오른쪽 아래팔 찢긴 상처' }] }] },
   { id:'TC-22', t:2, n:'옥상 저격', bg:'roof', at:'16:20', place:'건물 옥상', xp:140, fire:55, intro:'에코 둘이 옥상에서 저격을 받았습니다. 난간 뒤에서 움직여야 합니다.', hit:'저격수! 에코 둘이 가슴을 맞았다!',
@@ -5120,15 +5148,15 @@ const TCM = [
   { id:'TC-31', t:3, n:'해안 교두보', bg:'beach', at:'05:52', place:'상륙 해안', xp:170, fire:48, shell:1, intro:'상륙 직후 골프 하나가 두 다리를 다쳤습니다. 피를 많이 흘렸습니다.', hit:'골프 하나, 다리를 맞았다!',
     pts:[{ cs:'골프 하나', who:'d', av:'V', self:'loose', mv:0, lost:700, where:'다리… 두 다리 다… 추워…', w:[{ p:'legR', x:102, y:92, k:'art', f:340, n:'오른쪽 허벅지 파편상' }, { p:'legL', x:94, y:206, k:'art', f:170, n:'왼쪽 정강이 관통상' }] }] },
   { id:'TC-32', t:3, n:'무너진 건물', bg:'rubble', at:'13:09', place:'붕괴 현장', xp:180, fire:26, shell:1, intro:'건물 일부가 무너졌습니다. 호텔 넷이 얼굴을 크게 다쳤습니다.', hit:'건물이 무너졌다! 호텔 넷이 깔렸다!',
-    pts:[{ cs:'호텔 넷', who:'c', av:'P', self:'no', mv:0, where:'그르륵…', air:'crush', vomit:1, w:[{ p:'armL', x:96, y:64, k:'art', f:150, n:'왼쪽 위팔 압궤상' }] }] },
+    pts:[{ cs:'호텔 넷', who:'c', av:'P', self:'no', mv:0, where:'그르륵…', air:'crush', vomit:1, w:[{ p:'armL', x:96, y:64, k:'art', f:500, n:'왼쪽 위팔 압궤상' }] }] },
   { id:'TC-33', t:3, n:'헬기 후송 대기', bg:'lz', at:'18:26', place:'후송 착륙장', xp:190, fire:34, intro:'착륙장으로 가던 중 인디아 둘이 옆구리와 다리에 총을 맞았습니다.', hit:'착륙장 사격! 인디아 둘 피격!',
-    pts:[{ cs:'인디아 둘', who:'a', av:'V', self:'no', mv:0, lost:400, tp:.0042, where:'숨… 숨이… 안…', w:[{ p:'legL', x:98, y:88, k:'art', f:280, n:'왼쪽 허벅지 총상' }, { p:'torso', x:142, y:106, k:'chest', f:30, n:'왼쪽 가슴 관통상' }] }] },
+    pts:[{ cs:'인디아 둘', who:'a', av:'V', self:'no', mv:0, lost:400, tp:.0042, where:'숨… 숨이… 안…', w:[{ p:'legL', x:98, y:88, k:'art', f:530, n:'왼쪽 허벅지 총상' }, { p:'torso', x:142, y:106, k:'chest', f:30, n:'왼쪽 가슴 관통상' }] }] },
   { id:'TC-41', t:4, n:'야전 구호소', bg:'aid', at:'09:14', place:'전방 구호소', xp:220, fire:0, intro:'의식이 없는 줄리엣 하나가 들것에 실려 구호소로 왔습니다. 후송까지 오래 걸립니다.', hit:'부상자 한 명 도착!',
     pts:[{ cs:'줄리엣 하나', who:'b', av:'U', self:'no', mv:0, lost:600, air:'tongue', vomit:1, hypo:1, where:'', w:[{ p:'pelvis', x:138, y:98, k:'junc', f:130, n:'왼쪽 사타구니 총상' }] }] },
   { id:'TC-42', t:4, n:'골목의 두 사람', bg:'alley', at:'01:33', place:'야간 골목', xp:240, fire:44, night:.26, intro:'골목에서 두 명이 동시에 맞았습니다. 누구부터 볼지 정해야 합니다.', hit:'킬로 하나, 킬로 둘 피격!',
-    pts:[{ cs:'킬로 하나', who:'a', av:'A', self:'ok', mv:1, where:'종아리입니다! 아프지만 버틸 만합니다!', w:[{ p:'legR', x:100, y:204, k:'ven', f:45, n:'오른쪽 종아리 총상' }] }, { cs:'킬로 둘', who:'c', av:'V', self:'no', mv:0, lost:350, tp:.0036, where:'팔… 가슴…', w:[{ p:'armR', x:100, y:96, k:'art', f:230, n:'오른팔 총상' }, { p:'torso', x:56, y:108, k:'chest', f:26, n:'오른쪽 가슴 관통상' }] }] },
+    pts:[{ cs:'킬로 하나', who:'a', av:'A', self:'ok', mv:1, where:'종아리입니다! 아프지만 버틸 만합니다!', w:[{ p:'legR', x:100, y:204, k:'ven', f:45, n:'오른쪽 종아리 총상' }] }, { cs:'킬로 둘', who:'c', av:'V', self:'no', mv:0, lost:350, tp:.0036, where:'팔… 가슴…', w:[{ p:'armR', x:100, y:96, k:'art', f:370, n:'오른팔 총상' }, { p:'torso', x:56, y:108, k:'chest', f:26, n:'오른쪽 가슴 관통상' }] }] },
   { id:'TC-43', t:4, n:'긴 후송', bg:'cabin', at:'20:48', place:'후송 헬기 안', xp:250, fire:0, intro:'후송 헬기 안입니다. 리마 셋의 가슴에 넣은 감압 바늘이 막혔습니다. 도착까지 멀었습니다.', hit:'리마 셋이 숨을 못 쉽니다!',
-    pts:[{ cs:'리마 셋', who:'b', av:'V', self:'no', mv:0, lost:900, tp:.0062, tp0:.5, clog:1, sealed:1, where:'', w:[{ p:'torso', x:56, y:112, k:'chest', f:40, n:'오른쪽 가슴 관통상', found:1 }, { p:'legR', x:100, y:100, k:'art', f:260, n:'오른쪽 허벅지 총상', found:1, tq0:1 }] }] }
+    pts:[{ cs:'리마 셋', who:'b', av:'V', self:'no', mv:0, lost:900, tp:.0062, tp0:.5, clog:1, sealed:1, where:'', w:[{ p:'torso', x:56, y:112, k:'chest', f:40, n:'오른쪽 가슴 관통상', found:1 }, { p:'legR', x:100, y:100, k:'art', f:640, n:'오른쪽 허벅지 총상', found:1, tq0:1 }] }] }
 ];
 const tcMis = id => TCM.find(m => m.id === id);
 
@@ -5215,7 +5243,7 @@ function tcNext(){
   const c = tcC(), av = tcAv(c), big = c.w.filter(w => w.found && w.ctl < .8 && (w.k === 'art' || w.k === 'junc'));
   if (X.phase === 'cuf') { if (!c.asked || !c.asked.call) return ['call','콜사인으로 불러 대답하는지 봅니다.']; if (!c.jud) return ['watch','쌍안경으로 움직임을 보고 의식이 있는지 판단합니다.']; if (av === 'A' || av === 'V') { if (!c.asked.where) return ['where','어디를 다쳤는지 물어야 무엇을 시킬지 정할 수 있습니다.']; if (c.task) return ['wait','스스로 하는 동안 기다리며 엄호합니다.']; if (c.d.self !== 'no' && !c.asked.tq && !c.w.some(w => w.tqs.length)) return ['tq','팔다리 출혈이면 스스로 지혈대를 감게 합니다.']; if (c.d.mv && X.fire <= .72) return ['move','움직일 수 있으면 스스로 엄폐물까지 오게 합니다.']; if (c.d.mv) return ['fire','사격이 심해 못 움직입니다. 제압 사격으로 길을 엽니다.']; } return X.fire < .3 ? ['go','사격이 잦아들었습니다. 지금 끌고 옵니다.'] : ['fire','대답이 없거나 못 움직입니다. 사격이 잦아들 때까지 엄호하며 기다립니다.']; }
   const sw = TCSWEEP.some(p => !c.sw[p]), has = k => tcHas(k, c), lv = tcLv, th = c.w.filter(w => w.k === 'chest' && w.found && !w.seal);
-  if (big.length) return isLimb(big[0].p) && big[0].k === 'art' ? ['tq','생명을 위협하는 팔다리 출혈입니다. 지혈대가 먼저입니다.'] : ['pack','지혈대를 감을 수 없는 자리입니다. 지혈거즈를 채우고 누릅니다.'];
+  if (big.length) return isLimb(big[0].p) && big[0].k === 'art' ? ['tq','생명을 위협하는 팔다리 출혈입니다. 1분 안에 지혈대를 감습니다.'] : ['pack','지혈대를 감을 수 없는 자리입니다. 지혈거즈를 채우고 누릅니다.'];
   if (sw) return ['sweep','숨은 출혈이 없는지 목부터 등까지 훑습니다.']; const uc = c.w.find(w => w.tqs.length && !w.chk); if (uc) return ['tqchk','지혈대 아래 맥박이 사라졌는지 짚어 봅니다.'];
   if (!has('listen')) return ['listen','말을 하는지, 숨소리가 막히지 않는지 듣습니다.']; if (c.vomit && lv(2)) return ['suct','입안의 피와 토한 것을 빼냅니다.']; if (!tcAirOpen(c)) return c.air === 'crush' && lv(3) ? ['cric','얼굴이 무너져 숨길을 열 수 없습니다. 윤상갑상막을 절개합니다.'] : ['jaw','혀가 숨길을 막고 있습니다. 턱을 밀어 올립니다.']; if (c.opened === 'hand') return lv(4) && !c.dev.ett ? ['ett','오래 버틸 숨길이 필요합니다. 기관 삽관을 합니다.'] : ['recov','손을 떼면 다시 막힙니다. 회복자세로 눕힙니다.'];
   if (c.d.hypo && lv(4) && !c.dev.ett) return ['ett','후송이 길고 스스로 숨을 지키지 못합니다. 기관 삽관을 합니다.']; if (th.length && lv(2)) return ['seal','가슴 구멍을 밀봉합니다.']; if (c.tp > .38 && lv(2)) return lv(4) && c.dev.needle ? ['thor','바늘이 막혔습니다. 손가락 흉강 개방을 합니다.'] : ['needle','숨이 점점 가빠집니다. 긴장성 기흉을 바늘로 풉니다.'];
@@ -5232,6 +5260,8 @@ function tcScore(){
   if (cuf) { add('엄폐한 채 판단하기', 10, !runs.length || runs.every(e => e.v <= .3), '사격이 이어질 때 나가면 부상자가 둘이 됩니다. 잦아들 때까지 기다립니다.'); add('의식 판단', 8, all(c => tcHas('judge', c) ? +tcHas('judge', c).v : 0), '대답, 움직임, 숨 쉬는 모습으로 기절했는지 가립니다.');
     const S = X.c.filter(c => c.d.self !== 'no' || c.d.mv); if (S.length) add('스스로 하게 시키기', 8, S.reduce((a, c) => a + ((c.d.self === 'no' || !c.w.some(w => w.k === 'art') || tcHas('selfTq', c) ? .5 : 0) + (!c.d.mv || tcHas('arrive', c, 'self') ? .5 : 0)), 0)/S.length, '의식이 있으면 지혈대를 감고 엄폐물까지 오게 하는 것이 가장 안전합니다.'); }
   add('치명적인 출혈 막기', 20, all(c => { const B = c.w.filter(w => w.k === 'art' || w.k === 'junc'); return B.length ? B.reduce((a, w) => a + (w.ctl > .8 ? 1 : w.ctl), 0)/B.length*(c.lost - (c.d.lost || 0) > 1500 ? .5 : 1) : c.w.every(w => w.k === 'chest' || w.ctl > .8) ? 1 : .5; }), '살릴 수 있었던 전사자의 가장 큰 원인이 팔다리 대량출혈입니다.');
+  const A = X.c.filter(c => c.w.some(w => w.k === 'art' && !w.tq0));               // 스스로 감을 수 있으면 다친 때부터, 아니면 엄폐물로 데려온 때부터 잰다
+  if (A.length) add('1분 안에 지혈대', 10, A.reduce((a, c) => { const q = X.log.find(e => e.c === c.i && (e.k === 'selfTq' || e.k === 'tq')), z = c.d.self === 'no' && tcHas('arrive', c) ? tcHas('arrive', c).t : 0, d = q ? q.t - z : 999; return a + (d <= 60 ? 1 : d <= 180 ? .4 : 0); }, 0)/A.length, '지혈대는 1분 안에 감습니다. 뿜는 피를 3분 넘게 두면 쇼크가 옵니다.');
   if (X.c.some(c => !c.d.clog)) add('블러드 스위핑', 10, all(c => TCSWEEP.filter(p => c.sw[p]).length/TCSWEEP.length), '군복 밑의 피는 보이지 않습니다. 목, 겨드랑이, 사타구니, 등까지 손으로 확인합니다.');
   const T = X.log.filter(e => e.k === 'tq'); if (T.length) { add('지혈대 위치', 6, T.filter(e => e.v.ok).length/T.length, '상처보다 5~8 cm 위, 관절을 피해서 감습니다.'); add('부상자의 지혈대 먼저 쓰기', 4, T.filter(e => e.v.src === 'pt' || !e.v.first || e.v.had === 0).length/T.length, '내 지혈대는 내가 다쳤을 때 쓸 것입니다.'); }
   const Q = X.c.flatMap(c => c.w.filter(w => w.tqs.length && !w.tq0)); if (Q.length) add('지혈대 아래 맥박 확인', 8, Q.filter(w => w.chk === 1).length/Q.length, '피가 멎어도 맥이 뛰면 덜 조인 것입니다. 맥이 사라질 때까지 돌립니다.');
@@ -5922,11 +5952,11 @@ function infoSheet(id){
 function cmpHtml(p, c, at){
   const nw = !!c && at !== undefined && c.t > at, dot = d => nw && d ? '<i class="nd"></i>' : '';
   if (!c) return `<div class="emp"><p>아직 전체 재평가를 하지 않았습니다.</p><p class="mut">처치한 뒤 <b>전체 재평가</b>를 하면 처치 전과 지금을 나란히 보여 드립니다.</p></div>`;
-  const tag = d => d === null ? '<em class="dt de">처음</em>' : `<em class="dt ${DTX[d][2]}">${DTX[d][0]} ${DTX[d][1]}</em>`, NM = { A:'기도', B:'호흡', C:'순환', D:'의식', E:'체온' };
+  const tag = d => d === null ? '<em class="dt de">처음</em>' : `<em class="dt ${DTX[d][2]}">${DTX[d][0]} ${DTX[d][1]}</em>`, NM = ABNM;
   return `<div class="cph"><b>${c.t0 === null ? '첫 전체 재평가' : `${mmss(c.t0)} → ${mmss(c.t)}`}</b><span>${c.up || c.dn ? `좋아짐 ${c.up} · 나빠짐 ${c.dn}` : c.t0 === null ? '다음 재평가부터 비교합니다' : '큰 변화가 없습니다'}</span></div>
     <div class="cpl">${c.ab.map(r => `<div class="${nw && r.d ? 'nw' : ''}">${dot(r.d)}<i class="ab">${r.k}</i><span><b>${NM[r.k]}</b>${r.a && r.a[0] !== r.b[0] ? `<small>${r.a[0]}</small>` : ''}${r.b[0]}</span>${tag(r.d)}</div>`).join('')}</div>
     <div class="cpv">${c.rows.map(r => `<div class="${nw && r.d ? 'nw' : ''}">${dot(r.d)}<small>${r.n}</small><p>${r.a === undefined ? '' : `<s>${r.a}</s>`}<b>${r.b}</b><i>${r.u}</i></p>${tag(r.d)}</div>`).join('')}</div>
-    <p class="fb i">${c.tx.length ? `그 사이 한 처치: ${c.tx.join(', ')}` : '그 사이 한 처치가 없습니다.'}</p>${c.dn && S && S.diff === 'easy' ? '<p class="fb y">나빠진 항목이 있으면 A부터 다시 보세요. 처치를 했다는 것과 처치가 들었다는 것은 다릅니다.</p>' : ''}`;
+    <p class="fb i">${c.tx.length ? `그 사이 한 처치: ${c.tx.join(', ')}` : '그 사이 한 처치가 없습니다.'}</p>${c.dn && S && S.diff === 'easy' ? `<p class="fb y">나빠진 항목이 있으면 ${tacNow() ? 'M' : 'A'}부터 다시 보세요. 처치를 했다는 것과 처치가 들었다는 것은 다릅니다.</p>` : ''}`;
 }
 UI.compare = p => { if (S && !S.over) p.last2 = compareNow(p); };      // 결과는 재평가 칸에 노란 동그라미로 알린다
 
@@ -6455,7 +6485,7 @@ function phDraw(p, res){                         // draw() 가 끝에 부른다
 }
 function phHead(){ if (inTut()) return tutHead();                               // 행동 메뉴의 머리 : 누가 하는지, 무엇을 하는 중인지
   if (!phNow()) return ''; const x = S.actors[who], t = x.task, h = x.hold, nm = who === 'me' ? '' : x.name;
-  if (phMenu) return `<button class="phh bk" data-mo="0">${ic('back', 24)}<span><b>${CATS.find(c => c[0] === cat)[1]}</b>${nm ? `<small>${nm}에게 맡기기</small>` : ''}</span></button>`;
+  if (phMenu) return `<button class="phh bk" data-mo="0">${ic('back', 24)}<span><b>${(catList().find(c => c[0] === cat) || catList()[0])[1]}</b>${nm ? `<small>${nm}에게 맡기기</small>` : ''}</span></button>`;
   if (t) return `<button class="phh go" data-cancel="1"><span><b>${ACT[t.id].nm.replace(/ \(.*\)/, '')}</b><small>${nm ? nm + '이 ' : ''}하는 중 · 눌러서 중단</small></span></button>`;
   if (h && h.k === 'bvm') return `<button class="phh go" data-rel="1"><span><b>환기</b><small>${nm ? nm + '이 ' : ''}하는 중 · 눌러서 멈추기</small></span></button>`;
   if (h && h.k === 'cpr') return who === 'me' ? '<button class="phh go" data-act="cpr_stop"><span><b>가슴압박</b><small>하는 중 · 눌러서 교대</small></span></button>' : `<div class="phh"><span><b>가슴압박</b><small>${nm}이 하는 중</small></span></div>`;
@@ -6581,6 +6611,9 @@ function howSheet(){ const pt=dept()==='pt', L=pt?[['일할 곳 고르기','정�
 
 /* --- 업데이트 기록 --- */
 const LOG=[
+  ['3.8.5','2026년 12월 27일',['팔다리 동맥 출혈을 3분 넘게 두면 쇼크가 오고, 허벅지 동맥은 5분쯤이면 심장이 멈춤','지혈대를 1분 안에 감았는지 채점함. 응급구조과와 TCCC 모두 해당']],
+  ['3.8.4','2026년 12월 27일',['응급구조과의 전술 사건(교전 중 쓰러진 병사)도 XABCDE가 아니라 MARCH 순서로 바꿈. 행동 갈래, 확인 이름, 안내, 재평가 비교가 모두 M A R C H 로 나옴','TCCC 후송 중에도 M 대량출혈을 맨 앞에 둠']],
+  ['3.8.3','2026년 12월 27일',['응급구조과에서 지난 근무지로 언제든 돌아가 일할 수 있음. 자격, 경력 점수, 통과 기록은 그대로 남음']],
   ['3.8.2','2026년 12월 27일',['새 버전이 나오면 열어 둔 창에도 저절로 들어옴. 훈련 중에는 건드리지 않고 홈 화면에서 알려 줌','홈 화면 아래에 지금 버전을 표시함']],
   ['3.8.1','2026년 12월 27일',['환자 옆에 앉은 대원은 다음 처치도 그 자리에서 이어서 함. 가슴압박과 환기를 맡을 때만 걸어서 자리를 옮김','가슴압박 때 대원의 몸은 환자 가슴 뒤에, 팔과 손은 앞에 그려 서로 뚫고 지나가지 않음','소생실에서도 맡은 자리를 지킴']],
   ['3.8','2026년 12월 26일',['가슴압박, 환기, 처치하는 손이 온전한 모양으로 부드럽게 움직임','숨쉴 때 환자의 가슴만 움직임. 들것과 바닥, 줄은 그대로','대원과 주변 사람이 서로 겹치지 않게 자리를 정리함','산소와 모니터 줄, 수액을 장비까지 이어 그림','화면 크기와 상관없이 도트 굵기를 고르게 맞춤']],
@@ -6807,32 +6840,38 @@ Object.assign(STUDY, { w:a => { const [k, v] = String(a||'').split('.'); const w
    ===================================================================== */
 let carTab = 'w', LX = null;
 const CPOS = { 'bg/car1':45, 'bg/car2':20, 'bg/car3':40, 'bg/car4':35 }, carPic = k => `<img class="pxi" src="${PXD.img[k]}" alt=""${CPOS[k] ? ` style="object-position:50% ${CPOS[k]}%"` : ''}>`, DK = Object.keys(CMUL);
-const carRole = () => { const c = CAR(); return c.st ? `${c.lic}급 · ${WORK[c.st].n}` : '응급구조사 지망생'; };
+const carRole = () => { const c = CAR(); return c.st ? `${c.lic}급 · ${WORK[carAt()].n}` : '응급구조사 지망생'; };
 const carMarks = id => `<span class="cmk">${DK.map(d => { const v = passOf(id,d), lk = d === 'hard' && !hardOpen(id); return `<i class="${v ? 'on' : ''}${lk ? ' lk' : ''}">${v ? ic('check',12) : lk ? ic('lock',12) : ''}${DIFFS[d].label}</i>`; }).join('')}</span>`;
 const carCard = c => { const g = Profile.completedCases[c.id]; return `<button class="case" data-case="${c.id}"><span class="pic">${pxPic(c.id,2)||envSVG(c.env)}<span class="tagx">${c.cat}</span>${g && cleared(c.id) ? `<span class="g ${g === 'F' ? 'F' : ''}">${esc(g)}</span>` : ''}</span><span class="b"><h3>${favMark(c.id)}${c.title}</h3>${carMarks(c.id)}</span></button>`; };
 
 /* --- 근무 칸 --- */
 function carNext(){                                // 오늘 나갈 사건 : 보통을 아직 통과하지 못한 것, 없으면 어려움이 남은 것
-  const c = CAR(), L = WORK[c.st].ids.map(id => CASES.find(x => x.id === id)), a = L.filter(x => !hardOpen(x.id)), b = L.filter(x => !passOf(x.id,'hard')), P = a.length ? a : b.length ? b : L; return P[0];
+  const L = WORK[carAt()].ids.map(id => CASES.find(x => x.id === id)), a = L.filter(x => !hardOpen(x.id)), b = L.filter(x => !passOf(x.id,'hard')), P = a.length ? a : b.length ? b : L; return P[0];
 }
 function carHero(){
-  const c = CAR(), w = WORK[c.st], box = (pic,tag,h,p,btn) => `<div class="hero pwh ${pic==='bg/car0'?'':'cwk'}"><span class="bgw">${carPic(pic)}</span><div class="cp"><span class="tagx">${tag}</span><h1>${h}</h1><p>${p}</p>${btn}</div></div>`;
+  const c = CAR(), w = WORK[carAt()], box = (pic,tag,h,p,btn,mv = '') => `<div class="hero pwh ${pic==='bg/car0'?'':'cwk'}"><span class="bgw">${carPic(pic)}</span><div class="cp">${mv ? `<div class="cmv"><span class="tagx">${tag}</span>${mv}</div>` : `<span class="tagx">${tag}</span>`}<h1>${h}</h1><p>${p}</p>${btn}</div></div>`;
   if (!c.st && !c.tut) return box('bg/car0','응급구조사 지망생','집에 가던 길, 학생이 넘어졌습니다',`팔에서 피가 납니다. 무엇을 어떻게 하는지 하나씩 알려 드립니다. 3분쯤 걸립니다.`,`<button class="btn pri" data-pl="car:tut">${ic('hand',26)}도와주러 가기</button>${Object.keys(c.old).length ? '<button class="lk" data-pl="car:skip">해 본 적이 있어 건너뛰기</button>' : ''}`);
   if (!c.st) return box('bg/car1','양성 과정 수료','이제 2급 시험만 남았습니다',`응급처치 기본 문제 ${LICQ[2].n}개입니다. ${LICQ[2].pass}개를 맞히면 새솔병원에 입사합니다.`,`<button class="btn pri" data-pl="car:exam2">${ic('exam',26)}2급 시험 보기</button><button class="lk" data-tab="exam">먼저 공부하기</button>`);
-  const n = carNext(); return box(w.bg,carRole(),w.n,w.say,`<button class="btn pri" data-case="${n.id}">${ic('van',26)}출동 대기</button>`);
+  const n = carNext(); return box(w.bg,carRole(),w.n,w.say,`<button class="btn pri" data-case="${n.id}">${ic('van',26)}출동 대기</button>`,c.st > 1 ? '<button class="lk" data-pl="car:works">다른 근무지로 가기</button>' : '');
 }
+const roN = n => { const k = (n.charCodeAt(n.length-1) - 0xac00) % 28; return n + (k && k !== 8 ? '으로' : '로'); };
+function carWorks(){                               // 지금까지 일한 근무지 가운데 고르는 창
+  const c = CAR(), at = carAt(); openSheet('어느 근무지로 갈까요?', `<div class="cwo">${WORK.map((w,i) => i && i <= c.st ? `<button data-cw="${i}" class="${i === at ? 'on' : ''}" ${i === at ? 'disabled' : ''}><span class="cgp">${carPic(w.bg)}</span><span><b>${w.n}</b><em>${w.sub}</em><small>${i === at ? '지금 일하는 곳' : `사건 ${w.ids.length}개 중 ${w.ids.filter(cleared).length}개 통과`}</small></span></button>` : '').reverse().join('')}</div><p class="mut sm">근무지를 옮겨도 자격, 경력 점수, 통과 기록은 그대로입니다. 언제든 다시 돌아올 수 있습니다.</p>`, e => { const b = e.closest('[data-cw]'); if (b) { closeSheet(); carTo(+b.dataset.cw); } });
+}
+function carTo(i){ if (!carGo(i)) return; Snd.play('ok'); carTab = 'w'; tab = 'cases'; renderHome(); snack(`<b>${roN(WORK[i].n)} 왔습니다</b> 경력과 자격은 그대로입니다.`,'ok'); }
 function carGoal(){                                // 다음 근무지로 가는 조건
-  const c = CAR(), L = carNeed(); if (!c.st) return ''; if (!L) { const a = WORK[c.st].ids.length; return `<section class="cgo"><h2>가장 큰 근무지에 왔습니다</h2><p>이곳 사건 ${a}개 가운데 ${hardN(c.st)}개를 어려움으로 통과했습니다.</p></section>`; }
+  const c = CAR(), L = carNeed(); if (!c.st) return ''; if (!L) { const a = WORK[c.st].ids.length; return c.wk ? carBack() : `<section class="cgo"><h2>가장 큰 근무지에 왔습니다</h2><p>이곳 사건 ${a}개 가운데 ${hardN(c.st)}개를 어려움으로 통과했습니다.</p></section>`; }
   const nx = WORK[c.st+1], rd = carReady(), need1 = WORK[c.st].lic && c.lic === 2;
   return `<section class="cgo"><div class="cgh"><span class="cgp">${carPic(nx.bg)}</span><span><small>다음 근무지</small><b>${nx.n}</b><em>${nx.sub}</em></span></div>${L.map(x => `<div class="cgr ${x.v >= x.g ? 'ok' : ''}"><span>${x.n}</span><i><u style="width:${Math.round(x.v/x.g*100)}%"></u></i><b>${x.k === 'lic' ? x.v ? '있음' : '없음' : `${won(x.v)} / ${won(x.g)}${x.u||''}`}</b></div>`).join('')}
-  ${need1 ? licOpen(1) ? `<button class="btn pri" data-pl="car:exam1">${ic('exam',24)}1급 시험 보기</button>` : `<p class="mut sm">경력 점수가 ${won(LICQ[1].ex)}점이 되면 1급 시험을 볼 수 있습니다.</p>` : ''}${rd ? `<button class="btn pri" data-pl="car:move">${ic('hosp',24)}${nx.n}${jong(nx.n) ? '으로' : '로'} 옮기기</button>` : ''}</section>`;
+  ${need1 ? licOpen(1) ? `<button class="btn pri" data-pl="car:exam1">${ic('exam',24)}1급 시험 보기</button>` : `<p class="mut sm">경력 점수가 ${won(LICQ[1].ex)}점이 되면 1급 시험을 볼 수 있습니다.</p>` : ''}${rd ? `<button class="btn pri" data-pl="car:move">${ic('hosp',24)}${nx.n}${jong(nx.n) ? '으로' : '로'} 옮기기</button>` : ''}</section>${c.wk ? carBack() : ''}`;
 }
-const carPath = () => { const st = CAR().st; return `<div class="cpt" role="img" aria-label="다섯 단계 중 ${st+1}단계, ${WORK[st].n}">${WORK.map((w,i) => `<span class="${i < st ? 'dn' : i === st ? 'on' : ''}"><i>${ic(i < st ? 'check' : i === st ? 'me' : 'lock',16)}</i>${i ? w.kind : '지망생'}</span>`).join('')}</div>`; };
+const carBack = () => { const w = WORK[CAR().st]; return `<section class="cgo cbk"><h2>지난 근무지에 와 있습니다</h2><p>경력은 ${w.n}까지 그대로 남아 있습니다.</p><button class="btn" data-pl="car:to-${CAR().st}">${ic('hosp',22)}${roN(w.n)} 돌아가기</button></section>`; };
+const carPath = () => { const st = CAR().st, at = carAt(); return `<div class="cpt" role="group" aria-label="다섯 단계 중 ${st+1}단계까지 올라옴, 지금은 ${WORK[at].n}">${WORK.map((w,i) => { const x = `<i>${ic(i === at ? 'me' : i <= st ? 'check' : 'lock',16)}</i>${i ? w.kind : '지망생'}`; return `<span class="${i === at ? 'on' : i <= st ? 'dn' : ''}">${i && i <= st && i !== at ? `<button data-pl="car:to-${i}" aria-label="${roN(w.n)} 가기">${x}</button>` : x}</span>`; }).join('')}</div>`; };
 function carWork(){
-  const c = CAR(), ids = c.st ? WORK[c.st].ids : [], left = WORK.slice(1,c.st).flatMap(w => w.ids).filter(id => !hardOpen(id)), L = I => I.map(id => carCard(CASES.find(x => x.id === id))).join('');
+  const c = CAR(), at = carAt(), ids = at ? WORK[at].ids : [], left = WORK.slice(1,c.st+1).filter((w,i) => i+1 !== at).flatMap(w => w.ids).filter(id => !hardOpen(id)), L = I => I.map(id => carCard(CASES.find(x => x.id === id))).join('');
   return `<div class="hgrid">${carHero()}<div>${carPath()}${carGoal() || `<section class="cgo"><h2>이렇게 이어집니다</h2><p>길거리 응급처치, 2급 시험, 동네 병원, 종합병원, 1급 시험, 권역센터, 특수구조 순서입니다. 근무지가 커질수록 어려운 환자를 만납니다.</p></section>`}</div></div>
-  ${ids.length ? `<div class="sec" id="caseL"><h2>${WORK[c.st].n} 출동</h2><b>${ids.filter(cleared).length} / ${ids.length} 통과</b></div><p class="mut sm cmn">보통을 ${CPASS}점 이상으로 통과하면 그 사건의 어려움이 열립니다.</p><div class="cases pxg">${L(ids)}</div>` : ''}
-  ${left.length ? `<details class="pwold"><summary>지난 근무지에서 남은 사건 ${left.length}개</summary><div class="cases pxg">${L(left)}</div></details>` : ''}`;
+  ${ids.length ? `<div class="sec" id="caseL"><h2>${WORK[at].n} 출동</h2><b>${ids.filter(cleared).length} / ${ids.length} 통과</b></div><p class="mut sm cmn">보통을 ${CPASS}점 이상으로 통과하면 그 사건의 어려움이 열립니다.</p><div class="cases pxg">${L(ids)}</div>` : ''}
+  ${left.length ? `<details class="pwold"><summary>다른 근무지에서 남은 사건 ${left.length}개</summary><div class="cases pxg">${L(left)}</div></details>` : ''}`;
 }
 
 /* --- 시나리오 칸 : 한 번이라도 통과한 사건만 --- */
@@ -6928,7 +6967,7 @@ function carTick(p){                               // draw() 가 부른다
   tipShow(S.arrived ? 'arr' : S.trans ? 'trans' : !S.flags.scene ? 'start' : S.acts.length >= 9 && !S.hosp ? 'hosp' : p.done.circ || p.done.pulsebr ? 'vital' : p.done.avpu ? 'crew' : 'start');
 }
 Object.assign(STUDY, {
-  car:v => { if (v.startsWith('tab-')) { carTab = v.slice(4); PL.k = ''; const y = $('home').scrollTop; tab = 'cases'; renderHome(true); $('home').scrollTop = Math.min(y,120); return; } if (v === 'tut') { PL.k = ''; return tutGo(); } if (v === 'skip') { CAR().tut = 1; saveProfile(); return renderHome(); } if (v === 'exam2') return licStart(2); if (v === 'exam1') return licStart(1); if (v === 'move') return carMoved(); },
+  car:v => { if (v.startsWith('tab-')) { carTab = v.slice(4); PL.k = ''; const y = $('home').scrollTop; tab = 'cases'; renderHome(true); $('home').scrollTop = Math.min(y,120); return; } if (v === 'tut') { PL.k = ''; return tutGo(); } if (v === 'skip') { CAR().tut = 1; saveProfile(); return renderHome(); } if (v === 'exam2') return licStart(2); if (v === 'exam1') return licStart(1); if (v === 'move') return carMoved(); if (v === 'works') return carWorks(); if (v.startsWith('to-')) return carTo(+v.slice(3)); },
   lic:v => { if (!LX) return; LX.a.push(+v); Snd.play('ok'); licDraw(); }
 });
 
@@ -6986,7 +7025,7 @@ function tcAuto(){                                 // 단계가 저절로 바뀌
   if (X.phase === 'cuf' && !TG && tcInCover()) tcTfc(); const c = tcC(); if (X.phase !== 'cuf') { if (c.tp > .6 && !c.wT) { c.wT = 1; tcAlarm('숨이 더 가빠졌습니다', '목 핏줄이 부풀고 입술이 파래집니다.'); } if (c.tp < .4) c.wT = 0; if (!tcAirOpen(c) && c.spo2 < 82 && !c.wA) { c.wA = 1; tcAlarm('입술이 파래집니다', '그르렁거리는 소리가 납니다.'); } if (c.lost - c.vol > 1900 && !c.wL && tcFlow(c) > 60) { c.wL = 1; tcAlarm('얼굴이 하얗게 변했습니다', '피가 아직 나고 있습니다.'); }
     const o = X.c.find(q => q !== c && !q.dead && !q.wO && tcFlow(q) > 100 && q.lost > 1100); if (o) { o.wO = 1; tcAlarm(`${o.cs} 상태가 나빠집니다`, '피를 계속 흘리고 있습니다.'); } }
 }
-function tcTfc(){ X.phase = 'tfc'; TU.tab = 'M'; tcLog('tfc'); X.c.forEach(c => { c.task = null; }); Snd.play('ok'); tcAlarm('엄폐물 뒤입니다', '이제 MARCH 순서로 봅니다.'); tcNote(X.c.length > 1 ? '두 명입니다. 누가 더 급한지 보고 고르세요.' : `동료가 사방을 경계합니다. ${tcC().cs}부터 봅니다.`); tcPanel(); if (X.c.length < 2 && !TC().tip.sw) { TC().tip.sw = 1; } }
+function tcTfc(){ X.phase = 'tfc'; TU.tab = 'M'; tcLog('tfc'); X.c.forEach(c => { c.task = null; }); Snd.play('ok'); tcAlarm('엄폐물 뒤입니다', '이제 MARCH 순서, M 대량출혈부터 봅니다.'); tcNote(X.c.length > 1 ? '두 명입니다. 누가 더 급한지 보고 고르세요.' : `동료가 사방을 경계합니다. ${tcC().cs}부터 봅니다.`); tcPanel(); if (X.c.length < 2 && !TC().tip.sw) { TC().tip.sw = 1; } }
 
 /* --- 아래 단추 --- */
 const TCA = {
@@ -7000,7 +7039,7 @@ const tcBtn = ([k, i, n, s], x) => `<button data-pl="tc:do.${k}" class="${x || '
 function tcPanel(){
   const e = $('tcp'); if (!e || !X) return; $('tcht').classList.toggle('hide', !!TG); $('tcau').classList.toggle('hide', !TG || !!TG.noAuto); if (TG) return tcGPanel(); const c = tcC(), g = X.id === 'TC-11' || TU.hint ? tcNext()[0] : '', tabs = X.c.length > 1 ? `<div class="tcw">${X.c.map((q, i) => `<button data-pl="tc:pt.${i}" class="${i === X.cur ? 'on' : ''}" aria-pressed="${i === X.cur}">${q.cs}${q.dead ? ' 사망' : X.phase === 'cuf' && q.at === 'cover' ? ' 도착' : ''}</button>`).join('')}</div>` : '';
   if (X.phase === 'cuf') { const H = (k, n, i) => `<button class="ptt ${g === k ? 'tcgl' : ''} ${c.asked && c.asked[k] ? 'tcdd' : ''}" data-ptt="${k}">${ic(i, 20)}<b>${n}</b></button>`, B = (k, n, i, x) => `<button class="${g === k ? 'tcgl' : ''} ${x || ''}" data-pl="tc:cuf.${k}">${ic(i, 20)}<b>${n}</b></button>`; e.innerHTML = `${tabs}<p class="tcl">무전은 꾹 누르고 있어야 나갑니다</p><div class="tcg r">${H('call','들리면 응답하라','radio')}${H('where','어디를 다쳤나','chat')}${H('tq','지혈대 혼자 감아라','tq')}${H('move','여기까지 올 수 있나','push')}</div><div class="tcg f">${B('watch','쌍안경','eye')}${B('fire','제압 사격','bolt')}${B('smoke','연막','wind')}${B('wait','10초 대기','clock')}${B('go','뛰어가기','people','tcrd')}</div>`; return; }
-  const K = X.phase === 'evac' ? 'EMARCH' : X.m.fire ? 'MARCH' : 'MARCHE', L = TCA[TU.tab].filter(a => tcLv(a[4]) && (a[0] !== 'report' || X.phase === 'tfc') && (a[0] !== 'done' || X.phase === 'evac')); e.innerHTML = `${tabs}<div class="tct" role="group" aria-label="단계">${K.split('').map(k => `<button data-pl="tc:tab.${k}" class="${TU.tab === k ? 'on' : ''} ${g && TCA[k].some(a => a[0] === g) && TU.tab !== k ? 'tcgl' : ''}" aria-pressed="${TU.tab === k}"><b>${k === 'E' ? '후송' : k}</b><small>${{ M:'대량출혈', A:'기도', R:'호흡', C:'순환', H:'체온·머리', E:'차량 안' }[k]}</small></button>`).join('')}</div><div class="tcg a ${L.length > 6 ? 'm' : ''}">${L.map(a => tcBtn(a, `${a[0] === g ? 'tcgl' : ''} ${tcDone(a[0]) ? 'tcdd' : ''}`)).join('')}</div>`;
+  const K = X.phase === 'evac' || !X.m.fire ? 'MARCHE' : 'MARCH', L = TCA[TU.tab].filter(a => tcLv(a[4]) && (a[0] !== 'report' || X.phase === 'tfc') && (a[0] !== 'done' || X.phase === 'evac')); e.innerHTML = `${tabs}<div class="tct" role="group" aria-label="단계">${K.split('').map(k => `<button data-pl="tc:tab.${k}" class="${TU.tab === k ? 'on' : ''} ${g && TCA[k].some(a => a[0] === g) && TU.tab !== k ? 'tcgl' : ''}" aria-pressed="${TU.tab === k}"><b>${k === 'E' ? '후송' : k}</b><small>${{ M:'대량출혈', A:'기도', R:'호흡', C:'순환', H:'체온·머리', E:'차량 안' }[k]}</small></button>`).join('')}</div><div class="tcg a ${L.length > 6 ? 'm' : ''}">${L.map(a => tcBtn(a, `${a[0] === g ? 'tcgl' : ''} ${tcDone(a[0]) ? 'tcdd' : ''}`)).join('')}</div>`;
 }
 const tcDone = k => { const c = tcC(), D = c.dev; return ({ sweep:() => TCSWEEP.every(p => c.sw[p]), seal:() => c.w.some(w => w.seal), blank:() => D.blank, iv:() => D.line, io:() => D.line, txa:() => D.txa, blood:() => D.bl, ca:() => D.ca, ket:() => D.ket, mon:() => D.mon, clip:() => D.clip, o2:() => D.flow, mask:() => D.o2, recov:() => c.opened === 'recov', ett:() => D.ett, cric:() => c.opened === 'cric' }[k] || (() => !!tcHas(k, c)))(); };
 
@@ -7459,7 +7498,7 @@ function loop(t){ if (!S) return; const dt=Math.min(.1,(t-lastT)/1000); lastT=t;
 
 /* --- 그리기 --- */
 function setH(id,h){ if (sig[id]!==h) { sig[id]=h; $(id).innerHTML=h; } }
-function phase(){ if (S.stuck) return '재이송 필요'; if (S.arrived) return '병원 도착'; if (S.trans) return `이송 중 ${mmss(S.eta)}`; const p=P(); if (!S.flags.scene) return S.sc.tac?'교전 중 처치':'현장 도착'; if (!p.done.avpu) return S.sc.tac?'전술 현장 처치':'환자 접촉'; if (p.ar&&p.ar.seen) return `소생술 ${mmss(S.t-p.ar.seenAt)}`; if (!(p.done.circ||p.done.pulsebr||p.neo)) return '1차 평가'; if (S.hosp) return '이송 준비'; return phNow()?'처치 중':'처치 · 2차 평가'; }
+function phase(){ if (S.stuck) return '재이송 필요'; if (S.arrived) return '병원 도착'; if (S.trans) return `이송 중 ${mmss(S.eta)}`; const p=P(); if (!S.flags.scene) return S.sc.tac?'교전 중 처치':'현장 도착'; if (!p.done.avpu) return S.sc.tac?'전술 현장 처치':'환자 접촉'; if (p.ar&&p.ar.seen) return `소생술 ${mmss(S.t-p.ar.seenAt)}`; if (!(p.done.circ||p.done.pulsebr||p.neo)) return S.sc.tac?'MARCH 평가':'1차 평가'; if (S.hosp) return '이송 준비'; return phNow()?'처치 중':'처치 · 2차 평가'; }
 function draw(force){
   if (!S||S.over||$('sim').classList.contains('hide')) return; const p=P();
   if (sheetLive) sheetLive(); $('clk').textContent=mmss(S.t); $('ph').textContent=phase(); { const c=HCOST[S.diff]; setH('bhint',`${ic('hint',22)}<span>힌트</span><small>${c?ic('coin',14)+c:'무료'}</small>`); } setH('bff',(phNow()&&!phSpd?[speedX()]:SPEEDS).map(x=>`<button data-spd="${x}" class="${speedX()===x?'on':''}" aria-pressed="${speedX()===x}" aria-label="시간 ${x}배속">${x}x</button>`).join('')); drawVit(p);
@@ -7484,11 +7523,11 @@ let meFace='';
 function drawCrew(){ setH('crew', phHead()+Object.values(S.actors).filter(x=>!x.off).map(x=>{ const t=x.task, h=x.hold, drv=x.id==='park'&&parkDrives(); return `<button data-crew="${x.id}" class="${who===x.id?'on':''}" aria-pressed="${who===x.id}"><span class="av">${x.id==='me'?(meFace=meFace||myFace()):crewFace(x.id)}</span><span><b>${phShort(x)}</b><span>${t?ACT[t.id].nm:h?{cpr:'가슴압박 중',bvm:'환기 중'}[h.k]:drv?'운전 중':who===x.id?'행동 선택':'대기'}</span></span>${t?`<u class="pg" style="width:${Math.round(t.t/t.dur*20)*5}%"></u>`:''}</button>`; }).join('')); }
 function visible(a,p){ if (S.sc.tut) return TSTEP.some(t=>t[0]===a.id); if (p.neo&&!a.neo) return false; if (a.neoOnly&&!p.neo) return false; if (a.cat==='ob'&&!p.def.preg&&!p.neo) return false; if (a.id==='bvm_stop') return !!p.dev.bvm; if (a.id==='cpr_stop') return !!(S.actors.me.hold); if (['count','handover2'].includes(a.id)) return !!S.sc.multi; if (a.id==='amput') return !!(p.def.amp&&p.find.bleed); if (a.id==='safe_sz') return p.c.seiz||!!p.done.safe_sz; if (a.id==='ntgown') return S.grade===2||!!p.find.ownNtg; if (a.id==='tq2'||a.id==='tqcheck') return !!(p.dev.tq||p.dev.pack||p.done.tq); if (a.id==='burp') return !!p.dev.seal; if (a.id==='patchoff') return !!p.find.patch; if (a.id==='lift') return !!S.trap; if (a.id==='refuse') return !!S.sc.mild; if (a.id==='pump') return !!p.dev.pump; if (a.id==='dope') return !!(p.tubeOut||p.dev.vent&&p.dev.ett); return siteVis(a,p); }
 function drawActs(){
-  const p=P(), cs=CATS.filter(([k])=>Object.values(ACT).some(a=>a.cat===k&&visible(a,p))); if (!cs.some(c=>c[0]===cat)) cat=cs[0][0];
+  const p=P(), cs=catList().filter(([k])=>Object.values(ACT).some(a=>catOf(a)===k&&visible(a,p))); if (!cs.some(c=>c[0]===cat)) cat=cs[0][0];
   const hint=S.D.guide?nextHint():null, hid=hint?hint[0]:hintId, x=S.actors[who];
-  setH('cats', cs.map(([k,n])=>`<button data-cat="${k}" style="--c:${CCOL[k]}" class="${k===cat?'on':''} ${k!==cat&&hid&&ACT[hid].cat===k?'new':''}" aria-pressed="${k===cat}">${ic(CIC[k],20)}${n}</button>`).join('')+phTool(p));
+  setH('cats', cs.map(([k,n])=>`<button data-cat="${k}" style="--c:${CCOL[catBase(k)]}" class="${k===cat?'on':''} ${k!==cat&&hid&&catOf(ACT[hid])===k?'new':''}" aria-pressed="${k===cat}">${ic(CIC[catBase(k)],20)}${n}</button>`).join('')+phTool(p));
   if (sig.cat!==cat) { sig.cat=cat; const w=$('cats'), o=w.querySelector('.on'); if (o) w.scrollLeft=o.offsetLeft-w.offsetLeft-w.clientWidth/2+o.offsetWidth/2; $('acts').scrollTop=0; }
-  const L=Object.values(ACT).filter(a=>a.cat===cat&&visible(a,p)).map(a=>({ a, r:lockReason(a,p,who) })).sort((m,n)=>{ const k=z=>z.a.oos?2:z.r&&z.a.id!=='depart'?1:0; return k(m)-k(n); });
+  const L=Object.values(ACT).filter(a=>catOf(a)===cat&&visible(a,p)).sort(tacNow()?tacSort:()=>0).map(a=>({ a, r:lockReason(a,p,who) })).sort((m,n)=>{ const k=z=>z.a.oos?2:z.r&&z.a.id!=='depart'?1:0; return k(m)-k(n); });
   const ez=guideOn(); $('acts').classList.toggle('ez',ez); $('sim').classList.toggle('ezm',ez); setH('acts', (x.task||x.hold?`<div class="busy"><span>${x.name}: ${x.task?ACT[x.task.id].nm:x.hold.k==='cpr'?'가슴압박':'환기'} 중</span>${x.task?'<button data-cancel="1">중단</button>':x.hold.k==='bvm'?'<button data-rel="1">멈추기</button>':who==='me'?'<button data-act="cpr_stop">교대</button>':''}</div>`:'')+
     L.map(({a,r})=>`<div class="a ${r&&a.id!=='depart'?'lock':''} ${p.done[a.id]&&!a.neoOnly?'done':''} ${a.id===hid&&!r?'hint':''}" style="--c:${CCOL[a.cat]}"><button class="t" data-act="${a.id}"><span class="i">${ic(r&&a.id!=='depart'&&!p.done[a.id]?'lock':AIC[a.id],27)}</span>${ez?`<span class="tx"><b>${actNm(a)}</b><small>${guideOf(a.id)[0]||a.sub}</small></span>`:`<b>${actNm(a)}</b>`}</button>${a.lv===1?'<span class="g1">1급</span>':''}<button class="inf" data-info="${a.id}" aria-label="${a.nm} 설명">${ic('info',19)}</button></div>`).join('')+(S.diff==='easy'&&!S.sc.tut?`<div class="ezb"><span>${ez?'언제 하는 행동인지 함께 보여 드립니다':'그림만 보고 있습니다'}</span><button data-exp="1" aria-pressed="${ez}">${ez?'설명 끄기':'설명 켜기'}</button></div>`:''));
 }
@@ -7513,7 +7552,7 @@ function nextHint(){
   if (S.sc.trauma&&!p.done.bleed) T.push(['bleed','대량출혈부터 확인하세요.']); if (p.find.bleed&&p.def.limbBleed) T.push(['tq','지혈대를 적용하세요.']); if (p.dev.tq&&p.def.tq2&&p.c.bleedExt>5) T.push(['tq2','피가 계속 납니다. 두 번째 지혈대를 나란히 감으세요.']); if (S.sc.id==='EF-15'&&p.done.circ&&!p.find.pelvis) T.push(['exam','골반을 한 번만 부드럽게 확인하세요.','pelvis']); if (p.find.pelvis) T.push(['binder','골반 고정대를 대전자 높이에 감으세요.']); if (S.sc.tac&&p.dev.tq2&&p.dev.seal&&!p.done.tqcheck) T.push(['tqcheck','지혈을 다시 확인하고 시각을 적으세요.']);
   if (S.sc.multi&&!S.ems2) T.push(['support','환자가 여러 명입니다. 추가 구급대를 요청하세요.']);
   if (!p.ar) { if (avpu(p)==='U'&&!p.done.pulsebr) T.push(['pulsebr','호흡과 맥박을 동시에 확인하세요.']); if (!p.done.airway) T.push(['airway','기도를 확인하세요.']); if (p.find.fb&&p.c.fb>.3) T.push(['backblow','등 두드리기와 복부 밀어내기를 반복하세요.']); if (p.c.secret>.3&&p.find.secret||p.c.secret>.5) T.push(['suction','입안을 흡인하세요.']);
-    if (!p.done.breath) T.push(['breath','호흡을 확인하세요.']); if (p.ventNow<.4||p.v.rr<9) T.push(['bvm','환기가 부족합니다. BVM으로 보조하세요.']); if (p.v.spo2<92) p.dev.o2||T.push(['o2','산소를 투여하세요.']); if (!p.done.circ) T.push(['circ','순환을 확인하세요.']);
+    if (!p.done.breath) T.push(['breath','호흡을 확인하세요.']); if (p.ventNow<.4||p.v.rr<9) T.push(['bvm','환기가 부족합니다. BVM으로 보조하세요.']); if (p.v.spo2<92) p.dev.o2||T.push(['o2','산소를 투여하세요.']); if (S.sc.tac) { if (p.def.exposeFind&&p.clothed) T.push(['expose','옷을 제거하고 숨은 상처를 찾으세요.']); T.push(['seal','가슴 상처를 밀봉하세요.']); if (p.c.tptx>.35) T.push(['burp','드레싱 공기를 배출하세요.']); } if (!p.done.circ) T.push(['circ','순환을 확인하세요.']);
     if (p.def.preg) p.done.ob_exam||T.push(['ob_exam','분만이 임박했는지 확인하세요.']), T.push(['ob_kit','분만 세트를 준비하세요.'],['deliver','분만을 도우세요.'],['placenta','태반 만출을 확인하세요.']), p.done.fundus||T.push(['fundus','자궁저부를 마사지하세요.']);
     if (p.def.exposeFind&&p.clothed) T.push(['expose','옷을 제거하고 상처를 찾으세요.']); T.push(['seal','가슴 상처를 밀봉하세요.']); if (p.c.tptx>.35) T.push(['burp','드레싱 공기를 배출하세요.']);
     if (g1&&p.find.hives) { need('epipen'); p.cnt.epipen||T.push(['epipen','에피네프린 자동주입펜을 투여하세요.']); }
