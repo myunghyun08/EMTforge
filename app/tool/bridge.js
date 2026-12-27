@@ -169,8 +169,9 @@ function frame(w, h, d, dt){
 }
 
 /* --- Flutter 가 부르는 문 --- */
-const faces = {}, faceOf = k => faces[k] = faces[k] || (k === 'me' ? charFace(meIdx()) : k === 'kim' || k === 'park' ? facePic(crewIdx(k)) : k === 'pt' ? patFace(CASES.find(c => c.id === 'EF-07').patients[0]) : callFace('EF-07', k));
-function callFace(id, w){ const c = CASES.find(x => x.id === id), s = (CFACE[id]||[])[w === 'n' ? 1 : 0] || 'M40 side shirt', [a, hs, top] = s.split(' '), age = +a.slice(1), sex = a[0]; let h = 7; for (const x of id + w) h = (h*31 + x.charCodeAt(0)) >>> 0; return patFace({ age, sex, look:{ hair:age > 72 ? '#dcdad6' : age > 58 ? '#a5a3a2' : ['#2b2421','#3a2c26','#1f1b1b','#4a342a'][h%4], skin:['#f0c7a6','#e8bb95','#dfae88'][h%3], shirt:['#5b7fa8','#a86f5b','#6f8f72','#8a77a8','#b08a4e','#5d6f86'][(h>>3)%6], hs, top, long:sex === 'F' && age < 50 } }); }
+const nowId = () => S && S.sc ? S.sc.id : Q ? Q.id : 'EF-07', faces = {}, faceOf = k => { const id = nowId(), f = k === 'me' || k === 'kim' || k === 'park' ? k : id + k; return faces[f] = faces[f] || (k === 'me' ? charFace(meIdx()) : k === 'kim' || k === 'park' ? facePic(crewIdx(k)) : k === 'pt' ? patFace((CASES.find(c => c.id === id) || CASES[0]).patients[0]) : callFace(id, k)); };
+function callFace(id, w){ const s = (CFACE[id]||[])[w === 'n' ? 1 : 0] || 'M40 side shirt'; return codeFace(s, id.startsWith('UM-') ? s : id + w); }
+function codeFace(s, mix){ const [a, hs, top] = s.split(' '), age = +a.slice(1), sex = a[0]; let h = 7; for (const x of mix) h = (h*31 + x.charCodeAt(0)) >>> 0; return patFace({ age, sex, look:{ hair:age > 72 ? '#dcdad6' : age > 58 ? '#a5a3a2' : ['#2b2421','#3a2c26','#1f1b1b','#4a342a'][h%4], skin:['#f0c7a6','#e8bb95','#dfae88'][h%3], shirt:['#5b7fa8','#a86f5b','#6f8f72','#8a77a8','#b08a4e','#5d6f86'][(h>>3)%6], hs, top, long:sex === 'F' && age < 50 } }); }
 globalThis.EMT = {
   set:(diff, grade) => { Profile.settings.diff = diff; Profile.settings.grade = +grade; return '1'; },
   start:(id, seed) => { S = null; callStart(id, seed); return '1'; },
@@ -185,6 +186,9 @@ globalThis.EMT = {
     if (id === 'act') doAct(v); else if (id === 'info') infoSheet(v); else if (id === 'cat') { cat = v; menu = true; } else if (id === 'back') menu = false; else if (id === 'who') who = who === v && v !== 'me' ? 'me' : v; else if (id === 'spd') { S.ff = +v; } else if (id === 'pause') pauseSheet(); else if (id === 'hint') hintSheet(); else if (id === 'note') noteSheet(); else if (id === 'ask') askTap(v);
     else if (id === 'cancel') { const t = S.actors[v] && S.actors[v].task; if (t) cancelTask(v); } else if (id === 'hot') { const a = ACT.exam, r = lockReason(a, P(), 'me') || actorBusy('me', a, P()); if (r) UI.toast('info', a.nm, r); else begin('exam', P().i, { r:v }, 'me'); }
     else if (id === 'jump') { const n = jumpAhead(240); if (n !== null && S) S.ff = 0; } else if (id === 'rel') { const x = S.actors[v]; if (x && x.hold) { S.pts[x.hold.p].dev.bvm = null; log('act', 'BVM 환기 중단', S.pts[x.hold.p]); x.hold = null; } } return '1'; },
+  // 이용자 임무 : 자료는 글자(JSON)로 받고, umFix 를 거친 것만 쓴다
+  studio:() => J(umList()), template:id => J(umTpl(id)), fix:t => { try { return J(umFix(JSON.parse(t))); } catch (e) { return ''; } }, check:t => J(umCheck(JSON.parse(t))), rubName:t => J(umFix({ rub:JSON.parse(t) }).rub.map(umRubT)),
+  custom:t => { S = null; Q = null; closeSheet(); return umReg(JSON.parse(t)); }, someone:f => UMFACE.includes(f) ? codeFace(f, f) : '', patient:k => umHas(UMPICS, k) ? patFace(UMPICS[k]) : '',
   face:k => faceOf(k), icons:() => JSON.stringify(IC),
   dbg:() => JSON.stringify(S ? { t:S.t, seed:S.seed, over:S.over, v:S.pts.map(p => p.v), lost:S.pts.map(p => p.c.lost), errs:S.errs.length, log:S.log.length } : null), raw:() => ({ get S(){ return S; }, ACT, begin, tick, scoreSim, startSim, applyPre, CASES })
 };

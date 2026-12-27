@@ -25,11 +25,12 @@ Object.entries(PICK).forEach(([f, N]) => parts.push(N === '*' ? read(f + '.js') 
 
 /* --- 그림 --- */
 const box = {}; vm.createContext(box); vm.runInContext(read('5c_pixdata.js') + '\n' + read('5c_rigpix.js') + '\n;globalThis.PXD_ = PXD', box); const D = box.PXD_;
-const CASES = ['EF-07'], want = k => { const c = k.match(/EF-\d\d/); return c ? CASES.includes(c[0]) : /^(rig|crew|wear)\/|^prop$|^bg\/(amb|er|station|fail_)/.test(k); };
+const CASES = Object.keys(D.cases).filter(k => /^EF-\d\d$/.test(k)), want = k => { const c = k.match(/EF-\d\d/); return c ? CASES.includes(c[0]) : /^(rig|crew|wear)\/|^prop$|^bg\/(amb|er|station|fail_)/.test(k); };
 const out = path.join(APP, 'assets/px'); fs.rmSync(out, { recursive:true, force:true }); fs.mkdirSync(out, { recursive:true }); const img = {}; let bytes = 0;
 Object.entries(D.img).filter(([k]) => want(k)).forEach(([k, v]) => { const b = Buffer.from(v.split(',')[1], 'base64'), f = k.replace(/\//g, '__') + '.png'; fs.writeFileSync(path.join(out, f), b); bytes += b.length; img[k] = `${k}|${b.readUInt32BE(16)}|${b.readUInt32BE(20)}`; });
 parts.push(`const PXD = ${JSON.stringify({ ...D, img, cases:Object.fromEntries(CASES.map(c => [c, D.cases[c]])) })};`);
 parts.push(read('5c_pixel.js'));
+parts.push(fs.readFileSync(path.join(APP, 'tool/custom.js'), 'utf8'));
 const icons = fs.readdirSync(SRC).filter(f => /^(9|1\d)/.test(f)).flatMap(f => [...read(f).matchAll(/Object\.assign\(\s*IC\s*,\s*\{[^}]*\}\s*\);?/g)].map(m => m[0]));
 parts.push(fs.readFileSync(path.join(APP, 'tool/bridge.js'), 'utf8').replace('PICK_ICONS();', () => icons.join('\n')));
 const js = `(function(){\n${parts.join('\n')}\n})();\n`; new vm.Script(js); fs.writeFileSync(path.join(APP, 'assets/rules.js'), js);
